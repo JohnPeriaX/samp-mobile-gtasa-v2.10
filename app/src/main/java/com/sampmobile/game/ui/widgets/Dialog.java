@@ -366,6 +366,29 @@ public class Dialog {
         });
     }
 
+    /** Gamepad on a server dialog: D-pad up/down picks a row, Cross = first button, Circle = second (cancel). */
+    public boolean onPadButton(int button) {
+        if (mMainLayout.getVisibility() != View.VISIBLE) return false;
+        switch (button) {
+            case com.sampmobile.game.ui.gamepad.GamepadConfig.DPAD_UP:
+            case com.sampmobile.game.ui.gamepad.GamepadConfig.DPAD_DOWN:
+                if (mListAdapter != null && mDialogListRecycler.getVisibility() == View.VISIBLE) {
+                    int position = mListAdapter.moveSelection(button == com.sampmobile.game.ui.gamepad.GamepadConfig.DPAD_UP ? -1 : 1);
+                    if (position >= 0) mDialogListRecycler.scrollToPosition(position);
+                }
+                return true;
+            case com.sampmobile.game.ui.gamepad.GamepadConfig.CROSS:
+                SendDialogResponse(1, mCurrentListitem, mCurrentInputtext);
+                return true;
+            case com.sampmobile.game.ui.gamepad.GamepadConfig.CIRCLE:
+            case com.sampmobile.game.ui.gamepad.GamepadConfig.OPTIONS:
+                SendDialogResponse(0, mCurrentListitem, mCurrentInputtext);
+                return true;
+            default:
+                return true;
+        }
+    }
+
     public void loadButtons() {
         mDialogButtonPositive.setVisibility(View.VISIBLE);
         mDialogButtonNegative.setVisibility(View.VISIBLE);

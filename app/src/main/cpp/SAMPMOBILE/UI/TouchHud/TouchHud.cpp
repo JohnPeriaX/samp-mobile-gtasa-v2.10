@@ -4,6 +4,7 @@
 #include "../../InputArbiter.h"
 #include "../../Settings.h"
 #include "../../Game/Game.h"
+#include "../../Game/GamepadInput.h"
 #include "../../Game/Hooks.h"
 #include "../../Game/Pad.h"
 #include "../../Game/PadInternal.h"
@@ -383,6 +384,7 @@ void setScreenSize(float screenW, float screenH)
 
 bool loadLayout()
 {
+	GamepadInput::loadLayout();
 	const std::string path = layoutFilePath();
 	if (path.empty()) return false;
 	FILE* fp = std::fopen(path.c_str(), "rb");
@@ -464,6 +466,7 @@ bool handleTouch(int type, int pointerId, float x, float y)
 	if (g_editorOpen.load(std::memory_order_acquire)) {
 		return handleEditorTouch(type, pointerId, x, y);
 	}
+	GamepadInput::onScreenTouched();
 
 	touch_hud::TouchAction act;
 	if (type == 2) act = touch_hud::TouchAction::Down;
@@ -511,6 +514,11 @@ void handleHardwareKey(int androidKeyCode, bool isDown)
 		if (!isDown) clearHardwareKeys();
 		return;
 	}
+	applyVirtualKey(androidKeyCode, isDown);
+}
+
+void applyVirtualKey(int androidKeyCode, bool isDown)
+{
 	if (!pUI || !pGame) return;
 
 	if (isDown && pUI->keyboard() && pUI->keyboard()->visible()) {
@@ -749,7 +757,10 @@ void stepGameFrame()
 	}
 
 	const uint64_t nowMs = nowSteadyMs();
-	const touch_hud::ContextCapabilities caps = computeLiveCapabilities();
+	touch_hud::ContextCapabilities caps = computeLiveCapabilities();
+	static bool s_gamepadWasActive = false;
+	const bool gamepadActive = GamepadInput::isActive();
+	caps.gamepadOnly = gamepadActive;
 
 	touch_hud::TouchHudCore::FrameOutput frame{};
 	touch_hud::ScreenRect rpBounds{};
@@ -760,6 +771,10 @@ void stepGameFrame()
 		std::lock_guard<std::mutex> lock(g_coreMutex);
 		if (!g_initialized) return;
 		g_core.setCapabilities(caps, nowMs);
+		if (gamepadActive && !s_gamepadWasActive) {
+			g_core.setRpExpanded(false); // gamepad picked up: extra keys collapse to the >> toggle
+		}
+		s_gamepadWasActive = gamepadActive;
 		frame = g_core.stepFrame(nowMs);
 		screenH = g_core.screenH();
 		aimMode = g_core.layout().prefs.aimMode;
@@ -767,6 +782,7 @@ void stepGameFrame()
 		std::array<touch_hud::RpStripLayoutItem, static_cast<size_t>(touch_hud::RpStripItem::Count)> items{};
 		g_core.computeRpStripItems(items, &rpBounds);
 	}
+	GamepadInput::apply(frame, caps, screenH);
 
 	{
 		std::lock_guard<std::mutex> lock(g_snapMutex);
@@ -934,7 +950,7 @@ void stepGameFrame()
 			g_touchCombat.lastAimWeapon = curWep;
 		}
 
-		if (aimMode == touch_hud::AimMode::Hold) {
+		if (aimMode == touch_hud::AimMode::Hold || GamepadInput::isActive()) {
 			g_touchCombat.aimLatch = g_frame.aimHeld;
 		}
 		else if (g_frame.aimJustPressed) {

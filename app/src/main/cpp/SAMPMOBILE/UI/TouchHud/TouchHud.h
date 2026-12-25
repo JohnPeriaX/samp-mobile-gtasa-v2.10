@@ -29,6 +29,8 @@ void injectExternalLookDelta(float dx, float dy);
 
 // Physical Android keyboard / emulator key input (GameMain thread, from Java.cpp)
 void handleHardwareKey(int androidKeyCode, bool isDown);
+// Same actions as a keyboard key, without the keyboard-and-mouse setting gate (used by the gamepad).
+void applyVirtualKey(int androidKeyCode, bool isDown);
 void clearHardwareKeys();
 
 // In-game live HUD editor control (GameMain / any thread via openEditor)

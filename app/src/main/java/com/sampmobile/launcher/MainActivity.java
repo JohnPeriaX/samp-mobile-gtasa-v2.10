@@ -2,6 +2,7 @@ package com.sampmobile.launcher;
 
 
 import com.sampmobile.launcher.utils.I18n;
+import com.sampmobile.game.ui.gamepad.GamepadEditor;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -250,10 +251,28 @@ public class MainActivity extends AppCompatActivity
         }
     }
 
+    private final com.sampmobile.launcher.utils.GamepadDisconnectShortcut disconnectShortcut =
+            new com.sampmobile.launcher.utils.GamepadDisconnectShortcut(this);
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        disconnectShortcut.onUserLeaveHint();
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        disconnectShortcut.onKeyEvent(event);
+        if (GamepadEditor.dispatchKey(event)) return true;
+        return super.dispatchKeyEvent(event);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         super.onCreate(savedInstanceState);
+        com.sampmobile.launcher.utils.GamepadLight.start(this);
+        disconnectShortcut.requestNotificationPermission();
 
         Intent launchIntent = getIntent();
         if (launchIntent == null || !"sampmobile1337".equals(launchIntent.getStringExtra("extra_check"))) {
@@ -1328,6 +1347,10 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onBackPressed() {
+        if (GamepadEditor.isShown()) {
+            GamepadEditor.closeShown();
+            return;
+        }
         if (currentPage != PAGE_SERVERS) {
             showPage(PAGE_SERVERS);
             return;

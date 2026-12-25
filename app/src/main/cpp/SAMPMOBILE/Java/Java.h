@@ -22,6 +22,8 @@ public:
 
 	void showLoadingScreen(bool show);
 	void showKeyboard(bool show);
+	void showGamepadEditor(int tab, const std::string& server);
+	void gamepadEscape();
 	void showDialog(int dialog_id, int dialog_style, char* title, char* message, char* button1, char* button2);
 	void hideDialog();
 
@@ -48,6 +50,8 @@ private:
 
 	jmethodID m_showLoadingScreen = nullptr;
 	jmethodID m_showKeyboard = nullptr;
+	jmethodID m_showGamepadEditor = nullptr;
+	jmethodID m_gamepadEscape = nullptr;
 	jmethodID m_showDialog = nullptr;
 	jmethodID m_hideDialog = nullptr;
 

@@ -43,6 +43,9 @@ import com.sampmobile.launcher.ui.widget.GtaSaSliderView;
 import com.sampmobile.launcher.ui.widget.GtaTabStrip;
 import com.sampmobile.launcher.update.AppUpdateManager;
 import com.sampmobile.launcher.utils.ClientSettings;
+import com.sampmobile.launcher.utils.ModManager;
+import com.sampmobile.game.ui.gamepad.GamepadEditor;
+import com.sampmobile.launcher.utils.GamepadLight;
 import com.sampmobile.launcher.utils.I18n;
 import com.sampmobile.launcher.utils.LauncherBackdropManager;
 import com.sampmobile.launcher.utils.LauncherThemeManager;
@@ -65,17 +68,19 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
     private static final int CAT_APPEARANCE  = 1;
     private static final int CAT_GRAPHICS    = 2;
     private static final int CAT_CONTROLS    = 3;
-    private static final int CAT_HUD_CHAT    = 4;
-    private static final int CAT_AUDIO       = 5;
-    private static final int CAT_GAMEDATA    = 6;
-    private static final int CAT_SCREENSHOTS = 7;
-    private static final int CAT_HELP_ABOUT  = 8;
+    private static final int CAT_GAMEPAD     = 4;
+    private static final int CAT_HUD_CHAT    = 5;
+    private static final int CAT_AUDIO       = 6;
+    private static final int CAT_GAMEDATA    = 7;
+    private static final int CAT_SCREENSHOTS = 8;
+    private static final int CAT_HELP_ABOUT  = 9;
 
     private static final int[] CATEGORY_TITLE_RES = {
             R.string.settings_cat_multiplayer,
             R.string.settings_cat_appearance,
             R.string.settings_cat_graphics,
             R.string.settings_cat_controls,
+            R.string.settings_cat_gamepad,
             R.string.settings_cat_hud_chat,
             R.string.settings_cat_audio,
             R.string.settings_cat_gamedata,
@@ -88,6 +93,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
             R.layout.settings_panel_appearance,
             R.layout.settings_panel_graphics,
             R.layout.settings_panel_controls,
+            R.layout.settings_panel_gamepad,
             R.layout.settings_panel_hud_chat,
             R.layout.settings_panel_audio,
             R.layout.settings_panel_gamedata,
@@ -529,6 +535,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
                 view.findViewById(R.id.panel_appearance),
                 view.findViewById(R.id.panel_graphics),
                 view.findViewById(R.id.panel_controls),
+                view.findViewById(R.id.panel_gamepad),
                 view.findViewById(R.id.panel_hud_chat),
                 view.findViewById(R.id.panel_audio),
                 view.findViewById(R.id.panel_gamedata),
@@ -1128,6 +1135,8 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
         bindSlider(slider_cam_sens_aim, tv_cam_sens_aim_val, "cam_sens_aim", false, "%", false);
 
         bindSlider(slider_sfx_volume, tv_sfx_volume_val, "sfx_volume", false, "%", false);
+        bindGamepadLightSliders();
+        bindGamepadEditor();
         bindSlider(slider_music_volume, tv_music_volume_val, "music_volume", false, "%", false);
         bindSlider(slider_voice_volume, tv_voice_volume_val, "voice_volume", false, "%", false);
         bindSlider(slider_voice_mic_volume, tv_voice_mic_volume_val, "voice_mic_volume", false, "%", false);
@@ -1152,6 +1161,44 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
             }
         });
         syncSlider(slider, valueView, key, asFloat, suffix);
+    }
+
+    private void bindGamepadEditor() {
+        View open = rootView.findViewById(R.id.btn_gamepad_editor);
+        if (open == null) return;
+        open.setOnClickListener(v -> {
+            android.content.Context ctx = requireContext();
+            ClientSettings settings = ClientSettings.loadLauncher(ctx);
+            String host = settings.getServerHost();
+            String server = host == null || host.isEmpty() ? "" : host + ":" + settings.getServerPort();
+            GamepadEditor.show(requireActivity(), new java.io.File(ModManager.getGameFilesDir(ctx), "SAMP/gamepad.json"),
+                    0, server, null);
+        });
+    }
+
+    private void bindGamepadLightSliders() {
+        String[] keys = {"gamepad_light_r", "gamepad_light_g", "gamepad_light_b", "gamepad_light_brightness"};
+        int[] sliderIds = {R.id.slider_gamepad_light_r, R.id.slider_gamepad_light_g, R.id.slider_gamepad_light_b, R.id.slider_gamepad_light_brightness};
+        int[] valueIds = {R.id.tv_gamepad_light_r_val, R.id.tv_gamepad_light_g_val, R.id.tv_gamepad_light_b_val, R.id.tv_gamepad_light_brightness_val};
+        View preview = rootView.findViewById(R.id.view_gamepad_light_preview);
+        for (int i = 0; i < keys.length; i++) {
+            GtaSaSliderView slider = rootView.findViewById(sliderIds[i]);
+            TextView valueView = rootView.findViewById(valueIds[i]);
+            String key = keys[i];
+            String suffix = i == 3 ? "%" : "";
+            if (slider == null || valueView == null) continue;
+            slider.clearOnChangeListeners();
+            slider.addOnChangeListener((s, value, fromUser) -> {
+                valueView.setText(Math.round(value) + suffix);
+                if (fromUser && !updatingWidgets) {
+                    savePreference(key, Math.round(value));
+                    GamepadLight.apply(settings);
+                }
+                if (preview != null) preview.setBackgroundColor(GamepadLight.colorOf(settings) | 0xFF000000);
+            });
+            syncSlider(slider, valueView, key, false, suffix);
+        }
+        if (preview != null) preview.setBackgroundColor(GamepadLight.colorOf(settings) | 0xFF000000);
     }
 
     private void syncSlider(GtaSaSliderView slider, TextView valueView, String key, boolean asFloat, String suffix) {

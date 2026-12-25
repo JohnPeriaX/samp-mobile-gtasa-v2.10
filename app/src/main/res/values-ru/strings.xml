@@ -332,5 +332,14 @@
     <string name="ui_settings_panel_screenshots_006">Обновить</string>
     <string name="ui_settings_panel_screenshots_007">Очистить</string>
     <string name="ui_settings_panel_screenshots_008">Скриншотов пока нет (введите /ss в игре)</string>
+    <string name="settings_cat_gamepad">Геймпад</string>
+    <string name="settings_gamepad_light_title">Подсветка геймпада</string>
+    <string name="settings_gamepad_light_red">Красный</string>
+    <string name="settings_gamepad_light_green">Зелёный</string>
+    <string name="settings_gamepad_light_blue">Синий</string>
+    <string name="settings_gamepad_light_brightness">Яркость</string>
     <string name="dialog_remember_password">Запомнить</string>
+    <string name="settings_gamepad_editor_title">Раскладка и бинды</string>
+    <string name="settings_gamepad_editor_hint">То же окно, что в игре: действия кнопок по состояниям и бинды (PS + кнопка).</string>
+    <string name="settings_gamepad_editor_open">Открыть</string>
 </resources>

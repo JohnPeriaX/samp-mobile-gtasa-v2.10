@@ -339,4 +339,13 @@
     <string name="ui_settings_panel_screenshots_006">刷新</string>
     <string name="ui_settings_panel_screenshots_007">清空</string>
     <string name="ui_settings_panel_screenshots_008">暂无游戏截图（局内输入 /ss 即可截图）</string>
+    <string name="settings_cat_gamepad">手柄</string>
+    <string name="settings_gamepad_light_title">手柄灯光</string>
+    <string name="settings_gamepad_light_red">红</string>
+    <string name="settings_gamepad_light_green">绿</string>
+    <string name="settings_gamepad_light_blue">蓝</string>
+    <string name="settings_gamepad_light_brightness">亮度</string>
+    <string name="settings_gamepad_editor_title">按键布局与绑定</string>
+    <string name="settings_gamepad_editor_hint">与游戏中相同的窗口：各状态下的按键功能，以及绑定（PS + 按键）。</string>
+    <string name="settings_gamepad_editor_open">打开</string>
 </resources>

@@ -331,4 +331,13 @@
     <string name="ui_settings_panel_screenshots_006">รีเฟรช</string>
     <string name="ui_settings_panel_screenshots_007">ล้าง</string>
     <string name="ui_settings_panel_screenshots_008">ยังไม่มีภาพหน้าจอ (พิมพ์ /ss ในเกม)</string>
+    <string name="settings_cat_gamepad">จอยเกม</string>
+    <string name="settings_gamepad_light_title">ไฟจอย</string>
+    <string name="settings_gamepad_light_red">แดง</string>
+    <string name="settings_gamepad_light_green">เขียว</string>
+    <string name="settings_gamepad_light_blue">น้ำเงิน</string>
+    <string name="settings_gamepad_light_brightness">ความสว่าง</string>
+    <string name="settings_gamepad_editor_title">ปุ่มและปุ่มลัด</string>
+    <string name="settings_gamepad_editor_hint">หน้าต่างเดียวกับในเกม: การทำงานของปุ่มในแต่ละสถานะ และปุ่มลัด (PS + ปุ่ม)</string>
+    <string name="settings_gamepad_editor_open">เปิด</string>
 </resources>
