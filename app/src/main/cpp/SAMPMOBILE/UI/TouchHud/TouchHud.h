@@ -69,6 +69,10 @@ bool queryWidgetHeldDown(sa::WidgetIDs id, uint32_t& outResult);
 // Render PUBG-style Touch HUD and (when open) the live HUD Editor (GameMain thread, ImGui pass)
 void render(ImGuiRenderer* renderer);
 
+// PC-style HUD while a gamepad is in use: radar bottom left, chat in the radar's old place, battery above the radar
+void placeRadar(uintptr_t radarWidget); // after CWidgetRadar::Update (GameMain thread)
+void setBatteryLevels(int tabletPercent, int gamepadPercent); // -1 = unknown (JNI thread)
+
 // Internal shared accessors for TouchHudRenderer.cpp and TouchHudEditor.cpp
 struct RenderSnapshot {
 	touch_hud::TouchHudLayout layout{};

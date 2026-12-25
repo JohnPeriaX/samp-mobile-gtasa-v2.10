@@ -395,6 +395,7 @@ SYM_FN(CWidgetRegionMove_ClampInternalTouchAnchor, "_ZN17CWidgetRegionMove24Clam
 SYM_FN(CWidgetRegionMove_Draw, "_ZN17CWidgetRegionMove4DrawEv", void, Required) // CWidgetRegionMove::Draw()
 SYM_FN(CWidgetRegionMove_IsTouched, "_ZN17CWidgetRegionMove9IsTouchedEP9CVector2D", void, Required) // CWidgetRegionMove::IsTouched(CVector2D*)
 SYM_FN(CWidgetRegionMove_Update, "_ZN17CWidgetRegionMove6UpdateEv", void, Required) // CWidgetRegionMove::Update()
+SYM_FN(CWidgetRadar_Update, "_ZN12CWidgetRadar6UpdateEv", void, Required) // CWidgetRadar::Update()
 SYM_FN(CWorld_Add, "_ZN6CWorld3AddEP7CEntity", void, Required) // CWorld::Add(CEntity*)
 SYM_FN(CWorld_FindGroundZForCoord, "_ZN6CWorld19FindGroundZForCoordEff", float, Required) // CWorld::FindGroundZForCoord(float, float)
 SYM_FN(CWorld_FindPlayerSlotWithPedPointer, "_ZN6CWorld28FindPlayerSlotWithPedPointerEPv", void, Required) // CWorld::FindPlayerSlotWithPedPointer(void*)

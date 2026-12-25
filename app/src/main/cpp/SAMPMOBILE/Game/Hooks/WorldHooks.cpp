@@ -23,6 +23,7 @@
 #include "../../Net/Proto/RpcOutbound.h"
 #include "../../UI/UI.h"
 #include "../../UI/SAMPWidgets/Chat.h"
+#include "../../UI/TouchHud/TouchHud.h"
 #include "../../Client.h"
 #include <Memory.h>
 #include <SA.h>
@@ -187,6 +188,12 @@ DECL_HOOK(void, CRadar_DrawRadarGangOverlay, bool bFullMap)
 			pGangZonePool->Draw(bFullMap);
 		}
 	}
+}
+
+DECL_HOOK(void, CWidgetRadar_Update, uintptr_t _this)
+{
+	CWidgetRadar_Update(_this);
+	TouchHud::placeRadar(_this);
 }
 
 DECL_HOOK(uint32_t, CHudColours_GetIntColour, uintptr_t _this, uint32_t index)
@@ -1233,6 +1240,7 @@ void InstallWorldHooks()
 	REG_HOOK(Boot, CCollision_TestLineOfSight, CCollision_TestLineOfSight, "BVH/TFaceGroup-accelerated CCollision::TestLineOfSight");
 	REG_HOOK(Boot, CRadar_SetCoordBlip, CRadar_SetCoordBlip, "Map click teleport/marker RPC");
 	REG_HOOK(Boot, CRadar_DrawRadarGangOverlay, CRadar_DrawRadarGangOverlay, "SA-MP gang zone radar overlay");
+	REG_HOOK(Boot, CWidgetRadar_Update, CWidgetRadar_Update, "Radar bottom left while playing with a gamepad");
 	REG_HOOK(Boot, CHudColours_GetIntColour, CHudColours_GetIntColour, "SA-MP radar blip RGBA colors");
 
 	REG_HOOK(Boot, CAnimManager_AddAnimation, CAnimManager_AddAnimation, "Capture local ped AddAnimation for OnFootSync");

@@ -86,6 +86,37 @@ public class SAMP extends GTASA {
 
     private native void onGamepadConfigChanged();
 
+    private native void onBatteryLevels(int tablet, int gamepad);
+
+    private final android.os.Handler batteryHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    /** Tablet and gamepad charge for the HUD above the radar, every 30 s; -1 = unknown. */
+    private final Runnable batteryTicker = new Runnable() {
+        @Override
+        public void run() {
+            int tablet = -1;
+            android.os.BatteryManager manager = (android.os.BatteryManager) getSystemService(BATTERY_SERVICE);
+            if (manager != null) tablet = manager.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+            int pad = -1;
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                for (int id : android.view.InputDevice.getDeviceIds()) {
+                    android.view.InputDevice device = android.view.InputDevice.getDevice(id);
+                    if (device == null || (device.getSources() & android.view.InputDevice.SOURCE_GAMEPAD) != android.view.InputDevice.SOURCE_GAMEPAD) continue;
+                    android.hardware.BatteryState state = device.getBatteryState();
+                    if (state.isPresent() && !Float.isNaN(state.getCapacity())) {
+                        pad = Math.round(state.getCapacity() * 100f);
+                        break;
+                    }
+                }
+            }
+            try {
+                onBatteryLevels(tablet <= 0 ? -1 : tablet, pad);
+            } catch (UnsatisfiedLinkError ignored) {
+            }
+            batteryHandler.postDelayed(this, 30_000);
+        }
+    };
+
     /** Gamepad window over the game (hold Options / PS alone); the game reloads gamepad.json when it closes. */
     public void openGamepadEditor(int tab, String server) {
         runOnUiThread(() -> {
@@ -217,6 +248,7 @@ public class SAMP extends GTASA {
     public void onCreate(Bundle savedInstanceState) {
         Log.i(TAG, "**** onCreate");
         installJavaCrashHandler();
+        batteryHandler.postDelayed(batteryTicker, 10_000);
 
         android.content.Intent launchIntent = getIntent();
         if (launchIntent == null || !Objects.equals(launchIntent.getStringExtra("extra_check"), "sampmobile1337")) {
@@ -587,6 +619,7 @@ public class SAMP extends GTASA {
     @Override
     public void onDestroy() {
         Log.i(TAG, "**** onDestroy");
+        batteryHandler.removeCallbacks(batteryTicker);
         if (ui != null) {
             ui.destroy();
         }

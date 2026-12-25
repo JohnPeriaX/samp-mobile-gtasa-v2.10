@@ -471,6 +471,13 @@ extern "C" JNIEXPORT void JNICALL Java_com_sampmobile_game_SAMP_onGamepadButton(
 	GamepadInput::onButton(static_cast<int>(button), isDown == JNI_TRUE);
 }
 
+extern "C" JNIEXPORT void JNICALL Java_com_sampmobile_game_SAMP_onBatteryLevels(JNIEnv* env, jobject obj, jint tablet, jint gamepad)
+{
+	(void) env;
+	(void) obj;
+	TouchHud::setBatteryLevels(static_cast<int>(tablet), static_cast<int>(gamepad));
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_sampmobile_game_SAMP_onGamepadConfigChanged(JNIEnv* env, jobject obj)
 {
 	(void) env;
