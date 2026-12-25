@@ -6,5 +6,5 @@
     android:maxLines="1"
     android:paddingHorizontal="@dimen/_12sdp"
     android:paddingVertical="@dimen/_7sdp"
-    android:textColor="@color/launcher_text"
+    android:textColor="@color/classic_launcher_text"
     android:textSize="@dimen/_9ssp" />

@@ -22,6 +22,7 @@
 #include <rapidjson/prettywriter.h>
 #include <algorithm>
 #include <cstddef>
+#include <cstring>
 #include <cstdio>
 #include <vector>
 
@@ -122,7 +123,7 @@ bool Settings::m_shownametags = true;
 bool Settings::m_shownametagweapon = false;
 int Settings::m_nametagsize = 100;   // 50..150%
 int Settings::m_textlabelsize = 100; // 50..150%
-int Settings::m_fontfamily = 0;      // 0=chinese.ttf, 1=arial_bold.ttf, 2=custom.ttf
+int Settings::m_fontfamily = 0;      // 0=chinese.ttf, 1=arial_bold.ttf, 2=custom.ttf, 3=thai.ttf, 4=chinese_traditional.ttf
 bool Settings::m_showbuttonpanel = true;
 bool Settings::m_showscreenshotbtn = true;
 bool Settings::m_gtasubtitles = true;
@@ -332,6 +333,13 @@ void Settings::initialize()
 	m_nametagsize = readIntOpt("nametag_size", 100, 50, 150);
 	m_textlabelsize = readIntOpt("textlabel_size", 100, 50, 150);
 	m_fontfamily = readEnumOpt("font_family", settings_contract::parseFontFamily, settings_contract::parseFontFamilyLegacyInt, 0);
+	if (m_fontfamily != 2) {
+		int mapped = settings_contract::fontFamilyForCharset(m_charset);
+		if (mapped != m_fontfamily) {
+			spdlog::info("font_family {} follows charset {} -> {}", m_fontfamily, m_charset, mapped);
+			m_fontfamily = mapped;
+		}
+	}
 	m_showbuttonpanel = readBoolOpt("show_button_panel", true);
 	m_showscreenshotbtn = readBoolOpt("show_screenshot_btn", true);
 	m_gtasubtitles = readBoolOpt("gta_subtitles", true);
@@ -374,20 +382,80 @@ static_assert(offsetof(GtaMobileSettingEntry, defaultValue) == (VER_x32 ? 12 : 2
 void Settings::applyFpsLimitPatch()
 {
 	if (!g_saSym) return;
-	uint8_t targetFps = (m_fpslimit <= 0) ? 250 : (uint8_t) std::max(15, std::min(250, m_fpslimit));
+	const uint8_t targetFps = (m_fpslimit <= 0) ? 250 : static_cast<uint8_t>(std::max(15, std::min(250, m_fpslimit)));
+
+	// DoGameState writes RsGlobal.maxFPS in multiple states, including the
+	// conditional 20 FPS path. Keep its control flow and change only the cap.
 #if VER_x32
-	patches::updateBytes("FpsLimit.patch1", "FPS cap immediate 1 (arm32)", g_saSym->Abs<uintptr_t>(addr::FpsLimit_patch1_arm32), &targetFps, 1);
-	patches::updateBytes("FpsLimit.patch2", "FPS cap immediate 2 (arm32)", g_saSym->Abs<uintptr_t>(addr::FpsLimit_patch2_arm32), &targetFps, 1);
+	using Instruction = uint16_t;
 #else
-	uint32_t movW9 = 0x52800009u | ((uint32_t) targetFps << 5);
-	uint32_t movW8 = 0x52800008u | ((uint32_t) targetFps << 5);
-	patches::updateBytes("FpsLimit.patch1", "FPS cap mov w9 (arm64)", g_saSym->Abs<uintptr_t>(addr::FpsLimit_patch1_arm64), &movW9, 4);
-	patches::updateBytes("FpsLimit.patch2", "FPS cap mov w8 (arm64)", g_saSym->Abs<uintptr_t>(addr::FpsLimit_patch2_arm64), &movW8, 4);
-	patches::updateBytes("FpsLimit.patch3", "FPS cap mov w9 #2 (arm64)", g_saSym->Abs<uintptr_t>(addr::FpsLimit_patch3_arm64), &movW9, 4);
+	using Instruction = uint32_t;
 #endif
+	struct Site {
+		const char* name;
+		uintptr_t offset;
+		Instruction original;
+		Instruction last;
+	};
+#if VER_x32
+	static Site sites[] = {
+		{"FpsLimit.patch1", addr::FpsLimit_patch1_arm32, 0x201E, 0x201E},
+		{"FpsLimit.patch2", addr::FpsLimit_patch2_arm32, 0x211E, 0x211E},
+		{"FpsLimit.patch3", addr::FpsLimit_patch3_arm32, 0x201E, 0x201E},
+		{"FpsLimit.patch4", addr::FpsLimit_patch4_arm32, 0x2014, 0x2014},
+	};
+#else
+	static Site sites[] = {
+		{"FpsLimit.patch1", addr::FpsLimit_patch1_arm64, 0x321F0FE9, 0x321F0FE9},
+		{"FpsLimit.patch2", addr::FpsLimit_patch2_arm64, 0x321F0FE8, 0x321F0FE8},
+		{"FpsLimit.patch3", addr::FpsLimit_patch3_arm64, 0x321F0FE9, 0x321F0FE9},
+		{"FpsLimit.patch4", addr::FpsLimit_patch4_arm64, 0x52800288, 0x52800288},
+	};
+#endif
+	// Validate every full instruction before touching any code. On repeated
+	// settings changes, accept only the shipped opcode or our last write.
+	for (const auto& site : sites) {
+		const auto address = g_saSym->Abs<uintptr_t>(site.offset);
+		Instruction current{};
+		std::memcpy(&current, reinterpret_cast<const void*>(address), sizeof(current));
+		if (current != site.original && current != site.last) {
+			spdlog::error("FPS patch: unexpected opcode at 0x{:X}: 0x{:X} (expected 0x{:X} or 0x{:X}); skipped",
+				site.offset, current, site.original, site.last);
+			return;
+		}
+	}
+
+	bool ok = true;
+	for (auto& site : sites) {
+#if VER_x32
+		// Thumb MOVS/MOVNE imm8: keep the destination register and IT block.
+		const Instruction replacement = static_cast<Instruction>((site.original & 0xFF00u) | targetFps);
+#else
+		// MOVZ Wd, #imm16: preserve the original destination register.
+		const Instruction replacement = 0x52800000u | (static_cast<uint32_t>(targetFps) << 5) | (site.original & 0x1Fu);
+#endif
+		const auto address = g_saSym->Abs<uintptr_t>(site.offset);
+		if (!patches::updateBytes(site.name, "DoGameState FPS cap", address, &replacement, sizeof(replacement))) {
+			ok = false;
+			continue;
+		}
+		Instruction current{};
+		std::memcpy(&current, reinterpret_cast<const void*>(address), sizeof(current));
+		if (current != replacement) {
+			spdlog::error("FPS patch: write verification failed at 0x{:X}", site.offset);
+			ok = false;
+			continue;
+		}
+		site.last = replacement;
+	}
+	if (!ok) {
+		spdlog::error("FPS patch: not all limiter sites were updated");
+		return;
+	}
 	if (sa::RsGlobal) {
 		sa::RsGlobal->maxFPS = targetFps;
 	}
+	spdlog::info("FPS patch: DoGameState cap {} applied to all four sites", targetFps);
 }
 
 static GtaMobileSettingEntry* getLiveMobileSettings()

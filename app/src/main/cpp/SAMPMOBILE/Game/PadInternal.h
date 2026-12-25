@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include "Aimstuff.h"
+#include "MeleeInputPolicy.h"
 
 namespace sa {
 class CPed;
@@ -37,6 +38,7 @@ struct TouchCombatState {
 	bool fireDown = false;
 	bool firePrevDown = false;
 	bool fireJustPressed = false;
+	melee_input::StrikeGate meleeStrikeGate;
 	uint32_t fireDownTickMs = 0;
 	bool blockDown = false;
 	uint32_t lastMeleeTapMs = 0;

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
+#include <vector>
 #include "../Widget.h"
 
 typedef struct _PLAYER_SCORE_INFO PLAYER_SCORE_INFO;
@@ -18,6 +20,7 @@ public:
 private:
 	PLAYER_SCORE_INFO* m_players;
 	uint16_t m_playerCount;
+	std::vector<std::string> m_displayNames;
 
 	int m_offset;
 	bool m_sorted;

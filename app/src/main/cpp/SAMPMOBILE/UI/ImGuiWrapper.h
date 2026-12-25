@@ -48,4 +48,5 @@ private:
 
 	RwIm2DVertex* m_vertexBuffer;
 	int m_vertexBufferSize;
+	uint32_t m_lastDrawCalls = 0;
 };

@@ -90,18 +90,22 @@ public final class GamedataState {
      */
     public static String resolveManifestUrl(Context context) {
         String url = BuildConfig.GAMEDATA_MANIFEST_URL;
-        if (url != null && !url.trim().isEmpty()) {
-            return url.trim();
-        }
+        if (url != null) url = url.trim();
         if (context != null) {
             try {
                 String resUrl = context.getString(R.string.gamedata_manifest_url);
-                if (resUrl != null && !resUrl.trim().isEmpty()) {
-                    return resUrl.trim();
+                if ((url == null || url.isEmpty()) && resUrl != null && !resUrl.trim().isEmpty()) {
+                    url = resUrl.trim();
                 }
             } catch (Exception ignored) {
             }
         }
-        return "";
+        try {
+            return ManifestUrlPolicy.requireAllowedManifestUrl(url, BuildConfig.GAMEDATA_ALLOWED_ORIGINS);
+        } catch (java.io.IOException rejected) {
+            android.util.Log.w("GamedataState", "Game-data manifest is unavailable or not approved: "
+                    + rejected.getMessage());
+            return "";
+        }
     }
 }

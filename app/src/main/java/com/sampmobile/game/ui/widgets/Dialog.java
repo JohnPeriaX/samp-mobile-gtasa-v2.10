@@ -55,6 +55,8 @@ public class Dialog {
     private TextView mDialogButtonPositiveText;
     private TextView mDialogCaption;
     private EditText mDialogInput;
+    private android.widget.CheckBox mRemember;
+    private String mLoginScope = "";
     private View mDialogInputLayout;
 
     public View mDialogList;
@@ -118,6 +120,7 @@ public class Dialog {
         mDialogCaption = layout.findViewById(R.id.dialog_caption);
         mDialogText = layout.findViewById(R.id.dialog_text);
         mDialogInput = layout.findViewById(R.id.dialog_input);
+        mRemember = layout.findViewById(R.id.dialog_remember);
         mDialogTabField[0] = layout.findViewById(R.id.dialog_field1);
         mDialogTabField[1] = layout.findViewById(R.id.dialog_field2);
         mDialogTabField[2] = layout.findViewById(R.id.dialog_field3);
@@ -247,6 +250,10 @@ public class Dialog {
             encoded = safeStr.getBytes(StandardCharsets.UTF_8);
         }
 
+        if (i == 1 && mDialogStyle == DIALOG_STYLE_PASSWORD && !mLoginScope.isEmpty()) {
+            com.sampmobile.launcher.utils.SavedLogins.put(activity, rememberKey(), mRemember.isChecked() ? safeStr : "");
+        }
+
         if (listener != null) {
             listener._sendDialogResponse(mCurrentDialogId, i, i2, encoded);
         }
@@ -254,9 +261,31 @@ public class Dialog {
         Hide();
     }
 
+    /** "host:port|nick": password dialogs on this server for this nick can be remembered. */
+    public void setLoginScope(String scope) {
+        mLoginScope = scope != null ? scope : "";
+    }
+
+    private String rememberKey() {
+        return com.sampmobile.launcher.utils.SavedLogins.key(mLoginScope, "", mCurrentDialogId);
+    }
+
+    private void loadRememberedPassword() {
+        boolean canRemember = mDialogStyle == DIALOG_STYLE_PASSWORD && !mLoginScope.isEmpty();
+        mRemember.setVisibility(canRemember ? View.VISIBLE : View.GONE);
+        if (!canRemember) return;
+        String saved = com.sampmobile.launcher.utils.SavedLogins.get(activity, rememberKey());
+        mRemember.setChecked(!saved.isEmpty());
+        if (!saved.isEmpty()) {
+            mDialogInput.setText(saved);
+            mDialogInput.setSelection(saved.length());
+        }
+    }
+
     public void loadDialog() {
         clearDialogData();
         loadDialogData();
+        loadRememberedPassword();
         loadButtons();
         loadRecycler();
         loadSizes();

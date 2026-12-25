@@ -110,12 +110,15 @@ public:
 	static constexpr uintptr_t CRadar_DrawCoordBlip_colorBranch   = !VER_x32 ? 0x524F58 : 0x43FB5E;
 	static constexpr uintptr_t CRadar_DrawCoordBlip_colorMov_x32  = 0x43FB82;
 
-	// FPS limiter immediate patches (Settings.cpp)
-	static constexpr uintptr_t FpsLimit_patch1_arm32 = 0x5E49E0;
-	static constexpr uintptr_t FpsLimit_patch2_arm32 = 0x5E492E;
-	static constexpr uintptr_t FpsLimit_patch1_arm64 = 0x70A38C; // mov w9, #fps
-	static constexpr uintptr_t FpsLimit_patch2_arm64 = 0x70A43C; // mov w8, #fps
-	static constexpr uintptr_t FpsLimit_patch3_arm64 = 0x70A458; // mov w9, #fps
+	// FPS limiter immediate patches (Settings.cpp), GTA:SA v2.10 DoGameState.
+	static constexpr uintptr_t FpsLimit_patch1_arm32 = 0x5E49E0; // movs r0, #30
+	static constexpr uintptr_t FpsLimit_patch2_arm32 = 0x5E492E; // movs r1, #30
+	static constexpr uintptr_t FpsLimit_patch3_arm32 = 0x5E49C8; // movs r0, #30 (alternate path)
+	static constexpr uintptr_t FpsLimit_patch4_arm32 = 0x5E49E6; // movne r0, #20 (IT NE)
+	static constexpr uintptr_t FpsLimit_patch1_arm64 = 0x70A38C; // orr w9, wzr, #30
+	static constexpr uintptr_t FpsLimit_patch2_arm64 = 0x70A43C; // orr w8, wzr, #30
+	static constexpr uintptr_t FpsLimit_patch3_arm64 = 0x70A458; // orr w9, wzr, #30
+	static constexpr uintptr_t FpsLimit_patch4_arm64 = 0x70A464; // mov w8, #20 (CSEL path)
 
 	// MultiTouch pointer-count patches (Java/MultiTouch.cpp)
 	static constexpr uintptr_t OS_PointerGetNumber_patch     = !VER_x32 ? 0x320844 : 0x26B03C;

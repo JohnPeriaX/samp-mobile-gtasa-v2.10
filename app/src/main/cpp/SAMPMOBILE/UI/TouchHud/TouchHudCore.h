@@ -91,6 +91,7 @@ enum class RpStripItem : uint8_t {
 	KeyEsc,
 	ScreenshotF8,
 	OpenHudEditor,
+	KeyEnter,
 	Count
 };
 
@@ -324,6 +325,18 @@ public:
 		return {c.cx * m_screenW, c.cy * m_screenH, u * baseFrac * c.scale};
 	}
 
+	// Shared geometry for passive HUD draw and editor hit-testing; clamp the
+	// entire card to the screen, not just its normalized center.
+	ScreenRect performanceRect(ControlId id) const
+	{
+		const auto& c = m_layout.ctrl(id);
+		const float margin = 4.0f;
+		const float w = std::min(m_screenW - 2 * margin, unit() * (id == ControlId::PerfFps ? 0.16f : 0.27f) * c.scale);
+		const float h = std::min(m_screenH - 2 * margin, unit() * 0.065f * c.scale);
+		return {std::clamp(c.cx * m_screenW - w * 0.5f, margin, m_screenW - w - margin),
+			std::clamp(c.cy * m_screenH - h * 0.5f, margin, m_screenH - h - margin), w, h};
+	}
+
 	ScreenCircle customButtonCircle(size_t idx) const
 	{
 		const auto& b = m_layout.customButtons[idx];
@@ -333,7 +346,8 @@ public:
 	// Returns whether a standard control should be visible & hittable in current context.
 	bool isControlActive(ControlId id) const
 	{
-		if (m_caps.context == HudContext::Hidden) return false;
+		// Telemetry is drawn separately and never owns a gameplay touch.
+		if (isPerformanceControl(id) || m_caps.context == HudContext::Hidden) return false;
 		const auto& c = m_layout.ctrl(id);
 		if (!c.visible) return false;
 
@@ -477,6 +491,7 @@ public:
 			place(RpStripItem::KeyTab, 1.10f);
 			place(RpStripItem::Key2, 0.85f);
 			place(RpStripItem::NumDrawerToggle, 1.10f);
+			place(RpStripItem::KeyEnter, 1.25f);
 			place(RpStripItem::KeyEsc, 1.05f);
 			place(RpStripItem::ScreenshotF8, 0.92f);
 			place(RpStripItem::OpenHudEditor, 0.88f);
@@ -1342,6 +1357,10 @@ private:
 			case RpStripItem::Num2: latchPulse(SampKey::AnalogDown, nowMs); break;
 			case RpStripItem::KeyEsc:
 				m_edgeEsc = true;
+				break;
+			case RpStripItem::KeyEnter:
+				latchPulse(SampKey::SecondaryAttack, nowMs);
+				m_edgeInteractF = true;
 				break;
 			case RpStripItem::ScreenshotF8:
 				m_edgeScreenshot = true;

@@ -4,10 +4,13 @@
 
 #include "Object.h"
 #include "Game.h"
+#include "Camera.h"
 #include "Common.h"
 #include "MaterialTextGenerator.h"
 #include "OobCollision.h"
 #include "ObjectUVAnim.h"
+#include "Patches.h"
+#include <StreamingInfo.h>
 #include "PlayerPed.h"
 #include "Scripting.h"
 #include "Util.h"
@@ -24,6 +27,7 @@
 #include <SA.h>
 #include <spdlog/spdlog.h>
 #include <cmath>
+#include <array>
 #include <strings.h>
 #include <unordered_map>
 #include <unordered_set>
@@ -270,6 +274,16 @@ void CObject::EnsureRwObject()
 		// the engine created the entity without an atomic because the model
 		// wasn't streamed yet — keep requesting like the reference client's
 		// ProcessStreaming; retry next tick once it arrives
+		// A map can contain hundreds of copies of one missing model.
+		// Request it once per 100 ms instead of running the script opcode for every copy.
+		static std::array<uint32_t, 20000> lastRequest{};
+		static std::array<bool, 20000> requested{};
+		if (m_iModel >= 0 && m_iModel < static_cast<int>(lastRequest.size())) {
+			const uint32_t now = GetTickCount();
+			if (requested[m_iModel] && now - lastRequest[m_iModel] < 100u) return;
+			requested[m_iModel] = true;
+			lastRequest[m_iModel] = now;
+		}
 		pGame->RequestModel(m_iModel);
 		return;
 	}
@@ -484,7 +498,22 @@ void CObject::Process(float fElapsedTime)
 
 	if (!m_bTimedHidden) {
 		if (!m_entity->m_pRwObject) {
-			EnsureRwObject();
+			// PC ProcessStreaming only retries missing RW objects within streaming distance.
+			// Restrict this to ordinary static objects with an explicit server distance;
+			// never delay attached, moving, timed or OOB collision objects.
+			bool shouldRetry = true;
+			const auto& pos = m_entity->GetPosition();
+			if (!m_bAttachedToPed && !m_bTimedModel && !NeedsPerFrameMatrixSync()
+				&& std::abs(pos.x) <= 3000.0f && std::abs(pos.y) <= 3000.0f
+				&& m_fDrawDistance > 0.0f && pGame && pGame->GetCamera()) {
+				RwMatrix cam{};
+				pGame->GetCamera()->GetMatrix(&cam);
+				const float dx = pos.x - cam.pos.x, dy = pos.y - cam.pos.y, dz = pos.z - cam.pos.z;
+				// Small prefetch margin avoids visible pop-in on the next approach.
+				const float radius = m_fDrawDistance + 50.0f;
+				shouldRetry = !(dx*dx + dy*dy + dz*dz > radius*radius);
+			}
+			if (shouldRetry) EnsureRwObject();
 		}
 
 		UpdateUVAnim();
@@ -1183,6 +1212,7 @@ void CObject::SetMaterial(int iModel, uint8_t byteMaterialIndex, char* txdname, 
 	}
 	m_Material[byteMaterialIndex].pMaterialTexture = nullptr;
 	m_Material[byteMaterialIndex].bTextGenAttempts = 0;
+	m_Material[byteMaterialIndex].iPendingTextureModel = 0;
 	m_Material[byteMaterialIndex].iCustomTextureModel = 0;
 	m_Material[byteMaterialIndex].szCustomTextureName[0] = '\0';
 
@@ -1200,17 +1230,15 @@ void CObject::SetMaterial(int iModel, uint8_t byteMaterialIndex, char* txdname, 
 	}
 	else if (iModel > 0) {
 		if (!bIsNoneTex) {
-			if (!pGame->IsModelLoaded(iModel)) {
-				pGame->RequestModel(iModel);
-				pGame->LoadRequestedModels();
-			}
-
-			if (pGame->IsModelLoaded(iModel)) {
-				m_Material[byteMaterialIndex].pMaterialTexture = LoadTextureFromTxd(txdname, texturename);
-
-				if (!ModelInfoGetReferenceCount(iModel)) {
-					pGame->RemoveModel(iModel, false);
-				}
+			if (pGame && iModel < 20000) {
+				// Queue even a loaded vanilla material: resolving a TXD can also
+				// create a GPU texture. Never do this work inside an RPC burst.
+				auto& material = m_Material[byteMaterialIndex];
+				material.iPendingTextureModel = iModel;
+				material.dwPendingTextureStart = 0;
+				std::snprintf(material.szPendingTxdName, sizeof(material.szPendingTxdName), "%s", txdname);
+				std::snprintf(material.szPendingTextureName, sizeof(material.szPendingTextureName), "%s", texturename);
+				m_bHasPendingMaterialText = true;
 			}
 		}
 		// When txd/texture is "none", leave pMaterialTexture null (matches PC SA-MP:
@@ -1227,7 +1255,7 @@ void CObject::SetMaterial(int iModel, uint8_t byteMaterialIndex, char* txdname, 
 
 	m_Material[byteMaterialIndex].iType = MATERIAL_TYPE_TEXTURE;
 	m_Material[byteMaterialIndex].dwMaterialColor = dwColor;
-	m_Material[byteMaterialIndex].bTextureWasCreated = true;
+	m_Material[byteMaterialIndex].bTextureWasCreated = (m_Material[byteMaterialIndex].iPendingTextureModel == 0);
 	MarkHasCustomMaterial();
 }
 
@@ -1281,6 +1309,7 @@ void CObject::SetMaterialText(uint8_t byteMaterialIndex, uint8_t byteMaterialSiz
 			RwTextureDestroy(m_Material[byteMaterialIndex].pMaterialTexture);
 		}
 		m_Material[byteMaterialIndex].pMaterialTexture = nullptr;
+		m_Material[byteMaterialIndex].iPendingTextureModel = 0;
 		m_Material[byteMaterialIndex].iCustomTextureModel = 0;
 		m_Material[byteMaterialIndex].szCustomTextureName[0] = '\0';
 
@@ -1322,16 +1351,51 @@ void CObject::GetMaterialTextSize(int iMatSize, int* iSizeX, int* iSizeY)
 	*iSizeY = sizes[del][1];
 }
 
-void CObject::ProcessMaterialText()
+void CObject::ProcessMaterialText(int& remainingJobs)
 {
-	// Fast early-out before touching the 34.5 KB m_Material[16] array (eliminates ~68 MB/frame
+	// Fast early-out before touching the large m_Material[16] array (eliminates tens of MB/frame
 	// cold DRAM cache thrashing when 1,000-2,000 static world objects are streamed in).
-	if (!m_bHasCustomObjectMaterial || !m_bHasPendingMaterialText || !pMaterialTextGenerator) {
+	if (!m_bHasCustomObjectMaterial || !m_bHasPendingMaterialText) {
 		return;
 	}
 
 	bool anyStillPending = false;
 	for (int i = 0; i < MAX_MATERIALS; i++) {
+		auto& material = m_Material[i];
+		if (material.iType == MATERIAL_TYPE_TEXTURE && material.iPendingTextureModel > 0) {
+			if (remainingJobs <= 0 || !pGame) {
+				anyStillPending = true;
+				continue;
+			}
+			const int model = material.iPendingTextureModel;
+			const uint32_t now = GetTickCount();
+			if (material.dwPendingTextureStart == 0) material.dwPendingTextureStart = now;
+			// Read the live relocated streaming table, not the original ELF array.
+			auto* table = Patches::streamingInfoTable();
+			const bool valid = model > 0 && model < 20000 && GetModelInfoByID(model);
+			const bool loaded = valid && (table ? table[model].m_nStatus == sa::LOADSTATE_LOADED : pGame->IsModelLoaded(model));
+			const bool timedOut = now - material.dwPendingTextureStart >= 10000u;
+			if (valid && !loaded && !timedOut) {
+				// Priority only: do not add a persistent mission/game/keep flag
+				// to a borrowed material source, and do not flush the queue.
+				if ((!table || table[model].m_nStatus == sa::LOADSTATE_NOT_LOADED)
+					&& eng::fn::CStreaming_IsObjectInCdImage(model)) {
+					eng::fn::CStreaming_RequestModel(model, static_cast<int>(sa::STREAMING_PRIORITY_REQUEST));
+					--remainingJobs;
+				}
+				anyStillPending = true;
+				continue;
+			}
+			--remainingJobs;
+			// On timeout try the mobile TXD lookup once; retain original texture
+			// if absent. No forced removal of models owned by other entities.
+			if (valid) {
+				material.pMaterialTexture = LoadTextureFromTxd(material.szPendingTxdName, material.szPendingTextureName);
+			}
+			material.iPendingTextureModel = 0;
+			material.bTextureWasCreated = true;
+			continue;
+		}
 		if (m_Material[i].bTextureWasCreated || m_Material[i].iType != MATERIAL_TYPE_TEXT) {
 			continue;
 		}
@@ -1361,6 +1425,11 @@ void CObject::ProcessMaterialText()
 			byteFontSize = 1;
 		}
 
+		if (remainingJobs <= 0 || !pMaterialTextGenerator) {
+			anyStillPending = true;
+			continue;
+		}
+		--remainingJobs;
 		m_Material[i].pMaterialTexture = pMaterialTextGenerator->Create(iSizeX, iSizeY, m_Material[i].TextInfo.szFontName, byteFontSize, m_Material[i].TextInfo.byteFontBold, m_Material[i].TextInfo.dwFontColor, m_Material[i].TextInfo.dwBackgroundColor, m_Material[i].TextInfo.byteAlign, m_Material[i].TextInfo.szText);
 
 		if (m_Material[i].pMaterialTexture) {

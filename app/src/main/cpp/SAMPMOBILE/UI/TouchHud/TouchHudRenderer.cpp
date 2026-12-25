@@ -3,6 +3,9 @@
 
 #include "../ImGuiRenderer.h"
 #include "../../L10n.h"
+#include "../../Game/Engine/Symbols.h"
+#include <chrono>
+#include "../../Game/ResumeFrameState.h"
 
 #include <imgui.h>
 #include <algorithm>
@@ -51,11 +54,10 @@ void drawMedallion(ImDrawList* dl, const touch_hud::ScreenCircle& c, float alpha
 	const float r = c.r;
 
 	// Soft two-step outer drop shadow for legibility over bright sand & dark streets
-	dl->AddCircleFilled(ImVec2(center.x, center.y + 2.4f), r + 2.2f, rgba(0, 0, 0, alpha * 0.28f), 36);
-	dl->AddCircleFilled(ImVec2(center.x, center.y + 1.2f), r + 0.8f, rgba(0, 0, 0, alpha * 0.36f), 36);
+	dl->AddCircleFilled(ImVec2(center.x, center.y + 1.2f), r + 0.8f, rgba(0, 0, 0, alpha * 0.36f), 28);
 
-	ImU32 fillCol = rgba(LauncherPalette::kGlassDark, alpha * 0.60f);
-	ImU32 ringCol = rgba(LauncherPalette::kTextPrimary, alpha * 0.52f);
+	ImU32 fillCol = rgba(LauncherPalette::kGlassDark, alpha * 0.72f);
+	ImU32 ringCol = rgba(LauncherPalette::kTextPrimary, alpha * 0.64f);
 	float ringThick = 1.65f;
 
 	if (style == MedallionStyle::Fire) {
@@ -111,19 +113,11 @@ void drawMedallion(ImDrawList* dl, const touch_hud::ScreenCircle& c, float alpha
 	}
 
 	// Main medallion body
-	dl->AddCircleFilled(center, r, fillCol, 36);
+	dl->AddCircleFilled(center, r, fillCol, 28);
 
-	// Subtle inner dark vignette ring for crisp GTA HUD depth
-	if (r > 18.0f) {
-		dl->AddCircle(center, r * 0.88f, rgba(0, 0, 0, alpha * 0.24f), 32, 1.2f);
-		// Top specular glass highlight arc
-		dl->PathClear();
-		dl->PathArcTo(center, r * 0.86f, -kPi * 0.78f, -kPi * 0.22f, 16);
-		dl->PathStroke(rgba(255, 255, 255, alpha * (pressed ? 0.26f : 0.16f)), false, 1.4f);
-	}
 
 	// Crisp outer rim
-	dl->AddCircle(center, r, ringCol, 36, ringThick);
+	dl->AddCircle(center, r, ringCol, 28, ringThick);
 }
 
 // ---- GTA:SA-Inspired Iconic Vector Silhouettes ----
@@ -927,6 +921,7 @@ const char* rpItemLabel(touch_hud::RpStripItem it, bool expanded)
 		case touch_hud::RpStripItem::Num6:            return "6";
 		case touch_hud::RpStripItem::Num2:            return "2";
 		case touch_hud::RpStripItem::KeyEsc:          return "ESC";
+		case touch_hud::RpStripItem::KeyEnter:        return "ENTER";
 		case touch_hud::RpStripItem::ScreenshotF8:    return "F8";
 		case touch_hud::RpStripItem::OpenHudEditor:   return "HUD";
 		default: return "";
@@ -934,6 +929,99 @@ const char* rpItemLabel(touch_hud::RpStripItem it, bool expanded)
 }
 
 } // namespace
+
+// Game-thread-only samples: actual overlay render cadence, not the requested FPS cap.
+// Raw monotonic elapsed time keeps long loading frames in the measurement.
+namespace {
+using PerfClock = std::chrono::steady_clock;
+PerfClock::time_point g_perfStart{};
+PerfClock::time_point g_perfLast{};
+unsigned g_perfFrames = 0;
+float g_perfFps = 0.0f;
+float g_perfMs = 0.0f;
+bool g_perfReady = false;
+}
+
+void samplePerformanceFrame()
+{
+	const auto now = PerfClock::now();
+	static uint32_t lastEpoch = 0;
+	const uint32_t epoch = resume_frame::epoch();
+	const bool changed = epoch != lastEpoch;
+	lastEpoch = epoch;
+	if (changed || g_perfStart == PerfClock::time_point{} || now - g_perfLast > std::chrono::seconds(5)) {
+		g_perfStart = g_perfLast = now;
+		g_perfFrames = 0;
+		g_perfReady = false;
+		return;
+	}
+	g_perfLast = now;
+	++g_perfFrames;
+	const float seconds = std::chrono::duration<float>(now - g_perfStart).count();
+	if (seconds >= 0.5f && g_perfFrames) {
+		g_perfFps = static_cast<float>(g_perfFrames) / seconds;
+		g_perfMs = 1000.0f * seconds / static_cast<float>(g_perfFrames);
+		g_perfReady = true;
+		g_perfFrames = 0;
+		g_perfStart = now;
+	}
+}
+
+void drawPerformanceCard(ImDrawList* dl, ImFont* font, touch_hud::ControlId id,
+	const touch_hud::ScreenRect& r, float alpha, bool selected, bool hiddenPreview)
+{
+	if (!dl || !font) return;
+	const auto pal = LauncherPalette::current();
+	const bool fps = id == touch_hud::ControlId::PerfFps;
+	const char* label = fps ? "FPS" : "MEMUSE";
+	char value[64]{};
+	float ratio = 0.0f;
+	Rgb status = LauncherPalette::kTextDim;
+	if (fps) {
+		if (g_perfReady) {
+			std::snprintf(value, sizeof(value), "%.0f  |  %.1f ms", g_perfFps, g_perfMs);
+			status = g_perfFps >= 50.0f ? LauncherPalette::kGood
+				: (g_perfFps >= 30.0f ? LauncherPalette::kWarn : LauncherPalette::kDanger);
+		} else std::snprintf(value, sizeof(value), "-- FPS");
+	} else {
+		const auto* used = eng::as<uint32_t*>(eng::Sym::CStreaming_ms_memoryUsed);
+		const auto* cap = eng::as<uint32_t*>(eng::Sym::CStreaming_ms_memoryAvailable);
+		if (used && cap && *cap > 0) {
+			const uint32_t u = *used, c = *cap;
+			ratio = std::clamp(static_cast<float>(u) / static_cast<float>(c), 0.0f, 1.0f);
+			std::snprintf(value, sizeof(value), "%.1f / %.1f MiB",
+				static_cast<double>(u) / 1048576.0, static_cast<double>(c) / 1048576.0);
+			status = ratio >= 0.90f ? LauncherPalette::kDanger
+				: (ratio >= 0.75f ? LauncherPalette::kWarn : LauncherPalette::kGood);
+		} else std::snprintf(value, sizeof(value), "-- / -- MiB");
+	}
+	const ImVec2 a(r.x, r.y), b(r.x + r.w, r.y + r.h);
+	const float radius = r.h * 0.12f;
+	const float pad = r.h * 0.16f;
+	// Material-style rounded surface, tonal label, status dot and memory track.
+	dl->AddRectFilled(ImVec2(a.x, a.y + 2), ImVec2(b.x, b.y + 2), rgba(0, 0, 0, alpha * 0.25f), radius);
+	dl->AddRectFilled(a, b, rgba(LauncherPalette::kSurface, alpha), radius);
+	dl->AddRect(a, b, rgba(selected ? pal.accent : (hiddenPreview ? LauncherPalette::kDanger : LauncherPalette::kSurface3),
+		selected ? 1.0f : alpha), radius, ImDrawCornerFlags_All, selected ? 2.5f : 1.0f);
+	float labelSize = r.h * 0.27f;
+	const float labelWidth = font->CalcTextSizeA(labelSize, FLT_MAX, 0.0f, label).x;
+	const float labelAvailable = ImMax(1.0f, r.w - 2 * pad - r.h * 0.20f);
+	if (labelWidth > labelAvailable) labelSize *= labelAvailable / labelWidth;
+	float valueSize = r.h * 0.34f;
+	const float width = font->CalcTextSizeA(valueSize, FLT_MAX, 0.0f, value).x;
+	const float valueAvailable = ImMax(1.0f, r.w - 2 * pad);
+	if (width > valueAvailable) valueSize *= valueAvailable / width;
+	dl->PushClipRect(a, b, true);
+	dl->AddText(font, labelSize, ImVec2(a.x + pad, a.y + r.h * 0.09f), rgba(LauncherPalette::kTextPrimary, alpha), label);
+	dl->AddCircleFilled(ImVec2(b.x - pad - r.h * 0.06f, a.y + r.h * 0.22f), r.h * 0.055f, rgba(status, alpha), 12);
+	dl->AddText(font, valueSize, ImVec2(a.x + pad, a.y + r.h * 0.40f), rgba(LauncherPalette::kTextPrimary, alpha), value);
+	if (!fps) {
+		const ImVec2 barA(a.x + pad, b.y - r.h * 0.14f), barB(b.x - pad, b.y - r.h * 0.08f);
+		dl->AddRectFilled(barA, barB, rgba(LauncherPalette::kSurface3, alpha), 3.0f);
+		if (ratio > 0.0f) dl->AddRectFilled(barA, ImVec2(barA.x + (barB.x - barA.x) * ratio, barB.y), rgba(status, alpha), 3.0f);
+	}
+	dl->PopClipRect();
+}
 
 void renderTouchHudOverlay(ImGuiRenderer* renderer, const RenderSnapshot& snap)
 {
@@ -954,6 +1042,15 @@ void renderTouchHudOverlay(ImGuiRenderer* renderer, const RenderSnapshot& snap)
 
 	const float globalAlpha = snap.layout.prefs.globalOpacity;
 	const ImU32 shadowCol = rgba(0, 0, 0, globalAlpha * 0.72f);
+
+	// Passive performance cards: no ImGui window/input capture and no gameplay hitbox.
+	if (!snap.caps.rpStripOnly && fgDl) {
+		for (auto id : {touch_hud::ControlId::PerfFps, touch_hud::ControlId::PerfMem}) {
+			const auto& cfg = snap.layout.ctrl(id);
+			if (cfg.visible) drawPerformanceCard(fgDl, font, id, geom.performanceRect(id),
+				std::clamp(cfg.opacity * globalAlpha, 0.12f, 1.0f), false, false);
+		}
+	}
 
 	// 1) Draw Standard Controls (automatically hidden when snap.caps.rpStripOnly is true)
 	for (size_t i = 0; i < touch_hud::kControlCount; ++i) {

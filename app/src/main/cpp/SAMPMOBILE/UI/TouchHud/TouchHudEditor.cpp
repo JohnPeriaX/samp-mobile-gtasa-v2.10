@@ -287,13 +287,15 @@ const char* controlDisplayName(touch_hud::ControlId id)
 		case touch_hud::ControlId::VehPitchDown:   return L10N("Pitch Down / Wheelie", "俯仰下 / 翘头特技");
 		case touch_hud::ControlId::VehFlare:       return L10N("Hydra Flares", "战斗机干扰弹 (白光弹)");
 		case touch_hud::ControlId::VehCamToggle:   return L10N("Vehicle Cam", "载具视角");
+		case touch_hud::ControlId::PerfFps: return "FPS";
+		case touch_hud::ControlId::PerfMem: return "MEMUSE";
 		default: return "Control";
 	}
 }
 
 bool controlBelongsToPage(touch_hud::ControlId id, EditorPage page, const touch_hud::TouchHudPrefs& prefs)
 {
-	if (id == touch_hud::ControlId::RpStrip) return true;
+	if (id == touch_hud::ControlId::RpStrip || touch_hud::isPerformanceControl(id)) return true;
 	const bool vehCtrl = touch_hud::isVehicleControl(id);
 	if (page == EditorPage::OnFoot) return !vehCtrl;
 	if (!vehCtrl) return false;
@@ -323,11 +325,9 @@ void drawGlassCard(ImDrawList* dl, const ImVec2& pMin, const ImVec2& pMax, float
 	const LauncherPalette& pal, bool accentTopBar)
 {
 	// Drop shadow
-	dl->AddRectFilled(ImVec2(pMin.x, pMin.y + 3.0f), ImVec2(pMax.x, pMax.y + 4.0f), rgba(0, 0, 0, 0.48f), radius + 1.0f);
 	// Warm dark obsidian surface (#17161A)
-	dl->AddRectFilled(pMin, pMax, rgba(LauncherPalette::kSurface, 0.95f), radius);
+	dl->AddRectFilled(pMin, pMax, rgba(LauncherPalette::kSurface, 0.98f), radius);
 	// Top subtle sheen
-	dl->AddLine(ImVec2(pMin.x + radius, pMin.y + 1.0f), ImVec2(pMax.x - radius, pMin.y + 1.0f), rgba(255, 255, 255, 0.10f), 1.0f);
 	// Crisp hairline border
 	dl->AddRect(pMin, pMax, rgba(255, 255, 255, 0.14f), radius, ImDrawCornerFlags_All, 1.2f);
 	// Optional Launcher signature accent top strip
@@ -355,7 +355,12 @@ void drawButton(ImDrawList* dl, ImFont* font, std::vector<UiHitBox>& boxes,
 			ImVec2(pMin.x + 6.0f, pMax.y - 7.0f),
 			accentBarCol, 2.0f);
 	}
-	drawCenteredText(dl, font, fontSz, ImVec2(r.x + r.w * 0.5f, r.y + r.h * 0.5f), label, fg);
+	const float available = ImMax(1.0f, r.w - (leftAccentBar ? 16.0f : 10.0f));
+	const float textWidth = font->CalcTextSizeA(fontSz, FLT_MAX, 0.0f, label).x;
+	const float fit = textWidth > available ? fontSz * available / textWidth : fontSz;
+	dl->PushClipRect(pMin, pMax, true);
+	drawCenteredText(dl, font, ImMin(fit, ImMax(1.0f, r.h - 4.0f)), ImVec2(r.x + r.w * 0.5f, r.y + r.h * 0.5f), label, fg);
+	dl->PopClipRect();
 }
 
 // Launcher GtaSaSliderView-inspired slider with dark surface2 track, accent fill, and crisp thumb
@@ -875,12 +880,26 @@ bool handleEditorTouch(int type, int pointerId, float x, float y)
 			}
 		}
 
+		// Passive cards use their actual rectangular bounds, including when hidden.
+		for (auto id : {touch_hud::ControlId::PerfMem, touch_hud::ControlId::PerfFps}) {
+			const auto rect = geom.performanceRect(id);
+			if (rect.contains(x, y, 4.0f)) {
+				g_ed.selKind = SelKind::Standard;
+				g_ed.selControl = id;
+				g_ed.dragPointer = pointerId;
+				g_ed.dragKind = DragKind::Control;
+				g_ed.dragOffsetX = rect.x + rect.w * 0.5f - x;
+				g_ed.dragOffsetY = rect.y + rect.h * 0.5f - y;
+				return true;
+			}
+		}
+
 		// Check Standard Circular Controls
 		touch_hud::ControlId bestId = touch_hud::ControlId::Count;
 		float bestDistSq = 1e18f;
 		for (size_t i = 0; i < touch_hud::kControlCount; ++i) {
 			const auto id = static_cast<touch_hud::ControlId>(i);
-			if (id == touch_hud::ControlId::RpStrip) continue;
+			if (id == touch_hud::ControlId::RpStrip || touch_hud::isPerformanceControl(id)) continue;
 			if (!controlBelongsToPage(id, g_ed.page, g_ed.draft.prefs)) continue;
 			const auto c = geom.controlCircle(id);
 			if (c.contains(x, y, 14.0f)) {
@@ -1131,6 +1150,13 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 		if (!controlBelongsToPage(id, g_ed.page, g_ed.draft.prefs)) continue;
 
 		const auto& cfg = g_ed.draft.ctrl(id);
+		if (touch_hud::isPerformanceControl(id)) {
+			const bool selected = g_ed.selKind == SelKind::Standard && g_ed.selControl == id;
+			drawPerformanceCard(dl, font, id, geom.performanceRect(id),
+				cfg.visible ? std::clamp(cfg.opacity * g_ed.draft.prefs.globalOpacity, 0.25f, 1.0f) : 0.40f,
+				selected, !cfg.visible);
+			continue;
+		}
 		const auto c = geom.controlCircle(id);
 		const bool selected = (g_ed.selKind == SelKind::Standard && g_ed.selControl == id);
 		const float alpha = cfg.visible ? std::clamp(cfg.opacity * g_ed.draft.prefs.globalOpacity, 0.25f, 1.0f) : 0.22f;
@@ -1253,8 +1279,8 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 	// Solid emerald Save, coral-tinted Cancel, surface2 Reset
 	drawButton(dl, font, g_ed.buttons, {W - pad - saveW, btnY, saveW, btnH}, kActSave,
 		L10N("Save", "保存生效"),
-		rgba(LauncherPalette::kGood, 0.94f), rgba(LauncherPalette::kGood, 1.0f),
-		rgba(LauncherPalette::kOnAccentDk, 1.0f), uiFont * 0.94f);
+		rgba(pal.accent, 1.0f), rgba(pal.accentBright, 1.0f),
+		rgba(pal.onAccent, 1.0f), uiFont * 0.94f);
 	drawButton(dl, font, g_ed.buttons, {W - pad - saveW - gap - canW, btnY, canW, btnH}, kActCancel,
 		L10N("Cancel", "取消"),
 		rgba(LauncherPalette::kDanger, 0.22f), rgba(LauncherPalette::kDanger, 0.85f),

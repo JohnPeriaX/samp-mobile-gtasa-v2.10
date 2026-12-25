@@ -47,7 +47,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/launcher_text"
+                android:textColor="@color/classic_launcher_text"
                 android:textSize="@dimen/_9ssp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -59,7 +59,7 @@
             android:layout_marginTop="@dimen/_1sdp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/launcher_text_dim"
+            android:textColor="@color/classic_launcher_text_dim"
             android:textSize="@dimen/_7ssp" />
     </LinearLayout>
 
@@ -74,7 +74,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:maxLines="1"
-            android:textColor="@color/launcher_text"
+            android:textColor="@color/classic_launcher_text"
             android:textSize="@dimen/_11ssp" />
 
         <ProgressBar
@@ -93,7 +93,7 @@
         android:layout_height="wrap_content"
         android:gravity="end"
         android:maxLines="1"
-        android:textColor="@color/launcher_text"
+        android:textColor="@color/classic_launcher_text"
         android:textSize="@dimen/_11ssp" />
 
 </LinearLayout>

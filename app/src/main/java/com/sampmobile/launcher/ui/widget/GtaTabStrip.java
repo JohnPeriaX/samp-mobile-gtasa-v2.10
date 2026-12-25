@@ -16,7 +16,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.sampmobile.launcher.R;
-import com.sampmobile.launcher.utils.LauncherThemeManager;
+import com.sampmobile.launcher.utils.ClassicLauncherThemeManager;
 
 /**
  * Second-level tab row: text tabs with an accent underline that slides between them.
@@ -45,9 +45,9 @@ public class GtaTabStrip extends HorizontalScrollView {
         setHorizontalScrollBarEnabled(false);
         setOverScrollMode(OVER_SCROLL_NEVER);
         setFillViewport(false);
-        accentColor = LauncherThemeManager.getAccentColor(context);
-        textColor = context.getColor(R.color.launcher_text);
-        dimColor = context.getColor(R.color.launcher_text_dim);
+        accentColor = ClassicLauncherThemeManager.getAccentColor(context);
+        textColor = context.getColor(R.color.classic_launcher_text);
+        dimColor = context.getColor(R.color.classic_launcher_text_dim);
         strip = new Strip(context);
         addView(strip, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT));
     }

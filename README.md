@@ -49,6 +49,16 @@ Choose **option 4** once to extract the game runtime. After that, choose the bui
 | Gradle | 8.13 | The Gradle Wrapper is included. |
 | Python | 3.10+ | Used by the scripts in `tools/`. The game-data builder also needs `numpy`. |
 
+The React Web Launcher is now enabled by default. Install Node.js and npm, then install the locked web dependencies once from the repository root:
+
+```powershell
+cd web_launcher
+npm ci
+cd ..
+```
+
+Gradle builds the static Web bundle and packages it into the APK automatically. The launcher runs offline in Android System WebView; it does not require a Node.js server on the phone. A temporary developer recovery build can use `-PsampWebLauncher=false` while migration is incomplete.
+
 For a direct debug build, set `JAVA_HOME` to a supported JDK and run:
 
 ```powershell

@@ -11,6 +11,11 @@
 #include "Util.h"
 #include "Hooks/HookDomains.h"
 #include "VehicleComponentTable.h"
+#include <StreamingInfo.h>
+#include <Model/BaseModelInfo.h>
+#include "Patches.h"
+#include <cstring>
+#include <chrono>
 #include "Engine/Symbols.h"
 #include "../Client.h"
 #include "../UI/UI.h"
@@ -65,6 +70,45 @@ uint16_t CVehicle::GetAlarmState()
 
 static sa::CVehicle* pCreatedTrain = nullptr;
 
+// CStreaming::RequestModel requests a vehicle's animation block with flags 8
+// (keep), not priority. A priority-only drain can therefore stop before its
+// dependency is ready. Promote only the actual, validated animation block.
+// IDA v2.10: vtable slot 15 GetAnimFileIndex, anim stream base 25575.
+static int PromoteVehicleAnimation(int model)
+{
+	if (!g_saSym) return -1;
+	auto* info = GetModelInfoByID(model);
+	auto* table = Patches::streamingInfoTable();
+	if (!info || !info->vtable || !table) return -1;
+#if VER_x32
+	constexpr uintptr_t getAnimOffset = 0x38912C;
+	constexpr uintptr_t countOffset = 0x942180;
+	constexpr uint8_t opcode[] = {0xD0, 0xF8, 0xA4, 0x03, 0x70, 0x47};
+	constexpr uintptr_t thumb = 1;
+#else
+	constexpr uintptr_t getAnimOffset = 0x460B74;
+	constexpr uintptr_t countOffset = 0xBA88A4;
+	constexpr uint8_t opcode[] = {0x00, 0x54, 0x43, 0xF9, 0xC0, 0x03, 0x5F, 0xD6};
+	constexpr uintptr_t thumb = 0;
+#endif
+	const auto entry = g_saSym->Abs<uintptr_t>(getAnimOffset);
+	if (std::memcmp(reinterpret_cast<const void*>(entry), opcode, sizeof(opcode)) != 0) return -1;
+	const auto method = g_saSym->GetVmtFunction<uintptr_t>(info->vtable, 15);
+	if (method != (entry | thumb)) return -1;
+	const int anim = reinterpret_cast<int (*)(sa::CBaseModelInfo*)>(method)(info);
+	const int count = *g_saSym->Abs<const int*>(countOffset);
+	// Never enter the relocated custom-artwork range or request an absent archive.
+	if (anim < 0 || anim >= count || anim >= 925) return -1;
+	const int id = 25575 + anim;
+	const auto& dependency = table[id];
+	if (dependency.m_nCdSize == 0 || dependency.m_nStatus == sa::LOADSTATE_LOADED) return -1;
+	if (dependency.m_nStatus == sa::LOADSTATE_NOT_LOADED || dependency.m_nStatus == sa::LOADSTATE_REQUESTED) {
+		eng::fn::CStreaming_RequestModel(id, static_cast<int>(sa::STREAMING_PRIORITY_REQUEST));
+		return id;
+	}
+	return -1;
+}
+
 CVehicle::CVehicle(int iType, float fX, float fY, float fZ, float fRotation, bool bPreloaded, bool bSiren)
 {
 	spdlog::debug("CVehicle::CVehicle({}, {}, {}, {}, {}, {}, {})", iType, fX, fY, fZ, fRotation, bPreloaded, bSiren);
@@ -103,16 +147,28 @@ CVehicle::CVehicle(int iType, float fX, float fY, float fZ, float fRotation, boo
 			(iType != TRAIN_FREIGHT) &&
 			(iType != TRAIN_TRAM)) {
 
+		if (iType < 400 || iType > 611 || !GetModelInfoByID(iType)) {
+			spdlog::warn("CVehicle::CVehicle: invalid model {}", iType);
+			return;
+		}
 		if (!pGame->IsModelLoaded(iType)) {
+			const auto start = std::chrono::steady_clock::now();
+			// Preserve the script's ownership flags and promote this request.
+			// IDA v2.10 confirms priority-only stops before unrelated requests.
 			pGame->RequestModel(iType);
-			pGame->LoadRequestedModels();
-			int iTryCount = 0;
-			while (!pGame->IsModelLoaded(iType)) {
-				usleep(10000);
-				if (++iTryCount > 200) {
-					spdlog::error("CVehicle::CVehicle: model {} wouldn't load in time", iType);
-					return;
-				}
+			eng::fn::CStreaming_RequestModel(iType, static_cast<int>(sa::STREAMING_PRIORITY_REQUEST));
+			const int animDependency = PromoteVehicleAnimation(iType);
+			eng::fn::CStreaming_LoadAllRequestedModels(true);
+			const bool fallback = !pGame->IsModelLoaded(iType);
+			if (fallback) pGame->LoadRequestedModels(); // dependencies may not be priority
+			const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+			if (ms >= 8 || animDependency >= 0) spdlog::info("Vehicle streaming: model {} priority, fallback={}, anim={}, {} ms", iType, fallback, animDependency, ms);
+			if (!pGame->IsModelLoaded(iType)) {
+				// Both synchronous loads have returned; sleeping here blocks
+				// the game thread instead of allowing native streaming updates.
+				pGame->RemoveModel(iType, false);
+				spdlog::error("CVehicle::CVehicle: model {} not loaded after priority/full load", iType);
+				return;
 			}
 		}
 
@@ -259,7 +315,11 @@ CVehicle::~CVehicle()
 			int iRefs = GetModelRefCounts(iModel);
 			spdlog::debug("Destroy car({}): Refs: {}", iModel, iRefs);
 			if (!iRefs && !m_bPreloaded) {
-				pGame->RemoveModel(iModel, true);
+				// Release script ownership and allow the engine's loaded-model
+				// eviction policy to reclaim it instead of forcing DFF/TXD churn
+				// every time a vehicle streams out or returns to a garage.
+				pGame->RemoveModel(iModel, false);
+				eng::fn::CStreaming_SetModelIsDeletable(iModel);
 			}
 		}
 	}
@@ -496,17 +556,12 @@ void CVehicle::AddComponent(int iComponentID)
 
 	if (!HasVehicleUpgradeLoaded) {
 		// CStreaming::RequestVehicleUpgrade
-		eng::fn::CStreaming_RequestVehicleUpgrade( iComponentID, 10);
-		pGame->LoadRequestedModels();
-
-		int waitPreloaded = 0;
-		while (!HasVehicleUpgradeLoaded) {
-			usleep(1000);
-			if (++waitPreloaded > 30) {
-				spdlog::debug("CVehicle::AddComponent: component {} wouldn't load in time", iComponentID);
-				return;
-			}
-			HasVehicleUpgradeLoaded = eng::fn::CStreaming_HasVehicleUpgradeLoaded( iComponentID);
+		eng::fn::CStreaming_RequestVehicleUpgrade(iComponentID, 10 | static_cast<int>(sa::STREAMING_PRIORITY_REQUEST));
+		eng::fn::CStreaming_LoadAllRequestedModels(true);
+		if (!eng::fn::CStreaming_HasVehicleUpgradeLoaded(iComponentID)) pGame->LoadRequestedModels();
+		if (!eng::fn::CStreaming_HasVehicleUpgradeLoaded(iComponentID)) {
+			spdlog::debug("CVehicle::AddComponent: component {} not loaded after priority/full load", iComponentID);
+			return;
 		}
 	}
 

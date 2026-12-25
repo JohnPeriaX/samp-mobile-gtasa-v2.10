@@ -18,7 +18,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/launcher_card"
+            android:background="@drawable/classic_launcher_card"
             android:orientation="vertical"
             android:padding="@dimen/_12sdp">
 
@@ -27,7 +27,7 @@
                 android:layout_height="wrap_content"
                 android:tag="theme_accent_text"
                 android:text="@string/ui_settings_panel_help_about_005"
-                android:textColor="@color/launcher_accent"
+                android:textColor="@color/classic_launcher_accent"
                 android:textSize="@dimen/_9ssp"
                 android:textStyle="bold" />
 
@@ -43,7 +43,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -52,12 +52,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/_26sdp"
                     android:layout_marginStart="@dimen/_8sdp"
-                    android:background="@drawable/launcher_btn_primary"
+                    android:background="@drawable/classic_launcher_btn_primary"
                     android:gravity="center"
                     android:paddingHorizontal="@dimen/_12sdp"
                     android:tag="theme_accent_bg"
                     android:text="@string/settings_update_btn"
-                    android:textColor="@color/launcher_on_accent"
+                    android:textColor="@color/classic_launcher_on_accent"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -68,7 +68,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_4sdp"
                 android:lineSpacingExtra="3dp"
-                android:textColor="@color/launcher_text_dim"
+                android:textColor="@color/classic_launcher_text_dim"
                 android:textSize="@dimen/_8ssp" />
         </LinearLayout>
 
@@ -77,7 +77,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_10sdp"
-            android:background="@drawable/launcher_card"
+            android:background="@drawable/classic_launcher_card"
             android:orientation="vertical"
             android:padding="@dimen/_12sdp">
 
@@ -99,7 +99,7 @@
                         android:layout_height="wrap_content"
                         android:tag="theme_accent_text"
                         android:text="@string/ui_settings_panel_logs_001"
-                        android:textColor="@color/launcher_accent"
+                        android:textColor="@color/classic_launcher_accent"
                         android:textSize="@dimen/_9ssp"
                         android:textStyle="bold" />
 
@@ -109,7 +109,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_2sdp"
                         android:text="@string/ui_settings_panel_logs_002"
-                        android:textColor="@color/launcher_text_dim"
+                        android:textColor="@color/classic_launcher_text_dim"
                         android:textSize="@dimen/_8ssp" />
                 </LinearLayout>
 
@@ -117,12 +117,12 @@
                     android:id="@+id/btn_log_refresh"
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/_26sdp"
-                    android:background="@drawable/launcher_btn_outline"
+                    android:background="@drawable/classic_launcher_btn_outline"
                     android:gravity="center"
                     android:paddingHorizontal="@dimen/_10sdp"
                     android:tag="theme_accent_text"
                     android:text="@string/ui_settings_panel_logs_003"
-                    android:textColor="@color/launcher_accent"
+                    android:textColor="@color/classic_launcher_accent"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -139,11 +139,11 @@
                     android:layout_height="@dimen/_28sdp"
                     android:layout_marginEnd="@dimen/_6sdp"
                     android:layout_weight="1.2"
-                    android:background="@drawable/launcher_btn_primary"
+                    android:background="@drawable/classic_launcher_btn_primary"
                     android:gravity="center"
                     android:tag="theme_accent_bg"
                     android:text="@string/ui_settings_panel_logs_006"
-                    android:textColor="@color/launcher_on_accent"
+                    android:textColor="@color/classic_launcher_on_accent"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
 
@@ -153,10 +153,10 @@
                     android:layout_height="@dimen/_28sdp"
                     android:layout_marginEnd="@dimen/_6sdp"
                     android:layout_weight="1"
-                    android:background="@drawable/launcher_btn_outline"
+                    android:background="@drawable/classic_launcher_btn_outline"
                     android:gravity="center"
                     android:text="@string/ui_settings_panel_logs_007"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
 
@@ -179,7 +179,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_10sdp"
-            android:background="@drawable/launcher_card"
+            android:background="@drawable/classic_launcher_card"
             android:orientation="vertical"
             android:padding="@dimen/_12sdp">
 
@@ -188,7 +188,7 @@
                 android:layout_height="wrap_content"
                 android:tag="theme_accent_text"
                 android:text="@string/ui_settings_panel_help_about_003"
-                android:textColor="@color/launcher_accent"
+                android:textColor="@color/classic_launcher_accent"
                 android:textSize="@dimen/_9ssp"
                 android:textStyle="bold" />
 
@@ -197,10 +197,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_6sdp"
-                android:background="@color/launcher_bg"
+                android:background="@color/classic_launcher_bg"
                 android:lineSpacingExtra="3dp"
                 android:padding="@dimen/_9sdp"
-                android:textColor="@color/launcher_text"
+                android:textColor="@color/classic_launcher_text"
                 android:textSize="@dimen/_8ssp" />
         </LinearLayout>
 
@@ -209,7 +209,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_10sdp"
-            android:background="@drawable/launcher_card"
+            android:background="@drawable/classic_launcher_card"
             android:orientation="vertical"
             android:padding="@dimen/_12sdp">
 
@@ -218,7 +218,7 @@
                 android:layout_height="wrap_content"
                 android:tag="theme_accent_text"
                 android:text="@string/ui_settings_panel_help_about_002"
-                android:textColor="@color/launcher_accent"
+                android:textColor="@color/classic_launcher_accent"
                 android:textSize="@dimen/_9ssp"
                 android:textStyle="bold" />
 
@@ -228,7 +228,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:lineSpacingExtra="3dp"
-                android:textColor="@color/launcher_text"
+                android:textColor="@color/classic_launcher_text"
                 android:textSize="@dimen/_8ssp" />
         </LinearLayout>
 
@@ -237,7 +237,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_10sdp"
-            android:background="@drawable/launcher_card"
+            android:background="@drawable/classic_launcher_card"
             android:orientation="vertical"
             android:padding="@dimen/_12sdp">
 
@@ -246,7 +246,7 @@
                 android:layout_height="wrap_content"
                 android:tag="theme_accent_text"
                 android:text="@string/ui_settings_panel_help_about_001"
-                android:textColor="@color/launcher_accent"
+                android:textColor="@color/classic_launcher_accent"
                 android:textSize="@dimen/_9ssp"
                 android:textStyle="bold" />
 
@@ -256,7 +256,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_5sdp"
                 android:lineSpacingExtra="3dp"
-                android:textColor="@color/launcher_text"
+                android:textColor="@color/classic_launcher_text"
                 android:textSize="@dimen/_8ssp" />
         </LinearLayout>
 

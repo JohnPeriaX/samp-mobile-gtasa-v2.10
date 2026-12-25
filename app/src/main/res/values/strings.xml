@@ -339,4 +339,5 @@
     <string name="ui_settings_panel_screenshots_006">刷新</string>
     <string name="ui_settings_panel_screenshots_007">清空</string>
     <string name="ui_settings_panel_screenshots_008">暂无游戏截图（局内输入 /ss 即可截图）</string>
+    <string name="dialog_remember_password">记住密码</string>
 </resources>

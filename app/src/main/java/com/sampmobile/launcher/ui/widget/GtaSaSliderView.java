@@ -13,7 +13,7 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewParent;
 
-import com.sampmobile.launcher.utils.LauncherThemeManager;
+import com.sampmobile.launcher.utils.ClassicLauncherThemeManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -89,7 +89,7 @@ public class GtaSaSliderView extends View {
     }
 
     private void init(Context context, AttributeSet attrs) {
-        accentColor = LauncherThemeManager.getAccentColor(context);
+        accentColor = ClassicLauncherThemeManager.getAccentColor(context);
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
 
         if (attrs != null) {

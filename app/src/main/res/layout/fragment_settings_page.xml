@@ -27,7 +27,7 @@
             android:layout_width="wrap_content"
             android:layout_height="@dimen/_24sdp"
             android:layout_marginStart="@dimen/_8sdp"
-            android:background="@drawable/launcher_btn_outline"
+            android:background="@drawable/classic_launcher_btn_outline"
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingStart="@dimen/_8sdp"
@@ -37,7 +37,7 @@
                 android:layout_width="@dimen/_10sdp"
                 android:layout_height="@dimen/_10sdp"
                 android:src="@drawable/ic_restore"
-                android:tint="@color/launcher_accent"
+                android:tint="@color/classic_launcher_accent"
                 tools:ignore="ContentDescription" />
 
             <TextView
@@ -45,7 +45,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/_4sdp"
                 android:text="@string/restore_defaults"
-                android:textColor="@color/launcher_text"
+                android:textColor="@color/classic_launcher_text"
                 android:textSize="@dimen/_8ssp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -54,7 +54,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/ui_hairline" />
+        android:background="@color/classic_ui_hairline" />
 
     <!-- 设置面板区 -->
     <FrameLayout

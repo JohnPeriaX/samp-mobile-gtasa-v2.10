@@ -1,4 +1,5 @@
 #include <string>
+#include <cstring>
 #include "ImGuiRenderer.h"
 #include "UISettings.h"
 
@@ -13,10 +14,10 @@ void ImGuiRenderer::drawLine(const ImVec2& a, const ImVec2& b, const ImColor& co
 	m_drawList->AddLine(a, b, color, thickness);
 }
 
-void ImGuiRenderer::drawRect(const ImVec2& a, const ImVec2& b, const ImColor& color, bool fill, float thickness)
+void ImGuiRenderer::drawRect(const ImVec2& a, const ImVec2& b, const ImColor& color, bool fill, float thickness, float rounding)
 {
-	fill ? m_drawList->AddRectFilled(a, b, color) :
-	m_drawList->AddRect(a, b, color, 0.0f, 15, thickness);
+	fill ? m_drawList->AddRectFilled(a, b, color, rounding) :
+	m_drawList->AddRect(a, b, color, rounding, 15, thickness);
 }
 
 void ImGuiRenderer::drawRectFilledMulticolor(const ImVec2& a, const ImVec2& b, const ImColor& col_upr_left, const ImColor& col_upr_right, const ImColor& col_bot_right, const ImColor& col_bot_left)
@@ -35,12 +36,12 @@ void ImGuiRenderer::drawConvexPolyFilled(ImVec2* points, int num_points, const I
 	m_drawList->AddConvexPolyFilled(points, num_points, color);
 }
 
-void ImGuiRenderer::drawText(const ImVec2& pos, const ImColor& color, const char* begin, const char* end, bool outline, float font_size, ImFont* font)
+void ImGuiRenderer::drawPlainText(const ImVec2& pos, const ImColor& color, const char* begin, const char* end, bool outline, float font_size, ImFont* font)
 {
 	ImFont* pFont = font == nullptr ? this->m_font : font;
 	float sz_font = font_size == 0.0f ? (pFont->FontSize * pFont->Scale) : font_size;
 
-	if (outline) {
+	if (outline && UISettings::outlineSize() > 0.0f) {
 		const float outlineSize = UISettings::outlineSize();
 		const ImU32 shadowCol = IM_COL32(0, 0, 0, 255);
 		m_drawList->AddText(pFont, sz_font, ImVec2(pos.x + outlineSize, pos.y), shadowCol, begin, end);
@@ -56,6 +57,12 @@ void ImGuiRenderer::drawText(const ImVec2& pos, const ImColor& color, const std:
 {
 	if (text.empty()) return;
 	drawTextRange(pos, color, text.c_str(), text.c_str() + text.length(), outlined, font_size, font, nullptr);
+}
+
+void ImGuiRenderer::drawText(const ImVec2& pos, const ImColor& color, const char* text, bool outlined, float font_size, ImFont* font)
+{
+	if (!text || !*text) return;
+	drawTextRange(pos, color, text, text + std::strlen(text), outlined, font_size, font);
 }
 
 void ImGuiRenderer::drawTextRange(const ImVec2& pos, const ImColor& color, const char* begin, const char* end, bool outlined, float font_size, ImFont* font, ImColor* outLastColor, bool opaqueColorTags)
@@ -78,11 +85,11 @@ void ImGuiRenderer::drawTextRange(const ImVec2& pos, const ImColor& color, const
 
 	while (text_cur < text_end && *text_cur) {
 		ImVec4 parsedCol;
-		if (*text_cur == '{' && ((&text_cur[7] < text_end) && text_cur[7] == '}')
+		if (*text_cur == '{' && ((text_end - text_cur >= 8) && text_cur[7] == '}')
 			&& processInlineHexColor(text_cur + 1, text_cur + 7, parsedCol)) {
 			// print accumulated text
 			if (text_cur != text_start) {
-				drawText(pos_cur, color_cur, text_start, text_cur, outlined, sz_font, pFont);
+				drawPlainText(pos_cur, color_cur, text_start, text_cur, outlined, sz_font, pFont);
 				ImVec2 sz = pFont->CalcTextSizeA(sz_font, FLT_MAX, 0.0f, text_start, text_cur);
 				pos_cur.x += sz.x;
 			}
@@ -97,7 +104,7 @@ void ImGuiRenderer::drawTextRange(const ImVec2& pos, const ImColor& color, const
 		else if (*text_cur == '\n') {
 			// print accumulated text
 			if (text_cur != text_start) {
-				drawText(pos_cur, color_cur, text_start, text_cur, outlined, sz_font, pFont);
+				drawPlainText(pos_cur, color_cur, text_start, text_cur, outlined, sz_font, pFont);
 			}
 
 			pos_cur.x = pos.x;
@@ -107,7 +114,7 @@ void ImGuiRenderer::drawTextRange(const ImVec2& pos, const ImColor& color, const
 		else if (*text_cur == '\t') {
 			// print accumulated text
 			if (text_cur != text_start) {
-				drawText(pos_cur, color_cur, text_start, text_cur, outlined, sz_font, pFont);
+				drawPlainText(pos_cur, color_cur, text_start, text_cur, outlined, sz_font, pFont);
 				ImVec2 sz = pFont->CalcTextSizeA(sz_font, FLT_MAX, 0.0f, text_start, text_cur);
 				pos_cur.x += sz.x;
 			}
@@ -120,7 +127,7 @@ void ImGuiRenderer::drawTextRange(const ImVec2& pos, const ImColor& color, const
 	}
 
 	if (text_cur != text_start) {
-		drawText(pos_cur, color_cur, text_start, text_cur, outlined, sz_font, pFont);
+		drawPlainText(pos_cur, color_cur, text_start, text_cur, outlined, sz_font, pFont);
 	}
 	if (outLastColor) {
 		*outLastColor = color_cur;
@@ -152,7 +159,7 @@ ImVec2 ImGuiRenderer::calculateTextSizeRange(const char* begin, const char* end,
 
 	while (text_cur < text_end && *text_cur) {
 		ImVec4 dummyCol;
-		if (*text_cur == '{' && ((&text_cur[7] < text_end) && text_cur[7] == '}')
+		if (*text_cur == '{' && ((text_end - text_cur >= 8) && text_cur[7] == '}')
 			&& processInlineHexColor(text_cur + 1, text_cur + 7, dummyCol)) {
 			if (text_cur != text_start) {
 				ImVec2 sz = calculateTextSize(text_start, text_cur, font_size);

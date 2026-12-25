@@ -1,0 +1,126 @@
+/* XiaoNiao SAMP — warm frosted glass with selectable accents.
+   Scoped under .xn-root so the legacy .omp-* launcher styles are untouched.
+   Accent themes swap the violet accent through [data-accent] on .xn-root. */
+.xn-root{
+  --xn-accent:#6C5CE7;
+  --xn-accent-strong:#5B4BD6;
+  --xn-accent-light:#8B7BF0;
+  --xn-accent-rgb:108,92,231;
+  --xn-accent-soft:rgba(108,92,231,.14);
+  --xn-accent-tint:rgba(108,92,231,.12);
+  --xn-accent-line:rgba(108,92,231,.36);
+  --xn-accent-text:#4B3FC0;
+  --xn-ok:#10B981;
+  --xn-ok-soft:rgba(16,185,129,.16);
+  --xn-ok-text:#0B7A5A;
+  --xn-warn:#F59E0B;
+  --xn-warn-soft:rgba(245,158,11,.16);
+  --xn-warn-text:#92600B;
+  --xn-danger:#EF4444;
+  --xn-danger-soft:rgba(239,68,68,.14);
+  --xn-danger-text:#B42318;
+
+  --xn-glass-1:rgba(255,249,235,.92);
+  --xn-glass-2:rgba(235,224,200,.86);
+  --xn-glass-3:rgba(255,249,235,.72);
+  --xn-glass-line:rgba(255,255,255,.72);
+  --xn-glass-line-soft:rgba(255,255,255,.5);
+  --xn-glass-shadow:0 22px 48px rgba(48,56,108,.14),0 2px 8px rgba(48,56,108,.06);
+  --xn-glass-shadow-sm:0 8px 22px rgba(48,56,108,.10);
+  --xn-inner-surface:rgba(255,251,240,.72);
+  --xn-inner-line:rgba(255,255,255,.66);
+
+  --xn-text:#242019;
+  --xn-text-2:#4B4130;
+  --xn-muted:#635640;
+  --xn-hairline:rgba(55,42,22,.14);
+
+  --xn-radius-xl:26px;
+  --xn-radius-lg:22px;
+  --xn-radius-md:16px;
+  --xn-radius-pill:999px;
+  --xn-blur:24px;
+  --xn-blur-strong:36px;
+
+  --xn-rail-w:96px;
+  --xn-header-h:64px;
+  --xn-tap:44px;
+  --xn-font:"Noto Sans Thai","Noto Sans SC","Noto Sans TC","Segoe UI",Roboto,Arial,sans-serif;
+}
+
+/* Accent themes ( Appearance → theme colours ). */
+.xn-root[data-accent="lavender"]{--xn-accent:#6C5CE7;--xn-accent-strong:#5B4BD6;--xn-accent-light:#8B7BF0;--xn-accent-rgb:108,92,231;--xn-accent-text:#4B3FC0}
+.xn-root[data-accent="gold"]{--xn-accent:#8F621C;--xn-accent-strong:#764E13;--xn-accent-light:#B07B26;--xn-accent-rgb:143,98,28;--xn-accent-text:#704D17}
+.xn-root[data-accent="champagne"]{--xn-accent:#B08E56;--xn-accent-strong:#94743F;--xn-accent-light:#C9AB78;--xn-accent-rgb:176,142,86;--xn-accent-text:#745A30}
+.xn-root[data-accent="silver"]{--xn-accent:#7A879E;--xn-accent-strong:#64718A;--xn-accent-light:#98A4B8;--xn-accent-rgb:122,135,158;--xn-accent-text:#4C5870}
+.xn-root[data-accent="cyan"]{--xn-accent:#0E94A6;--xn-accent-strong:#0B7C8C;--xn-accent-light:#37B3C2;--xn-accent-rgb:14,148,166;--xn-accent-text:#086673}
+.xn-root[data-accent="blue"]{--xn-accent:#3B82F6;--xn-accent-strong:#2A6FE0;--xn-accent-light:#6AA3FA;--xn-accent-rgb:59,130,246;--xn-accent-text:#1D56B8}
+.xn-root[data-accent="green"]{--xn-accent:#10A37A;--xn-accent-strong:#0C8A67;--xn-accent-light:#3CC096;--xn-accent-rgb:16,163,122;--xn-accent-text:#087053}
+.xn-root[data-accent="amber"]{--xn-accent:#E07A1F;--xn-accent-strong:#C46815;--xn-accent-light:#F09A4C;--xn-accent-rgb:224,122,31;--xn-accent-text:#9A5210}
+.xn-root[data-accent="crimson"]{--xn-accent:#E5484D;--xn-accent-strong:#CC3A3F;--xn-accent-light:#F07276;--xn-accent-rgb:229,72,77;--xn-accent-text:#A82E33}
+.xn-root[data-accent="pink"]{--xn-accent:#E2559A;--xn-accent-strong:#C94383;--xn-accent-light:#F07FB7;--xn-accent-rgb:226,85,154;--xn-accent-text:#A33269}
+.xn-root[data-accent="royal"]{--xn-accent:#3B5BDB;--xn-accent-strong:#2F4BC2;--xn-accent-light:#6783EA;--xn-accent-rgb:59,91,219;--xn-accent-text:#243C9E}
+.xn-root[data-accent="titanium"]{--xn-accent:#646E7D;--xn-accent-strong:#525B68;--xn-accent-light:#8891A0;--xn-accent-rgb:100,110,125;--xn-accent-text:#3E4652}
+.xn-root[data-accent]{
+  --xn-accent-soft:rgba(var(--xn-accent-rgb),.14);
+  --xn-accent-tint:rgba(var(--xn-accent-rgb),.12);
+  --xn-accent-line:rgba(var(--xn-accent-rgb),.36);
+}
+
+/* Frosted surface used by cards, pills, rails and modals. */
+.xn-glass{
+  background:linear-gradient(160deg,var(--xn-glass-1),var(--xn-glass-2));
+  border:1px solid var(--xn-glass-line);
+  box-shadow:var(--xn-glass-shadow),inset 0 1px 0 rgba(255,255,255,.88);
+  -webkit-backdrop-filter:blur(var(--xn-blur)) saturate(160%);
+  backdrop-filter:blur(var(--xn-blur)) saturate(160%);
+}
+.xn-glass-strong{
+  background:linear-gradient(160deg,#FFFAEE,#F0E3CB);
+  border:1px solid var(--xn-glass-line);
+  box-shadow:0 30px 70px rgba(40,46,96,.22),inset 0 1px 0 rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(var(--xn-blur-strong)) saturate(160%);
+  backdrop-filter:blur(var(--xn-blur-strong)) saturate(160%);
+}
+
+@media (prefers-reduced-transparency:reduce){
+  .xn-glass,.xn-glass-strong{
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+    background:rgba(255,255,255,.96);
+  }
+}
+
+/* Android WebView compositing bug: a backdrop-filter element nested inside another
+   backdrop-filter element (or inside a scrolling overflow container) drops its
+   children until the next repaint, so rows in the Settings modal appear only after
+   a tap. Only the top-level surfaces (rail, header pills, panels, modal shells)
+   keep the blur; everything nested inside them uses a flat frosted fill instead. */
+.xn-glass .xn-glass,
+.xn-glass .xn-glass-strong,
+.xn-glass-strong .xn-glass,
+.xn-glass-strong .xn-glass-strong{
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  background:rgba(255,255,255,.62);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+.xn-modal-body .xn-glass,
+.xn-modal-body .xn-glass-strong,
+.xn-panel-body .xn-glass,
+.xn-panel-body .xn-glass-strong{
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  background:rgba(255,255,255,.62);
+}
+/* The scrolling modal body must not itself be a composited layer. */
+.xn-modal-body{
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  transform:none;
+  will-change:auto;
+}
+@media (prefers-reduced-motion:reduce){
+  .xn-root *,.xn-root *::before,.xn-root *::after{
+    animation:none!important;transition:none!important;
+  }
+}

@@ -4,6 +4,7 @@
 
 #include <string>
 #include "UISettings.h"
+#include "TouchHud/TouchHudTheme.h"
 #include "../Settings.h"
 
 /* scaling */
@@ -54,15 +55,17 @@ ImVec2 UISettings::m_scoreboardSize = ImVec2(300.0f, 280.0f);
 /* ////////////////// colors ////////////////// */
 
 /* button */
-ImColor UISettings::m_buttonColor = ImColor(0.11f, 0.11f, 0.11f, 0.80f);
-ImColor UISettings::m_buttonFocusedColor = ImColor(0x32, 0x91, 0xF5);
+ImColor UISettings::m_buttonColor = ImColor(35, 34, 39, 235);
+ImColor UISettings::m_buttonFocusedColor = ImColor(80, 58, 18, 255);
 
 /* keyboard */
-ImColor UISettings::m_keyboardBackgroundColor = ImColor(0, 0, 0, 150);
+ImColor UISettings::m_keyboardBackgroundColor = ImColor(23, 22, 26, 235);
 
 void UISettings::Initialize(const ImVec2& display_size)
 {
 	m_scaleFactor = display_size / m_baseSize;
+	const auto pal = TouchHud::LauncherPalette::current();
+	m_buttonFocusedColor = ImColor(TouchHud::rgba(pal.accentDeep, 1.0f));
 
 	/* font */
 	m_fontSize = Settings::fontsize();

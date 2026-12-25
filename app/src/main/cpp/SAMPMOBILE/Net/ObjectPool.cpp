@@ -20,6 +20,7 @@
 #include <spdlog/spdlog.h>
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 #include <cstdio>
 
 
@@ -60,6 +61,7 @@ void CObjectPool::Reset()
 	m_iObjectCount = 0;
 	m_iLargestObjectId = -1;
 	m_dwLastTick = 0;
+	m_materialCursor = 0;
 	std::lock_guard<std::mutex> lock(m_touchMutex);
 	m_pendingTouches.clear();
 	m_cancelRectValid = false;
@@ -263,6 +265,7 @@ void CObjectPool::Process()
 	// CColStore streaming never matches them) — sector registration itself
 	// is fully handled by the hooked CPhysical::Add/RemoveAndAdd now
 	ProcessOobVehicleColPins();
+	PumpOobColRequests();
 	perfdiag::g_counters.objPoolProcessNs += (perfdiag::nowNs() - tObjPool0);
 
 	m_dwLastTick = dwThisTick;
@@ -273,11 +276,27 @@ void CObjectPool::ProcessMaterialText()
 	if (!CObject::HasAnyCustomMaterialObjects()) {
 		return;
 	}
-	const int largest = m_iLargestObjectId;
-	for (int ObjectID = 0; ObjectID <= largest && ObjectID < MAX_OBJECTS; ObjectID++) {
-		if (m_bObjectSlotState[ObjectID] && m_pObjects[ObjectID]) {
-			m_pObjects[ObjectID]->ProcessMaterialText();
+	const int count = std::min(m_iLargestObjectId + 1, static_cast<int>(MAX_OBJECTS));
+	if (count <= 0) return;
+	// Fair round-robin: cap expensive texture jobs per frame, even after a teleport.
+	// Vanilla material requests are asynchronous; GPU texture creation is
+	// indivisible, so the 2 ms budget remains soft.
+	int remainingJobs = 4;
+	const auto start = std::chrono::steady_clock::now();
+	m_materialCursor %= count;
+	for (int scanned = 0; scanned < count && remainingJobs > 0; ++scanned) {
+		const int id = m_materialCursor;
+		m_materialCursor = (m_materialCursor + 1) % count;
+		if (m_bObjectSlotState[id] && m_pObjects[id] && m_pObjects[id]->m_bHasPendingMaterialText) {
+			m_pObjects[id]->ProcessMaterialText(remainingJobs);
+			if (std::chrono::steady_clock::now() - start >= std::chrono::milliseconds(2)) break;
 		}
+	}
+	if (remainingJobs < 4) {
+		const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+			std::chrono::steady_clock::now() - start).count();
+		if (ms >= 8) spdlog::info("Map streaming: material batch {} jobs, async, {} ms",
+			4 - remainingJobs, ms);
 	}
 }
 

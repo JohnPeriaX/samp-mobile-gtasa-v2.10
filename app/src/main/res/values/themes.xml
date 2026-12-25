@@ -1,8 +1,8 @@
 <resources>
 
     <style name="Theme.Launcher" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">@color/launcher_accent</item>
-        <item name="colorOnPrimary">@color/launcher_on_accent</item>
+        <item name="colorPrimary">@color/classic_launcher_accent</item>
+        <item name="colorOnPrimary">@color/classic_launcher_on_accent</item>
         <item name="colorPrimaryContainer">@color/md_theme_dark_primaryContainer</item>
         <item name="colorOnPrimaryContainer">@color/md_theme_dark_onPrimaryContainer</item>
         <item name="colorSecondary">@color/md_theme_dark_secondary</item>
@@ -28,8 +28,8 @@
         <item name="colorSurfaceInverse">@color/md_theme_dark_inverseSurface</item>
         <item name="colorPrimaryInverse">@color/md_theme_dark_inversePrimary</item>
 
-        <item name="android:navigationBarColor">@color/launcher_bg</item>
-        <item name="android:statusBarColor">@color/launcher_bg</item>
+        <item name="android:navigationBarColor">@color/classic_launcher_bg</item>
+        <item name="android:statusBarColor">@color/classic_launcher_bg</item>
         <item name="android:fontFamily">@font/roboto</item>
         <item name="alertDialogTheme">@style/LauncherAlertDialog</item>
 
@@ -91,20 +91,20 @@
     </style>
 
     <style name="LauncherAlertDialog" parent="@style/Theme.MaterialComponents.Dialog.Alert">
-        <item name="android:windowBackground">@drawable/ui_alert_window_bg</item>
-        <item name="android:textColor">@color/launcher_text</item>
-        <item name="android:textColorPrimary">@color/launcher_text</item>
-        <item name="android:textColorSecondary">@color/launcher_text_dim</item>
-        <item name="colorPrimary">@color/launcher_text</item>
-        <item name="colorAccent">@color/launcher_text</item>
-        <item name="colorSurface">@color/launcher_surface</item>
+        <item name="android:windowBackground">@drawable/classic_ui_alert_window_bg</item>
+        <item name="android:textColor">@color/classic_launcher_text</item>
+        <item name="android:textColorPrimary">@color/classic_launcher_text</item>
+        <item name="android:textColorSecondary">@color/classic_launcher_text_dim</item>
+        <item name="colorPrimary">@color/classic_launcher_text</item>
+        <item name="colorAccent">@color/classic_launcher_text</item>
+        <item name="colorSurface">@color/classic_launcher_surface</item>
         <item name="buttonBarNegativeButtonStyle">@style/LauncherAlertDialogButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/LauncherAlertDialogButton</item>
         <item name="buttonBarPositiveButtonStyle">@style/LauncherAlertDialogButton</item>
     </style>
 
     <style name="LauncherAlertDialogButton" parent="@style/Widget.MaterialComponents.Button.TextButton.Dialog">
-        <item name="android:textColor">@color/launcher_text</item>
+        <item name="android:textColor">@color/classic_launcher_text</item>
         <item name="android:textStyle">bold</item>
         <item name="rippleColor">#33FFFFFF</item>
     </style>

@@ -39,6 +39,15 @@ add_native_test(settings_contract  core/test_settings_contract.cpp)
 add_native_test(textdraw_layout    core/test_textdraw_layout.cpp)
 add_native_test(touch_hud_core     core/test_touch_hud_core.cpp)
 
+# Exercise the actual pinned ImGui 1.71 draw list and text renderer on host.
+add_native_test(imgui_renderer core/test_imgui_renderer.cpp)
+target_sources(test_imgui_renderer PRIVATE
+        "${CLIENT}/UI/ImGuiRenderer.cpp"
+        "${CLIENT}/Deps/Imgui/imgui.cpp"
+        "${CLIENT}/Deps/Imgui/imgui_draw.cpp"
+        "${CLIENT}/Deps/Imgui/imgui_widgets.cpp")
+target_include_directories(test_imgui_renderer PRIVATE "${CLIENT}/Deps/Imgui")
+
 add_library(artwork_core STATIC
         "${CLIENT}/Game/Artwork/ArtworkCore.cpp"
         "${CLIENT}/Game/Artwork/TxdParser.cpp"

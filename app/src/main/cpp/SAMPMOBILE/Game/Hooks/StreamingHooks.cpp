@@ -2,6 +2,8 @@
 #include "../Hooks.h"
 #include "../Game.h"
 #include "../Patches.h"
+#include "../PerfDiag.h"
+#include <algorithm>
 #include "../ModLoader.h"
 #include "../CleoEngine.h"
 #include "../Util.h"
@@ -659,6 +661,17 @@ DECL_HOOK(void, CModelInfoAccelerator_GetEntry, void *self, void **outInfo, int3
 	CModelInfoAccelerator_GetEntry(self, outInfo, outId, name);
 }
 
+#if SAMP_ENABLE_PERF_DIAG
+DECL_HOOK(void, CStreaming_Update)
+{
+	const uint64_t start = perfdiag::nowNs();
+	CStreaming_Update();
+	const uint64_t elapsed = perfdiag::nowNs() - start;
+	perfdiag::g_counters.streamingNs += elapsed;
+	perfdiag::g_counters.streamingMaxNs = std::max(perfdiag::g_counters.streamingMaxNs, elapsed);
+}
+#endif
+
 DECL_HOOK(void, CStreaming_Init2)
 {
 	CStreaming_Init2();
@@ -696,6 +709,9 @@ void InstallStreamingHooks()
 	REG_HOOK(Boot, CModelInfoAccelerator_GetEntry, CModelInfoAccelerator_GetEntry, "Bypass stale MINFO.BIN for virtual models");
 	REG_HOOK(Boot, TextureDatabaseRuntime_Register, TextureDatabaseRuntime_Register, "Null-safe texture DB register");
 	REG_HOOK(Boot, CStreaming_Init2, CStreaming_Init2, "Expand streaming memory budget");
+#if SAMP_ENABLE_PERF_DIAG
+	REG_HOOK(Boot, CStreaming_Update, CStreaming_Update, "PerfDiag native streaming timer");
+#endif
 	REG_HOOK(Boot, CGame_InitialiseRenderWare, CGame_InitialiseRenderWare, "Load extra texdbs & custom fonts");
 	if (REG_HOOK(Boot, CModelInfo_ShutDown, CModelInfo_ShutDown, "Release overflow clump model store")) {
 		REG_HOOK(Boot, CModelInfo_AddClumpModel, CModelInfo_AddClumpModel, "Expand clump model store beyond 92 entries");

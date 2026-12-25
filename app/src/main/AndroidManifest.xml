@@ -62,6 +62,15 @@
         </provider>
 
         <activity
+            android:name="com.sampmobile.launcher.web.WebLauncherActivity"
+            android:enabled="${webLauncherEnabled}"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <activity
             android:name="com.sampmobile.launcher.MainActivity"
             android:screenOrientation="landscape"
             android:windowSoftInputMode="adjustPan" />

@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="@dimen/_200sdp"
     android:layout_height="wrap_content"
-    android:background="@drawable/ui_dialog_bg"
+    android:background="@drawable/classic_ui_dialog_bg"
     android:orientation="vertical"
     android:padding="@dimen/_14sdp">
 
@@ -13,14 +13,14 @@
         android:ellipsize="end"
         android:textStyle="bold"
         android:maxLines="2"
-        android:textColor="@color/launcher_text"
+        android:textColor="@color/classic_launcher_text"
         android:textSize="@dimen/_12ssp" />
 
     <View
         android:layout_width="@dimen/_28sdp"
         android:layout_height="2dp"
         android:layout_marginTop="@dimen/_7sdp"
-        android:background="@color/launcher_accent" />
+        android:background="@color/classic_launcher_accent" />
 
     <TextView
         android:layout_width="wrap_content"
@@ -29,7 +29,7 @@
         android:letterSpacing="0.12"
         android:text="@string/player_nickname"
         android:textAllCaps="true"
-        android:textColor="@color/launcher_text_dim"
+        android:textColor="@color/classic_launcher_text_dim"
         android:textSize="@dimen/_8ssp" />
 
     <LinearLayout
@@ -45,7 +45,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/launcher_input_bg"
+            android:background="@drawable/classic_launcher_input_bg"
             android:hint="@string/player_nickname"
             android:imeOptions="actionDone|flagNoExtractUi"
             android:inputType="textNoSuggestions"
@@ -53,8 +53,8 @@
             android:maxLines="1"
             android:paddingStart="@dimen/_10sdp"
             android:paddingEnd="@dimen/_10sdp"
-            android:textColor="@color/launcher_text"
-            android:textColorHint="@color/launcher_text_dim"
+            android:textColor="@color/classic_launcher_text"
+            android:textColorHint="@color/classic_launcher_text_dim"
             android:textSize="@dimen/_9ssp" />
 
         <LinearLayout
@@ -62,7 +62,7 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/_6sdp"
-            android:background="@drawable/launcher_btn_outline"
+            android:background="@drawable/classic_launcher_btn_outline"
             android:contentDescription="@string/nickname_history_btn"
             android:gravity="center"
             android:orientation="horizontal"
@@ -74,7 +74,7 @@
                 android:layout_height="@dimen/_10sdp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_tab_recent"
-                android:tint="@color/launcher_accent" />
+                android:tint="@color/classic_launcher_accent" />
 
             <TextView
                 android:id="@+id/join_nickname_history_label"
@@ -82,7 +82,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/_4sdp"
                 android:text="@string/nickname_history_btn"
-                android:textColor="@color/launcher_text"
+                android:textColor="@color/classic_launcher_text"
                 android:textSize="@dimen/_8ssp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -96,7 +96,7 @@
         android:letterSpacing="0.12"
         android:text="@string/sa_mp_version"
         android:textAllCaps="true"
-        android:textColor="@color/launcher_text_dim"
+        android:textColor="@color/classic_launcher_text_dim"
         android:textSize="@dimen/_8ssp" />
 
     <LinearLayout
@@ -110,11 +110,11 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/launcher_btn_primary"
+            android:background="@drawable/classic_launcher_btn_primary"
             android:textStyle="bold"
             android:gravity="center"
             android:text="0.3.7"
-            android:textColor="@color/launcher_on_accent"
+            android:textColor="@color/classic_launcher_on_accent"
             android:textSize="@dimen/_9ssp" />
 
         <TextView
@@ -123,11 +123,11 @@
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/_6sdp"
             android:layout_weight="1"
-            android:background="@drawable/launcher_btn_outline"
+            android:background="@drawable/classic_launcher_btn_outline"
             android:textStyle="bold"
             android:gravity="center"
             android:text="0.3.7-R5"
-            android:textColor="@color/launcher_text_dim"
+            android:textColor="@color/classic_launcher_text_dim"
             android:textSize="@dimen/_9ssp" />
 
         <TextView
@@ -136,11 +136,11 @@
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/_6sdp"
             android:layout_weight="1"
-            android:background="@drawable/launcher_btn_outline"
+            android:background="@drawable/classic_launcher_btn_outline"
             android:textStyle="bold"
             android:gravity="center"
             android:text="0.3.DL-R1"
-            android:textColor="@color/launcher_text_dim"
+            android:textColor="@color/classic_launcher_text_dim"
             android:textSize="@dimen/_9ssp" />
 
     </LinearLayout>
@@ -159,15 +159,15 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="@drawable/launcher_input_bg"
+            android:background="@drawable/classic_launcher_input_bg"
             android:hint="@string/server_password_hint"
             android:imeOptions="actionDone|flagNoExtractUi"
             android:inputType="textPassword"
             android:maxLines="1"
             android:paddingStart="@dimen/_10sdp"
             android:paddingEnd="@dimen/_10sdp"
-            android:textColor="@color/launcher_text"
-            android:textColorHint="@color/launcher_text_dim"
+            android:textColor="@color/classic_launcher_text"
+            android:textColorHint="@color/classic_launcher_text_dim"
             android:textSize="@dimen/_9ssp" />
 
         <TextView
@@ -175,12 +175,12 @@
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/_6sdp"
-            android:background="@drawable/launcher_btn_outline"
+            android:background="@drawable/classic_launcher_btn_outline"
             android:gravity="center"
             android:paddingStart="@dimen/_10sdp"
             android:paddingEnd="@dimen/_10sdp"
             android:text="@string/password_show"
-            android:textColor="@color/launcher_text_dim"
+            android:textColor="@color/classic_launcher_text_dim"
             android:textSize="@dimen/_8ssp"
             android:textStyle="bold" />
 
@@ -196,12 +196,12 @@
             android:id="@+id/join_cancel"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="@drawable/launcher_btn_outline"
+            android:background="@drawable/classic_launcher_btn_outline"
             android:gravity="center"
             android:paddingStart="@dimen/_14sdp"
             android:paddingEnd="@dimen/_14sdp"
             android:text="@string/cancel"
-            android:textColor="@color/launcher_text_dim"
+            android:textColor="@color/classic_launcher_text_dim"
             android:textSize="@dimen/_9ssp" />
 
         <TextView
@@ -210,13 +210,13 @@
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/_8sdp"
             android:layout_weight="1"
-            android:background="@drawable/launcher_btn_primary"
+            android:background="@drawable/classic_launcher_btn_primary"
             android:textStyle="bold"
             android:gravity="center"
             android:letterSpacing="0.12"
             android:text="@string/join_server"
             android:textAllCaps="true"
-            android:textColor="@color/launcher_on_accent"
+            android:textColor="@color/classic_launcher_on_accent"
             android:textSize="@dimen/_10ssp" />
 
     </LinearLayout>

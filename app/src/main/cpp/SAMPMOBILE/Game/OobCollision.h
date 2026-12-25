@@ -14,6 +14,7 @@ class CColModel;
 bool PinOobColSlot(sa::CColModel* pCM, int& iPinnedSlot);
 void RequestOobColSlot(sa::CColModel* pCM, int iPinnedSlot, uint32_t& dwLastReqTick);
 bool IsOobColSlotSettled(int iSlot);
+void PumpOobColRequests();
 void LogOobColPin(int iModel, int iSlot);
 
 // Per-frame col-slot pinning for out-of-bounds pool vehicles.

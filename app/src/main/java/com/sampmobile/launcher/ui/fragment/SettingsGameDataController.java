@@ -24,7 +24,7 @@ import com.sampmobile.launcher.ui.widget.GtaOptionView;
 import com.sampmobile.launcher.utils.ClientSettings;
 import com.sampmobile.launcher.utils.GameDataImporter;
 import com.sampmobile.launcher.utils.GameDataVerifier;
-import com.sampmobile.launcher.utils.LauncherThemeManager;
+import com.sampmobile.launcher.utils.ClassicLauncherThemeManager;
 import com.sampmobile.launcher.utils.Utils;
 
 import java.util.ArrayList;
@@ -140,16 +140,16 @@ final class SettingsGameDataController {
 
     void updateFilterUI() {
         if (btnFilterAll == null || btnFilterIssues == null || !host.isAdded()) return;
-        int accentColor = LauncherThemeManager.getAccentColor(host.requireContext());
-        int colorOnAccent = LauncherThemeManager.getOnAccentColor(accentColor);
-        int colorText = host.requireContext().getResources().getColor(R.color.launcher_text);
+        int accentColor = ClassicLauncherThemeManager.getAccentColor(host.requireContext());
+        int colorOnAccent = ClassicLauncherThemeManager.getOnAccentColor(accentColor);
+        int colorText = host.requireContext().getResources().getColor(R.color.classic_launcher_text);
 
         boolean all = !filterIssuesOnly;
-        btnFilterAll.setBackgroundResource(all ? R.drawable.launcher_btn_primary : R.drawable.launcher_btn_outline);
+        btnFilterAll.setBackgroundResource(all ? R.drawable.classic_launcher_btn_primary : R.drawable.classic_launcher_btn_outline);
         btnFilterAll.setBackgroundTintList(all ? ColorStateList.valueOf(accentColor) : null);
         btnFilterAll.setTextColor(all ? colorOnAccent : colorText);
 
-        btnFilterIssues.setBackgroundResource(!all ? R.drawable.launcher_btn_primary : R.drawable.launcher_btn_outline);
+        btnFilterIssues.setBackgroundResource(!all ? R.drawable.classic_launcher_btn_primary : R.drawable.classic_launcher_btn_outline);
         btnFilterIssues.setBackgroundTintList(!all ? ColorStateList.valueOf(accentColor) : null);
         btnFilterIssues.setTextColor(!all ? colorOnAccent : colorText);
     }
@@ -162,10 +162,10 @@ final class SettingsGameDataController {
             btnDownload.setTextColor(host.requireContext().getResources().getColor(R.color.launcher_danger));
             btnDownload.setText(I18n.tr("取消下载"));
         } else {
-            int accentColor = LauncherThemeManager.getAccentColor(host.requireContext());
-            btnDownload.setBackgroundResource(R.drawable.launcher_btn_primary);
+            int accentColor = ClassicLauncherThemeManager.getAccentColor(host.requireContext());
+            btnDownload.setBackgroundResource(R.drawable.classic_launcher_btn_primary);
             btnDownload.setBackgroundTintList(ColorStateList.valueOf(accentColor));
-            btnDownload.setTextColor(LauncherThemeManager.getOnAccentColor(accentColor));
+            btnDownload.setTextColor(ClassicLauncherThemeManager.getOnAccentColor(accentColor));
             btnDownload.setText(I18n.tr("启动器下载"));
         }
     }
@@ -320,7 +320,7 @@ final class SettingsGameDataController {
         }
         if (tvDlStatus != null) {
             tvDlStatus.setText(I18n.tr("正在连接下载服务…"));
-            tvDlStatus.setTextColor(host.requireContext().getResources().getColor(R.color.launcher_text));
+            tvDlStatus.setTextColor(host.requireContext().getResources().getColor(R.color.classic_launcher_text));
         }
         if (tvDlBytes != null) {
             tvDlBytes.setText("0%");
@@ -501,7 +501,7 @@ final class SettingsGameDataController {
                     badgeText = I18n.tr("文件异常");
                     break;
                 case SKIPPED_LITE:
-                    colorRes = R.color.launcher_text_dim;
+                    colorRes = R.color.classic_launcher_text_dim;
                     badgeText = I18n.tr("精简版跳过");
                     break;
                 case MISSING:

@@ -28,7 +28,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.signature.ObjectKey;
 import com.sampmobile.launcher.R;
-import com.sampmobile.launcher.utils.LauncherThemeManager;
+import com.sampmobile.launcher.utils.ClassicLauncherThemeManager;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -149,7 +149,7 @@ final class SettingsScreenshotController {
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(24, 20, 24, 12);
-        box.setBackgroundResource(R.color.launcher_surface);
+        box.setBackgroundResource(R.color.classic_launcher_surface);
 
         ImageView iv = new ImageView(ctx);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -167,7 +167,7 @@ final class SettingsScreenshotController {
         TextView meta = new TextView(ctx);
         meta.setPadding(0, 12, 0, 4);
         meta.setGravity(Gravity.CENTER);
-        meta.setTextColor(ctx.getResources().getColor(R.color.launcher_text_dim));
+        meta.setTextColor(ctx.getResources().getColor(R.color.classic_launcher_text_dim));
         meta.setTextSize(12);
         boolean isClean = file.getName().contains("_game");
         meta.setText(String.format(Locale.US, "%dx%d  ·  %.0f KB  ·  %s",
@@ -272,7 +272,7 @@ final class SettingsScreenshotController {
             iv.setLayoutParams(new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, (int) (105 * dp)));
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            iv.setBackgroundResource(R.drawable.launcher_img_clip);
+            iv.setBackgroundResource(R.drawable.classic_launcher_img_clip);
             iv.setClipToOutline(true);
             card.addView(iv);
 
@@ -284,22 +284,22 @@ final class SettingsScreenshotController {
             TextView tvTitle = new TextView(ctx);
             tvTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             tvTitle.setSingleLine(true);
-            tvTitle.setTextColor(ctx.getResources().getColor(R.color.launcher_text));
+            tvTitle.setTextColor(ctx.getResources().getColor(R.color.classic_launcher_text));
             tvTitle.setTextSize(11);
             tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
             titleRow.addView(tvTitle);
 
             TextView tvBadge = new TextView(ctx);
-            tvBadge.setBackgroundResource(R.drawable.launcher_btn_outline);
+            tvBadge.setBackgroundResource(R.drawable.classic_launcher_btn_outline);
             tvBadge.setPadding((int) (6 * dp), (int) (2 * dp), (int) (6 * dp), (int) (2 * dp));
-            tvBadge.setTextColor(LauncherThemeManager.getAccentColor(ctx));
+            tvBadge.setTextColor(ClassicLauncherThemeManager.getAccentColor(ctx));
             tvBadge.setTextSize(9);
             tvBadge.setTypeface(Typeface.DEFAULT_BOLD);
             titleRow.addView(tvBadge);
             card.addView(titleRow);
 
             TextView tvMeta = new TextView(ctx);
-            tvMeta.setTextColor(ctx.getResources().getColor(R.color.launcher_text_dim));
+            tvMeta.setTextColor(ctx.getResources().getColor(R.color.classic_launcher_text_dim));
             tvMeta.setTextSize(10);
             card.addView(tvMeta);
 
@@ -307,8 +307,8 @@ final class SettingsScreenshotController {
             btnRow.setOrientation(LinearLayout.HORIZONTAL);
             btnRow.setPadding(0, (int) (6 * dp), 0, 0);
 
-            TextView btnSave = makeMiniButton(ctx, I18n.tr("存相册"), R.drawable.launcher_btn_outline, R.color.launcher_accent);
-            TextView btnShare = makeMiniButton(ctx, I18n.tr("分享"), R.drawable.launcher_btn_outline, R.color.launcher_text);
+            TextView btnSave = makeMiniButton(ctx, I18n.tr("存相册"), R.drawable.classic_launcher_btn_outline, R.color.classic_launcher_accent);
+            TextView btnShare = makeMiniButton(ctx, I18n.tr("分享"), R.drawable.classic_launcher_btn_outline, R.color.classic_launcher_text);
             TextView btnDel = makeMiniButton(ctx, I18n.tr("删除"), R.drawable.launcher_btn_danger, R.color.launcher_danger);
 
             btnRow.addView(btnSave);
@@ -337,7 +337,7 @@ final class SettingsScreenshotController {
         @Override
         public void onBindViewHolder(@NonNull VH h, int position) {
             File file = screenshotFiles.get(position);
-            int accentColor = LauncherThemeManager.getAccentColor(h.itemView.getContext());
+            int accentColor = ClassicLauncherThemeManager.getAccentColor(h.itemView.getContext());
             Glide.with(host)
                     .load(file)
                     .signature(new ObjectKey(file.lastModified() + "_" + file.length()))

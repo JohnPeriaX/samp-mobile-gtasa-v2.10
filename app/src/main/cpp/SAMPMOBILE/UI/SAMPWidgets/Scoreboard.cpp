@@ -1,6 +1,7 @@
 #include "Scoreboard.h"
 #include "../UI.h"
 #include "../UISettings.h"
+#include "../TouchHud/TouchHudTheme.h"
 #include "../../Client.h"
 #include "../../Game/Game.h"
 #include "../../Game/Util.h"
@@ -77,7 +78,9 @@ void Scoreboard::draw(ImGuiRenderer* renderer)
 			free(m_players);
 		}
 
-		m_players = 0;
+		m_players = nullptr;
+		m_displayNames.clear();
+		m_selectedItem = m_lastSelectedItem = -1;
 		return;
 	}
 
@@ -85,36 +88,59 @@ void Scoreboard::draw(ImGuiRenderer* renderer)
 	char szPlayerCount[30], szPlayerId[30], szScore[30], szPing[30];
 
 	sprintf(szPlayerCount, "Players: %d", m_playerCount);
-	uint16_t wPlayerTextSize = ImGui::CalcTextSize(szPlayerCount).x;
+	const float wPlayerTextSize = ImGui::CalcTextSize(szPlayerCount).x;
 
-	ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.13f, 0.13f, 0.13f, 0.70f));
-	ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.75f, 0.75f, 0.75f, 1.0f));
-	ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.0f, 0.0f, 0.0f, 0.80f));
+	const auto pal = TouchHud::LauncherPalette::current();
+	using TouchHud::LauncherPalette;
+	using TouchHud::rgba;
+	ImGui::PushStyleColor(ImGuiCol_WindowBg, rgba(LauncherPalette::kSurface, 0.96f));
+	ImGui::PushStyleColor(ImGuiCol_Border, rgba(LauncherPalette::kTextDim, 0.28f));
+	ImGui::PushStyleColor(ImGuiCol_ChildBg, rgba(LauncherPalette::kBgDeep, 0.88f));
+	ImGui::PushStyleColor(ImGuiCol_Header, rgba(pal.accent, 0.22f));
+	ImGui::PushStyleColor(ImGuiCol_HeaderHovered, rgba(pal.accent, 0.34f));
+	ImGui::PushStyleColor(ImGuiCol_HeaderActive, rgba(pal.accent, 0.42f));
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 6.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 4.0f);
 
+	ImGui::SetNextWindowSize(size(), ImGuiCond_Always);
+	ImGui::SetNextWindowPos(position(), ImGuiCond_Always);
 	ImGui::Begin("Scoreboard", nullptr,
 			ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove);
 
 	ImGui::Columns(2, "ScoreboardInfo", false);
-	ImGui::Text("%s", pNetGame ? Encoding::cp2utf(pNetGame->session().hostName).c_str() : "");
+	static std::string cachedHostRaw, cachedHostUtf, cachedCharset;
+	if (pNetGame) {
+		const auto& host = pNetGame->session().hostName;
+		const auto& charset = Encoding::charset();
+		if (cachedHostRaw != host || cachedCharset != charset) {
+			cachedHostRaw = host;
+			cachedCharset = charset;
+			cachedHostUtf = Encoding::cp2utf(cachedHostRaw);
+		}
+	} else {
+		cachedHostRaw.clear();
+		cachedHostUtf.clear();
+	}
+	ImGui::TextUnformatted(cachedHostUtf.c_str());
 	ImGui::SetColumnWidth(-1, size().x - (wPlayerTextSize + (ImGui::GetStyle().ItemSpacing.x * 2)));
 	ImGui::NextColumn();
-	ImGui::Text("%s", szPlayerCount);
+	ImGui::TextColored(ImColor(rgba(pal.accentBright, 1.0f)).Value, "%s", szPlayerCount);
 	ImGui::SetColumnWidth(-1, size().x / 100 + wPlayerTextSize + ImGui::GetStyle().ItemSpacing.x);
 	ImGui::Columns();
 
 	ImGui::SetCursorPosY(ImGui::GetCursorPosY() + 5);
 
 	ImGui::Columns(4, "ScoreboardHeader", false);
-	ImGui::TextColored(ImVec4(0.57f, 0.65f, 0.78f, 1.1f), L10N(" id", " ID"));
+	ImGui::TextColored(ImColor(rgba(pal.accentBright, 1.0f)).Value, L10N(" id", " ID"));
 	ImGui::SetColumnWidth(-1, size().x * 0.1);
 	ImGui::NextColumn();
-	ImGui::TextColored(ImVec4(0.57f, 0.65f, 0.78f, 1.1f), L10N(" name", " 名称"));
+	ImGui::TextColored(ImColor(rgba(pal.accentBright, 1.0f)).Value, L10N(" name", " 名称"));
 	ImGui::SetColumnWidth(-1, size().x * 0.45);
 	ImGui::NextColumn();
-	ImGui::TextColored(ImVec4(0.57f, 0.65f, 0.78f, 1.1f), L10N(" score", " 积分"));
+	ImGui::TextColored(ImColor(rgba(pal.accentBright, 1.0f)).Value, L10N(" score", " 积分"));
 	ImGui::SetColumnWidth(-1, size().x * 0.2);
 	ImGui::NextColumn();
-	ImGui::TextColored(ImVec4(0.57f, 0.65f, 0.78f, 1.1f), L10N(" ping", " 延迟"));
+	ImGui::TextColored(ImColor(rgba(pal.accentBright, 1.0f)).Value, L10N(" ping", " 延迟"));
 	ImGui::SetColumnWidth(-1, size().x * 0.25);
 	ImGui::Columns();
 
@@ -124,16 +150,14 @@ void Scoreboard::draw(ImGuiRenderer* renderer)
 	ImGui::Columns(4, "ScoreboardBody", false);
 	for (uint32_t line = m_offset; line < endplayer; line++) {
 		bool closeAfterClick = false;
-		const int32_t rowIdx = static_cast<int32_t>(line);
-		ImGui::PushID(rowIdx);
+		// Identity follows the player, not the changing position in the refreshed list.
+		const int32_t playerId = static_cast<int32_t>(m_players[line].dwID);
+		ImGui::PushID(playerId);
+		const bool is_selected = (m_selectedItem == playerId);
 
-		char itemid[24];
-		snprintf(itemid, sizeof(itemid), "##row_%u", line);
-		const bool is_selected = (m_selectedItem == rowIdx);
-
-		if (ImGui::Selectable(itemid, is_selected, ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowDoubleClick, ImVec2(0.0f, (UISettings::fontSize() / 2) + ImGui::GetStyle().ItemSpacing.y))) {
+		if (ImGui::Selectable("##player", is_selected, ImGuiSelectableFlags_SpanAllColumns | ImGuiSelectableFlags_AllowDoubleClick, ImVec2(0.0f, (UISettings::fontSize() / 2) + ImGui::GetStyle().ItemSpacing.y))) {
 			const bool isDoubleActivate = ImGui::IsMouseDoubleClicked(0)
-				|| (m_lastSelectedItem >= 0 && m_lastSelectedItem == rowIdx);
+				|| (m_lastSelectedItem >= 0 && m_lastSelectedItem == playerId);
 			if (isDoubleActivate) {
 				if (pNetGame && pNetGame->GetRakClient()) {
 					RakNet::BitStream bsSend;
@@ -153,13 +177,13 @@ void Scoreboard::draw(ImGuiRenderer* renderer)
 				}
 			}
 			else {
-				m_selectedItem = rowIdx;
-				m_lastSelectedItem = rowIdx;
+				m_selectedItem = playerId;
+				m_lastSelectedItem = playerId;
 			}
 		}
 
 		if (ImGui::IsItemHovered()) {
-			m_selectedItem = rowIdx;
+			m_selectedItem = playerId;
 		}
 
 		if (is_selected) {
@@ -181,15 +205,15 @@ void Scoreboard::draw(ImGuiRenderer* renderer)
 		ImGui::SetColumnWidth(-1, size().x / 100 * 10);
 		ImGui::NextColumn();
 
-		ImGui::TextColored(UI::fixcolor(m_players[line].dwColor), "%s", Encoding::cp2utf(m_players[line].szName).c_str());
+		ImGui::TextColored(UI::fixcolor(m_players[line].dwColor), "%s", m_displayNames[line].c_str());
 		ImGui::SetColumnWidth(-1, size().x / 100 * 45);
 		ImGui::NextColumn();
 
-		ImGui::TextColored(UI::fixcolor(m_players[line].dwColor), "%s", szScore);
+		ImGui::TextColored(ImColor(rgba(LauncherPalette::kTextPrimary, 1.0f)).Value, "%s", szScore);
 		ImGui::SetColumnWidth(-1, size().x / 100 * 20);
 		ImGui::NextColumn();
 
-		ImGui::TextColored(UI::fixcolor(m_players[line].dwColor), "%s", szPing);
+		ImGui::TextColored(ImColor(rgba(LauncherPalette::kTextPrimary, 1.0f)).Value, "%s", szPing);
 		ImGui::SetColumnWidth(-1, size().x / 100 * 25);
 		ImGui::NextColumn();
 	}
@@ -200,11 +224,10 @@ void Scoreboard::draw(ImGuiRenderer* renderer)
 
 	ImGui::EndChild();
 
-	ImGui::SetWindowSize(ImVec2(size().x, size().y));
-	ImGui::SetWindowPos(position());
 	ImGui::End();
 
-	ImGui::PopStyleColor(3);
+	ImGui::PopStyleVar(2);
+	ImGui::PopStyleColor(6);
 }
 
 void Scoreboard::processUpdating()
@@ -220,6 +243,14 @@ void Scoreboard::processUpdating()
 	if (!pPlayerPool || !pPlayerPool->GetLocalPlayer()) return;
 
 	PLAYERID playercount = pPlayerPool->GetTotalPlayers();
+	if (playercount == 0) {
+		free(m_players);
+		m_players = nullptr;
+		m_playerCount = 0;
+		m_displayNames.clear();
+		m_selectedItem = m_lastSelectedItem = -1;
+		return;
+	}
 
 	const int maxOffset = static_cast<int>(playercount) - 20;
 	if (m_offset > maxOffset) m_offset = maxOffset;
@@ -269,6 +300,16 @@ void Scoreboard::processUpdating()
 		}
 	}
 
+	m_displayNames.resize(i);
+	bool selectedPresent = false, lastPresent = false;
+	for (PLAYERID row = 0; row < i; ++row) {
+		m_displayNames[row] = Encoding::cp2utf(players[row].szName);
+		const int32_t playerId = static_cast<int32_t>(players[row].dwID);
+		selectedPresent |= (playerId == m_selectedItem);
+		lastPresent |= (playerId == m_lastSelectedItem);
+	}
+	if (!selectedPresent) m_selectedItem = -1;
+	if (!lastPresent) m_lastSelectedItem = -1;
 	free(m_players);
 	m_players = players;
 	m_playerCount = i;

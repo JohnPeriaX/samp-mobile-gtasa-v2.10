@@ -19,6 +19,8 @@ public class LoadingScreen {
     public LoadingScreen(Activity activity) {
         layout = (ConstraintLayout) activity.getLayoutInflater().inflate(R.layout.activity_game_loadingscreen, null);
         activity.addContentView(layout, new ConstraintLayout.LayoutParams(-1, -1));
+        com.google.android.material.progressindicator.CircularProgressIndicator progress = layout.findViewById(R.id.loading_bar);
+        progress.setIndicatorColor(com.sampmobile.launcher.utils.LauncherThemeManager.getAccentColor(activity));
 
         MaterialTextView version = layout.findViewById(R.id.loading_version);
         version.setText("v" + BuildConfig.VERSION_NAME);

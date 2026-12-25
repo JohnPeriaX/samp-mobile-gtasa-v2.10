@@ -40,7 +40,7 @@ import com.joom.paranoid.Obfuscate;
 import com.sampmobile.launcher.R;
 import com.sampmobile.launcher.ui.widget.GtaTabStrip;
 import com.sampmobile.launcher.utils.ClientSettings;
-import com.sampmobile.launcher.utils.LauncherThemeManager;
+import com.sampmobile.launcher.utils.ClassicLauncherThemeManager;
 import com.sampmobile.launcher.utils.ModAssetTool;
 import com.sampmobile.launcher.utils.ModManager;
 import com.sampmobile.launcher.utils.Utils;
@@ -54,7 +54,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @Obfuscate
-public class ModsManagerFragment extends Fragment implements LauncherThemeManager.ThemeListener {
+public class ModsManagerFragment extends Fragment implements ClassicLauncherThemeManager.ThemeListener {
 
     private View rootView;
 
@@ -176,9 +176,9 @@ public class ModsManagerFragment extends Fragment implements LauncherThemeManage
 
         ioExecutor.execute(() -> ModManager.ensureDirectories(requireContext().getApplicationContext()));
 
-        LauncherThemeManager.addListener(this);
+        ClassicLauncherThemeManager.addListener(this);
         configureSectionPanel();
-        onThemeColorChanged(LauncherThemeManager.getAccentColor(requireContext()));
+        onThemeColorChanged(ClassicLauncherThemeManager.getAccentColor(requireContext()));
         View parent = (View) v.getParent();
         if (parent != null && parent.getVisibility() == View.VISIBLE) {
             onPageShown();
@@ -209,7 +209,7 @@ public class ModsManagerFragment extends Fragment implements LauncherThemeManage
 
     @Override
     public void onDestroyView() {
-        LauncherThemeManager.removeListener(this);
+        ClassicLauncherThemeManager.removeListener(this);
         super.onDestroyView();
         ioExecutor.shutdownNow();
     }
@@ -217,7 +217,7 @@ public class ModsManagerFragment extends Fragment implements LauncherThemeManage
     @Override
     public void onThemeColorChanged(int accentColor) {
         if (rootView == null || !isAdded()) return;
-        LauncherThemeManager.applyThemeToTree(rootView, accentColor);
+        ClassicLauncherThemeManager.applyThemeToTree(rootView, accentColor);
         if (btnActionPrimary != null) {
             btnActionPrimary.setBackgroundTintList(ColorStateList.valueOf(accentColor));
         }
@@ -277,10 +277,10 @@ public class ModsManagerFragment extends Fragment implements LauncherThemeManage
         btnActionTertiary.setVisibility(View.GONE);
         btnActionQuaternary.setVisibility(View.GONE);
 
-        int accentColor = LauncherThemeManager.getAccentColor(ctx);
+        int accentColor = ClassicLauncherThemeManager.getAccentColor(ctx);
         btnActionPrimary.setBackgroundTintList(ColorStateList.valueOf(accentColor));
         btnActionTertiary.setTextColor(accentColor);
-        LauncherThemeManager.applySwitchTheme(switchSectionMaster, accentColor);
+        ClassicLauncherThemeManager.applySwitchTheme(switchSectionMaster, accentColor);
 
         File pathDir;
         switch (currentTab) {
@@ -314,7 +314,7 @@ public class ModsManagerFragment extends Fragment implements LauncherThemeManage
             case TAB_JPATCH:
                 tvSectionTitle.setText(I18n.tr("JPatch 引擎补丁"));
                 tvSectionStatus.setText(I18n.tr("正在检查 libJPatch.so 状态…"));
-                tvSectionStatus.setTextColor(ctx.getColor(R.color.launcher_text_dim));
+                tvSectionStatus.setTextColor(ctx.getColor(R.color.classic_launcher_text_dim));
                 tvSectionDesc.setText(I18n.tr("RusJJ 的 GTA:SA 2.10 修复补丁集（依赖 AML）。由于版权协议禁止重新分发二进制，请从官方页面下载对应 ") + ModManager.getProcessAbiName() + I18n.tr(" 的 libJPatch.so 后点击下方导入；右侧可直接可视化编辑 JPatch.ini。"));
                 pathDir = ModManager.getJPatchConfigFile(ctx);
                 btnActionPrimary.setText(I18n.tr("导入 libJPatch.so"));
@@ -384,7 +384,7 @@ public class ModsManagerFragment extends Fragment implements LauncherThemeManage
             if (tab == TAB_JPATCH && cachedJpatchStatus != null) {
                 tvSectionStatus.setText(cachedJpatchStatus);
                 tvSectionStatus.setTextColor(cachedJpatchOk
-                        ? LauncherThemeManager.getAccentColor(requireContext())
+                        ? ClassicLauncherThemeManager.getAccentColor(requireContext())
                         : requireContext().getColor(R.color.launcher_danger));
             }
             rows.clear();
@@ -526,7 +526,7 @@ public class ModsManagerFragment extends Fragment implements LauncherThemeManage
                 if (tab == TAB_JPATCH && finalJpStatus != null) {
                     tvSectionStatus.setText(finalJpStatus);
                     tvSectionStatus.setTextColor(finalJpOk
-                            ? LauncherThemeManager.getAccentColor(requireContext())
+                            ? ClassicLauncherThemeManager.getAccentColor(requireContext())
                             : requireContext().getColor(R.color.launcher_danger));
                 }
                 rows.clear();
@@ -717,7 +717,7 @@ public class ModsManagerFragment extends Fragment implements LauncherThemeManage
             h.title.setText(item.title);
             h.subtitle.setText(item.subtitle);
 
-            int accentColor = LauncherThemeManager.getAccentColor(ctx);
+            int accentColor = ClassicLauncherThemeManager.getAccentColor(ctx);
             if (item.badge != null && !item.badge.isEmpty()) {
                 h.badge.setVisibility(View.VISIBLE);
                 h.badge.setText(item.badge);
@@ -737,7 +737,7 @@ public class ModsManagerFragment extends Fragment implements LauncherThemeManage
             if (item.showSwitch) {
                 h.swEnabled.setVisibility(View.VISIBLE);
                 h.btnValue.setVisibility(View.GONE);
-                LauncherThemeManager.applySwitchTheme(h.swEnabled, accentColor);
+                ClassicLauncherThemeManager.applySwitchTheme(h.swEnabled, accentColor);
                 h.swEnabled.setOnCheckedChangeListener(null);
                 h.swEnabled.setChecked(item.checked);
                 h.swEnabled.setOnCheckedChangeListener((btn, isChecked) -> {

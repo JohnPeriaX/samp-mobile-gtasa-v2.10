@@ -40,7 +40,7 @@ import com.sampmobile.launcher.R;
 import com.sampmobile.launcher.utils.ClientSettings;
 import com.sampmobile.launcher.utils.GeoIpDatabase;
 import com.sampmobile.launcher.utils.LauncherFonts;
-import com.sampmobile.launcher.utils.LauncherThemeManager;
+import com.sampmobile.launcher.utils.ClassicLauncherThemeManager;
 import com.sampmobile.launcher.utils.SampQuery;
 import com.sampmobile.launcher.utils.ServerFilterEngine;
 import com.sampmobile.launcher.utils.ServerListFetcher;
@@ -102,9 +102,9 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
         try {
             ms = Integer.parseInt(ping.trim());
         } catch (Exception e) {
-            return ctx.getColor(R.color.ui_text_faint);
+            return ctx.getColor(R.color.classic_ui_text_faint);
         }
-        if (ms < 0) return ctx.getColor(R.color.ui_text_faint);
+        if (ms < 0) return ctx.getColor(R.color.classic_ui_text_faint);
         if (ms <= 120) return ctx.getColor(R.color.ui_good);
         if (ms <= 250) return ctx.getColor(R.color.ui_warn);
         return ctx.getColor(R.color.ui_bad);
@@ -400,7 +400,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
         }
         if (position >= serverModel.size()) return;
         ServerModel server = serverModel.get(position);
-        int accentColor = LauncherThemeManager.getAccentColor(activity);
+        int accentColor = ClassicLauncherThemeManager.getAccentColor(activity);
         ensureThemeCaches(accentColor);
         for (Object p : payloads) {
             if (p == PAYLOAD_PING) {
@@ -414,7 +414,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
     private void ensureThemeCaches(int accentColor) {
         if (cachedSelectedDrawable == null || cachedSelectedAccent != accentColor) {
             cachedSelectedAccent = accentColor;
-            cachedSelectedDrawable = LauncherThemeManager.createSelectedRowDrawable(activity, accentColor);
+            cachedSelectedDrawable = ClassicLauncherThemeManager.createSelectedRowDrawable(activity, accentColor);
             cachedAccentTint = ColorStateList.valueOf(accentColor);
         }
     }
@@ -441,7 +441,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
         int players = parseIntSafe(server.server_players);
         int maxPlayers = parseIntSafe(server.server_maxplayers);
         viewHolder.server_players.setText(server.server_players + "/" + server.server_maxplayers);
-        viewHolder.server_players.setTextColor(activity.getColor(players > 0 ? R.color.launcher_text : R.color.launcher_text_dim));
+        viewHolder.server_players.setTextColor(activity.getColor(players > 0 ? R.color.classic_launcher_text : R.color.classic_launcher_text_dim));
         viewHolder.server_players_bar.setProgress(maxPlayers > 0 ? Math.min(100, players * 100 / maxPlayers) : 0);
         viewHolder.server_password.setVisibility("1".equals(server.server_password) ? View.VISIBLE : View.GONE);
     }
@@ -461,7 +461,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
         }
 
         ServerModel server = serverModel.get(position);
-        int accentColor = LauncherThemeManager.getAccentColor(activity);
+        int accentColor = ClassicLauncherThemeManager.getAccentColor(activity);
         ensureThemeCaches(accentColor);
 
         bindServerMetrics(viewHolder, server);

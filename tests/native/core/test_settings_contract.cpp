@@ -78,6 +78,20 @@ static void testEnumContractsAndLegacyMigration()
 	CHECK_EQ(parseFontFamily("ARIAL_BOLD"), 1);
 	CHECK_EQ(parseFontFamilyLegacyInt(2), 2);
 	CHECK_EQ(parseFontFamilyLegacyInt(9), 0);
+	CHECK_EQ(parseFontFamily("thai"), 3);
+	CHECK_EQ(parseFontFamily("chinese_traditional"), 4);
+	CHECK_EQ(parseFontFamilyLegacyInt(3), 3);
+	CHECK_EQ(parseFontFamilyLegacyInt(4), 4);
+
+	// Font follows the server encoding
+	CHECK_EQ(fontFamilyForCharset("GBK"), 0);
+	CHECK_EQ(fontFamilyForCharset("gbk"), 0);
+	CHECK_EQ(fontFamilyForCharset("UTF-8"), 1);
+	CHECK_EQ(fontFamilyForCharset("BIG5"), 4);
+	CHECK_EQ(fontFamilyForCharset("CP1251"), 1);
+	CHECK_EQ(fontFamilyForCharset("CP874"), 3);
+	CHECK_EQ(fontFamilyForCharset("TIS-620"), 3);
+	CHECK_EQ(fontFamilyForCharset(nullptr), 0);
 
 	// Screenshot mode
 	CHECK_EQ(parseScreenshotMode("hud"), 0);

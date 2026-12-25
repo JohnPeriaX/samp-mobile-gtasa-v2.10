@@ -65,6 +65,11 @@ typedef struct _MATERIAL_OBJECT {
 	uint32_t dwMaterialColor;
 	int iCustomTextureModel;
 	char szCustomTextureName[64];
+	// Deferred vanilla material lookup (owned by this slot, not a raw-pointer queue).
+	int iPendingTextureModel;
+	uint32_t dwPendingTextureStart;
+	char szPendingTxdName[64];
+	char szPendingTextureName[64];
 } MATERIAL_OBJECT;
 
 class CObject : public CEntity {
@@ -103,7 +108,7 @@ public:
 	void SetMaterial(int iModel, uint8_t byteMaterialIndex, char* txdname, char* texturename, uint32_t dwColor);
 	void SetMaterialText(uint8_t byteMaterialIndex, uint8_t byteMaterialSize, const char* szFontName, uint8_t byteFontSize, uint8_t byteFontBold, uint32_t dwFontColor, uint32_t dwBackgroundColor, uint8_t byteAlign, const char* szText);
 	void GetMaterialTextSize(int iMatSize, int* iSizeX, int* iSizeY);
-	void ProcessMaterialText();
+	void ProcessMaterialText(int& remainingJobs);
 
 	void EnsureRwObject();
 	void ApplySampObjectPhysics();

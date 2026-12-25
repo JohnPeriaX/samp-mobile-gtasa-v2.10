@@ -35,9 +35,9 @@ import java.util.List;
 public class LauncherThemeManager {
     public static final String PREF_HUE = "launcher_theme_hue";
     public static final String PREF_COLOR = "launcher_theme_color";
-    public static final int DEFAULT_HUE = 38; // Classic GTA/SAMP Gold (#F2B32C)
-    public static final int XML_DEFAULT_ACCENT = 0xFFF2B32C;
-    public static final int DEFAULT_RGB24 = 0xF2B32C;
+    public static final int DEFAULT_HUE = 207; // Ocean blue launcher
+    public static final int XML_DEFAULT_ACCENT = 0xFF4EA9F3;
+    public static final int DEFAULT_RGB24 = 0x4EA9F3;
 
     private static final int TAG_THEME_ROLE = R.id.tag_theme_role;
     private static final String ROLE_ACCENT_TEXT = "role_accent_text";
@@ -131,14 +131,28 @@ public class LauncherThemeManager {
             int rgb24 = prefs.getInt(PREF_COLOR, DEFAULT_RGB24) & 0xFFFFFF;
             return sanitizeAccentColor(0xFF000000 | rgb24);
         }
-        return hueToAccentColor(prefs.getInt(PREF_HUE, DEFAULT_HUE));
+        return prefs.contains(PREF_HUE) ? hueToAccentColor(prefs.getInt(PREF_HUE, DEFAULT_HUE)) : XML_DEFAULT_ACCENT;
     }
 
     public static int getOnAccentColor(int accentColor) {
-        double lum = 0.299 * Color.red(accentColor)
-                + 0.587 * Color.green(accentColor)
-                + 0.114 * Color.blue(accentColor);
-        return lum >= 145.0 ? 0xFF15110A : 0xFFF4F2EE;
+        double lum = relativeLuminance(accentColor);
+        double dark = (lum + 0.05) / (relativeLuminance(0xFF15110A) + 0.05);
+        double light = (relativeLuminance(0xFFF4F2EE) + 0.05) / (lum + 0.05);
+        if (dark >= light && dark >= 4.5) return 0xFF15110A;
+        if (light >= 4.5) return 0xFFF4F2EE;
+        return (lum + 0.05) / 0.05 >= 1.05 / (lum + 0.05)
+                ? Color.BLACK : Color.WHITE;
+    }
+
+    private static double relativeLuminance(int color) {
+        return 0.2126 * linearChannel(Color.red(color))
+                + 0.7152 * linearChannel(Color.green(color))
+                + 0.0722 * linearChannel(Color.blue(color));
+    }
+
+    private static double linearChannel(int channel) {
+        double c = channel / 255.0;
+        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
     }
 
     public static String formatHex(int color) {
@@ -184,14 +198,15 @@ public class LauncherThemeManager {
     public static Drawable createSelectedRowDrawable(Context ctx, int accentColor) {
         float dp = ctx.getResources().getDisplayMetrics().density;
 
-        GradientDrawable fill = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{withAlpha(accentColor, 0x57), withAlpha(accentColor, 0x12)});
-        fill.setCornerRadius(8 * dp);
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(withAlpha(accentColor, 0x31));
+        fill.setStroke(Math.max(1, Math.round(dp)), withAlpha(accentColor, 0x60));
+        fill.setCornerRadius(ctx.getResources().getDimension(R.dimen.launcher_radius_control));
 
         GradientDrawable leftBar = new GradientDrawable();
         leftBar.setColor(accentColor);
         leftBar.setCornerRadius(2 * dp);
-        int barWidth = Math.max(2, Math.round(3 * dp));
+        int barWidth = Math.max(2, Math.round(4 * dp));
 
         LayerDrawable layer = new LayerDrawable(new Drawable[]{fill, leftBar});
         layer.setLayerGravity(1, Gravity.LEFT | Gravity.FILL_VERTICAL);
@@ -208,14 +223,14 @@ public class LauncherThemeManager {
         float dp = ctx.getResources().getDisplayMetrics().density;
 
         GradientDrawable pill = new GradientDrawable();
-        pill.setColor(withAlpha(accentColor, 0x26));
-        pill.setCornerRadius(12 * dp);
+        pill.setColor(withAlpha(accentColor, 0x32));
+        pill.setCornerRadius(ctx.getResources().getDimension(R.dimen.launcher_radius_control));
 
         GradientDrawable bar = new GradientDrawable();
         bar.setColor(accentColor);
         float r = 3 * dp;
         bar.setCornerRadii(new float[]{0, 0, r, r, r, r, 0, 0});
-        int barWidth = Math.max(2, Math.round(3 * dp));
+        int barWidth = Math.max(2, Math.round(4 * dp));
 
         LayerDrawable layer = new LayerDrawable(new Drawable[]{pill, bar});
         int padH = Math.round(7 * dp);
@@ -238,12 +253,16 @@ public class LauncherThemeManager {
         int h = Math.round(22 * dp);
 
         StateListDrawable track = new StateListDrawable();
+        track.addState(new int[]{-android.R.attr.state_enabled, android.R.attr.state_checked}, buildSwitchTrack(withAlpha(accentColor, 0x65), w, h));
+        track.addState(new int[]{-android.R.attr.state_enabled}, buildSwitchTrack(0x18FFFFFF, w, h));
         track.addState(new int[]{android.R.attr.state_checked}, buildSwitchTrack(accentColor, w, h));
         track.addState(new int[]{}, buildSwitchTrack(0x30FFFFFF, w, h));
         track.setEnterFadeDuration(120);
         track.setExitFadeDuration(160);
         sw.setSwitchMinWidth(w);
         sw.setTrackDrawable(track);
+        sw.setForeground(sw.getContext().getDrawable(R.drawable.ui_focus_ring));
+        sw.setMinHeight(sw.getResources().getDimensionPixelSize(R.dimen.launcher_touch_min));
     }
 
     private static Drawable buildSwitchTrack(int color, int w, int h) {

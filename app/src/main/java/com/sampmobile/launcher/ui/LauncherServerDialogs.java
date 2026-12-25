@@ -20,7 +20,7 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.sampmobile.launcher.R;
 import com.sampmobile.launcher.utils.ClientSettings;
-import com.sampmobile.launcher.utils.LauncherThemeManager;
+import com.sampmobile.launcher.utils.ClassicLauncherThemeManager;
 import com.sampmobile.launcher.utils.ServerJoinProfileStore;
 import com.sampmobile.launcher.utils.ServerModel;
 import com.sampmobile.launcher.utils.Utils;
@@ -43,6 +43,12 @@ public final class LauncherServerDialogs {
     private LauncherServerDialogs() {}
 
     public static void showJoinDialog(Activity activity, ServerModel server, Host host) {
+        showJoinDialog(activity,server,host,null,null);
+    }
+
+    /** Web UI may prefill non-secret fields; final validation, password and launch remain native. */
+    public static void showJoinDialog(Activity activity, ServerModel server, Host host,
+                                      String prefillNick, String prefillVersion) {
         View v = activity.getLayoutInflater().inflate(R.layout.layout_join_dialog, null);
 
         AlertDialog dialog = new AlertDialog.Builder(activity).setView(v).create();
@@ -59,6 +65,8 @@ public final class LauncherServerDialogs {
         View nicknameRow = v.findViewById(R.id.join_nickname_row);
         EditText nickname = v.findViewById(R.id.join_nickname);
         String initialNick = profileStore.resolveNicknameForServer(serverKey, fallbackGlobalNick);
+        if (prefillNick != null && !prefillNick.trim().isEmpty() && prefillNick.length() <= 24)
+            initialNick = prefillNick.trim();
         nickname.setText(initialNick);
         nickname.setSelection(Objects.requireNonNull(nickname.getText()).length());
 
@@ -80,12 +88,12 @@ public final class LauncherServerDialogs {
                 ClientSettings.SAMP_VER_037_R5,
                 ClientSettings.SAMP_VER_03DL_R1};
         final int[] version = {0};
-        String savedVersion = settings.getString("samp_version");
+        String savedVersion = prefillVersion == null ? settings.getString("samp_version") : prefillVersion;
         for (int i = 0; i < versionIds.length; i++) {
             if (versionIds[i].equalsIgnoreCase(savedVersion)) version[0] = i;
         }
-        int accentColor = LauncherThemeManager.getAccentColor(activity);
-        LauncherThemeManager.applyThemeToTree(v, accentColor);
+        int accentColor = ClassicLauncherThemeManager.getAccentColor(activity);
+        ClassicLauncherThemeManager.applyThemeToTree(v, accentColor);
         View joinConnectBtn = v.findViewById(R.id.join_connect);
         if (joinConnectBtn != null) {
             joinConnectBtn.setBackgroundTintList(ColorStateList.valueOf(accentColor));
@@ -114,7 +122,7 @@ public final class LauncherServerDialogs {
                 popup.setModal(true);
                 popup.setWidth(Math.max(anchor.getWidth(),
                         activity.getResources().getDimensionPixelSize(com.intuit.sdp.R.dimen._140sdp)));
-                popup.setBackgroundDrawable(activity.getDrawable(R.drawable.ui_popup_bg));
+                popup.setBackgroundDrawable(activity.getDrawable(R.drawable.classic_ui_popup_bg));
                 popup.setVerticalOffset(activity.getResources().getDimensionPixelSize(com.intuit.sdp.R.dimen._3sdp));
 
                 final String currentInput = Objects.requireNonNull(nickname.getText()).toString().trim();
@@ -125,7 +133,7 @@ public final class LauncherServerDialogs {
                         TextView tv = (TextView) super.getView(position, convertView, parent);
                         String item = history.get(position);
                         boolean selected = item.equals(currentInput);
-                        tv.setTextColor(selected ? accentColor : activity.getColor(R.color.launcher_text));
+                        tv.setTextColor(selected ? accentColor : activity.getColor(R.color.classic_launcher_text));
                         tv.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
                         return tv;
                     }
@@ -152,11 +160,11 @@ public final class LauncherServerDialogs {
             for (int i = 0; i < versionButtons.length; i++) {
                 boolean selected = version[0] == i;
                 versionButtons[i].setBackgroundResource(
-                        selected ? R.drawable.launcher_btn_primary : R.drawable.launcher_btn_outline);
+                        selected ? R.drawable.classic_launcher_btn_primary : R.drawable.classic_launcher_btn_outline);
                 versionButtons[i].setBackgroundTintList(
                         selected ? ColorStateList.valueOf(accentColor) : null);
                 versionButtons[i].setTextColor(activity.getColor(
-                        selected ? R.color.launcher_on_accent : R.color.launcher_text_dim));
+                        selected ? R.color.classic_launcher_on_accent : R.color.classic_launcher_text_dim));
             }
         };
         applyVersionStyles.run();
@@ -199,7 +207,7 @@ public final class LauncherServerDialogs {
                 passwordToggle.setText(passwordVisible[0] ? R.string.password_hide : R.string.password_show);
                 passwordToggle.setTextColor(passwordVisible[0]
                         ? accentColor
-                        : activity.getColor(R.color.launcher_text_dim));
+                        : activity.getColor(R.color.classic_launcher_text_dim));
             });
         }
 
@@ -246,8 +254,8 @@ public final class LauncherServerDialogs {
 
         EditText address = v.findViewById(R.id.address_input_text);
         TextView addButton = v.findViewById(R.id.add_server);
-        int accentColor = LauncherThemeManager.getAccentColor(activity);
-        LauncherThemeManager.applyThemeToTree(v, accentColor);
+        int accentColor = ClassicLauncherThemeManager.getAccentColor(activity);
+        ClassicLauncherThemeManager.applyThemeToTree(v, accentColor);
         if (addButton != null) {
             addButton.setBackgroundTintList(ColorStateList.valueOf(accentColor));
         }

@@ -26,10 +26,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/_8sdp"
-            android:background="@drawable/ui_pill"
+            android:background="@drawable/classic_ui_pill"
             android:paddingHorizontal="@dimen/_8sdp"
             android:paddingVertical="@dimen/_3sdp"
-            android:textColor="@color/launcher_text_dim"
+            android:textColor="@color/classic_launcher_text_dim"
             android:textSize="@dimen/_7ssp"
             tools:text="64位 (arm64-v8a)" />
 
@@ -38,7 +38,7 @@
             android:layout_width="wrap_content"
             android:layout_height="@dimen/_24sdp"
             android:layout_marginStart="@dimen/_6sdp"
-            android:background="@drawable/launcher_btn_outline"
+            android:background="@drawable/classic_launcher_btn_outline"
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingStart="@dimen/_8sdp"
@@ -48,7 +48,7 @@
                 android:layout_width="@dimen/_10sdp"
                 android:layout_height="@dimen/_10sdp"
                 android:src="@drawable/ic_changelogs"
-                android:tint="@color/launcher_accent"
+                android:tint="@color/classic_launcher_accent"
                 tools:ignore="ContentDescription" />
 
             <TextView
@@ -56,7 +56,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/_4sdp"
                 android:text="@string/view_logs"
-                android:textColor="@color/launcher_text"
+                android:textColor="@color/classic_launcher_text"
                 android:textSize="@dimen/_8ssp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -66,17 +66,17 @@
             android:layout_width="@dimen/_24sdp"
             android:layout_height="@dimen/_24sdp"
             android:layout_marginStart="@dimen/_6sdp"
-            android:background="@drawable/launcher_btn_outline"
+            android:background="@drawable/classic_launcher_btn_outline"
             android:contentDescription="@string/refresh"
             android:padding="@dimen/_5sdp"
             android:src="@drawable/ic_restore"
-            android:tint="@color/launcher_text" />
+            android:tint="@color/classic_launcher_text" />
     </LinearLayout>
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/ui_hairline" />
+        android:background="@color/classic_ui_hairline" />
 
     <!-- list (left) + section control panel (right), same shape as the servers page -->
     <LinearLayout
@@ -93,7 +93,7 @@
             android:layout_marginTop="@dimen/_8sdp"
             android:layout_marginBottom="@dimen/_8sdp"
             android:layout_weight="1"
-            android:background="@drawable/launcher_card"
+            android:background="@drawable/classic_launcher_card"
             android:clipToOutline="true">
 
             <androidx.recyclerview.widget.RecyclerView
@@ -114,7 +114,7 @@
                 android:gravity="center"
                 android:lineSpacingExtra="@dimen/_3sdp"
                 android:paddingHorizontal="@dimen/_24sdp"
-                android:textColor="@color/launcher_text_dim"
+                android:textColor="@color/classic_launcher_text_dim"
                 android:textSize="@dimen/_8ssp"
                 android:visibility="gone"
                 tools:text="暂无模组文件" />
@@ -127,7 +127,7 @@
             android:layout_marginTop="@dimen/_8sdp"
             android:layout_marginEnd="@dimen/_8sdp"
             android:layout_marginBottom="@dimen/_8sdp"
-            android:background="@drawable/launcher_card"
+            android:background="@drawable/classic_launcher_card"
             android:orientation="vertical"
             android:padding="@dimen/_10sdp">
 
@@ -142,7 +142,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_11ssp"
                     android:textStyle="bold"
                     tools:text="Modloader 资源覆写" />
@@ -152,7 +152,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track"
+                    android:track="@drawable/classic_bg_track"
                     tools:ignore="UseSwitchCompatOrMaterialXml,TouchTargetSizeCheck" />
             </LinearLayout>
 
@@ -161,7 +161,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_5sdp"
-                android:textColor="@color/launcher_accent"
+                android:textColor="@color/classic_launcher_accent"
                 android:textSize="@dimen/_7ssp"
                 android:textStyle="bold"
                 tools:text="状态：已就绪（双 ABI 原生支持）" />
@@ -184,7 +184,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:lineSpacingExtra="@dimen/_2sdp"
-                        android:textColor="@color/launcher_text_dim"
+                        android:textColor="@color/classic_launcher_text_dim"
                         android:textSize="@dimen/_7ssp"
                         tools:text="说明文本" />
 
@@ -193,10 +193,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_6sdp"
-                        android:background="@drawable/launcher_input_bg"
+                        android:background="@drawable/classic_launcher_input_bg"
                         android:lineSpacingExtra="@dimen/_1sdp"
                         android:padding="@dimen/_6sdp"
-                        android:textColor="@color/launcher_text_dim"
+                        android:textColor="@color/classic_launcher_text_dim"
                         android:textSize="@dimen/_6ssp"
                         tools:text="目录：.../files/modloader" />
                 </LinearLayout>
@@ -207,10 +207,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_28sdp"
                 android:layout_marginTop="@dimen/_6sdp"
-                android:background="@drawable/launcher_btn_primary"
+                android:background="@drawable/classic_launcher_btn_primary"
                 android:gravity="center"
                 android:stateListAnimator="@animator/press_scale"
-                android:textColor="@color/launcher_on_accent"
+                android:textColor="@color/classic_launcher_on_accent"
                 android:textSize="@dimen/_9ssp"
                 android:textStyle="bold"
                 tools:text="导入 ZIP 模组包" />
@@ -220,9 +220,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_24sdp"
                 android:layout_marginTop="@dimen/_5sdp"
-                android:background="@drawable/launcher_btn_outline"
+                android:background="@drawable/classic_launcher_btn_outline"
                 android:gravity="center"
-                android:textColor="@color/launcher_text"
+                android:textColor="@color/classic_launcher_text"
                 android:textSize="@dimen/_8ssp"
                 android:textStyle="bold"
                 tools:text="新建空模组目录" />
@@ -239,10 +239,10 @@
                     android:layout_height="@dimen/_24sdp"
                     android:layout_marginTop="@dimen/_5sdp"
                     android:layout_weight="1"
-                    android:background="@drawable/launcher_btn_outline"
+                    android:background="@drawable/classic_launcher_btn_outline"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/launcher_accent"
+                    android:textColor="@color/classic_launcher_accent"
                     android:textSize="@dimen/_7ssp"
                     android:textStyle="bold"
                     android:visibility="gone"
@@ -255,10 +255,10 @@
                     android:layout_marginStart="@dimen/_5sdp"
                     android:layout_marginTop="@dimen/_5sdp"
                     android:layout_weight="1"
-                    android:background="@drawable/launcher_btn_outline"
+                    android:background="@drawable/classic_launcher_btn_outline"
                     android:gravity="center"
                     android:maxLines="1"
-                    android:textColor="@color/launcher_text_dim"
+                    android:textColor="@color/classic_launcher_text_dim"
                     android:textSize="@dimen/_7ssp"
                     android:visibility="gone"
                     tools:text="访问 JPatch 官方页" />

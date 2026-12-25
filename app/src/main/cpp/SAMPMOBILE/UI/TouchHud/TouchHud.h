@@ -7,6 +7,8 @@
 #include <cstdint>
 
 class ImGuiRenderer;
+struct ImDrawList;
+struct ImFont;
 
 namespace TouchHud {
 
@@ -82,6 +84,9 @@ RenderSnapshot captureRenderSnapshot();
 touch_hud::TouchHudLayout getLayoutCopy();
 void applyLayout(const touch_hud::TouchHudLayout& layout, bool persist);
 void renderTouchHudOverlay(ImGuiRenderer* renderer, const RenderSnapshot& snap);
+void drawPerformanceCard(ImDrawList* dl, ImFont* font, touch_hud::ControlId id,
+	const touch_hud::ScreenRect& rect, float alpha, bool selected, bool hiddenPreview);
+void samplePerformanceFrame();
 void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH);
 void onEditorOpened(const touch_hud::TouchHudLayout& currentLayout, bool inVehicleNow);
 bool handleEditorTouch(int type, int pointerId, float x, float y);

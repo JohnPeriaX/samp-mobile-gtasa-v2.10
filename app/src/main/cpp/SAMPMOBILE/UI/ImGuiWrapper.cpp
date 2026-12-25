@@ -1,9 +1,12 @@
 #include "ImGuiWrapper.h"
 #include <chrono>
+#include <algorithm>
+#include <new>
 #include "UISettings.h"
 #include "../Settings.h"
 #include "gbk_charset.h"
 #include "../Game/Game.h"
+#include "../Game/ResumeFrameState.h"
 #include "../Net/NetGame.h"
 
 
@@ -105,39 +108,66 @@ bool ImGuiWrapper::initialize()
 	// character to sample the wrong row). We then set ImFont::Scale = targetFontSize / atlasFontSize
 	// so rendered text scales to the full targetFontSize on 1080p/1440p screens.
 	float atlasFontSize = std::min(targetFontSize, 18.0f);
-	if (family == 2) {
-		m_font = loadFont("custom.ttf", atlasFontSize, glyphRanges);
-	}
-	else if (family == 0) {
-		m_font = loadFont("chinese.ttf", atlasFontSize, glyphRanges);
-	}
-	if (m_font == nullptr) {
-		m_font = loadFont("arial_bold.ttf", atlasFontSize, glyphRanges);
-	}
-	if (m_font == nullptr) {
-		m_font = loadFont("arial.ttf", atlasFontSize, glyphRanges);
-	}
-	if (m_font == nullptr) {
-		m_font = loadFont("chinese.ttf", atlasFontSize, glyphRanges);
-	}
-	if (m_font == nullptr) {
-		return false;
-	}
 
-	// Fill in glyphs missing from the base font (Chinese, symbols, ...)
-	if (family != 0) {
-		mergeFont(m_font, "chinese.ttf", atlasFontSize, glyphRanges);
-	}
-
-	// Android system font fallback for Thai glyphs missing from the game fonts.
+	// The font follows the server encoding (Settings.cpp normalizes the stored value):
+	//   0 chinese             GBK            - CJK atlas from chinese.ttf
+	//   1 arial_bold          UTF-8 / CP1251 - Latin + Cyrillic, CJK and Thai merged in
+	//   2 custom              custom.ttf     - player supplied font with the same fallbacks
+	//   3 thai                CP874 / TIS-620 - Thai font first, no CJK in the atlas
+	//   4 chinese_traditional BIG5           - traditional CJK font (falls back to chinese.ttf)
 	static const ImWchar thaiRanges[] = {0x0E01, 0x0E5B, 0};
-	mergeFont(m_font, "thai.ttf", atlasFontSize, thaiRanges);
-	mergeFont(m_font, "/system/fonts/NotoSansThai-Regular.ttf", atlasFontSize, thaiRanges);
-	mergeFont(m_font, "/system/fonts/NotoSansThaiUI-Regular.ttf", atlasFontSize, thaiRanges);
+	bool thaiBase = false;
+	if (family == 3) {
+		// Thai glyphs come from the Thai font so vowels and tone marks use its metrics.
+		// Skipping the GBK set keeps this atlas small instead of overflowing 2048px.
+		m_font = loadFont("thai.ttf", atlasFontSize, g_fontGlyphRanges);
+		if (m_font == nullptr) m_font = loadFont("/system/fonts/NotoSansThai-Regular.ttf", atlasFontSize, g_fontGlyphRanges);
+		if (m_font == nullptr) m_font = loadFont("/system/fonts/NotoSansThaiUI-Regular.ttf", atlasFontSize, g_fontGlyphRanges);
+		thaiBase = m_font != nullptr;
+		if (thaiBase) {
+			// Symbols and punctuation the Thai font may lack.
+			mergeFont(m_font, "arial.ttf", atlasFontSize, g_fontGlyphRanges);
+			mergeFont(m_font, "arial_bold.ttf", atlasFontSize, g_fontGlyphRanges);
+		}
+	}
+	if (!thaiBase) {
+		bool cjkBase = false;
+		if (family == 2) {
+			m_font = loadFont("custom.ttf", atlasFontSize, glyphRanges);
+		} else if (family == 4) {
+			m_font = loadFont("chinese_traditional.ttf", atlasFontSize, glyphRanges);
+			cjkBase = m_font != nullptr;
+		} else if (family == 0) {
+			m_font = loadFont("chinese.ttf", atlasFontSize, glyphRanges);
+			cjkBase = m_font != nullptr;
+		}
+		if (m_font == nullptr) {
+			m_font = loadFont("arial_bold.ttf", atlasFontSize, glyphRanges);
+		}
+		if (m_font == nullptr) {
+			m_font = loadFont("arial.ttf", atlasFontSize, glyphRanges);
+		}
+		if (m_font == nullptr) {
+			m_font = loadFont("chinese.ttf", atlasFontSize, glyphRanges);
+			cjkBase = m_font != nullptr;
+		}
+		if (m_font == nullptr) {
+			return false;
+		}
+		// Fill in glyphs missing from the base font (Chinese, symbols, ...)
+		if (!cjkBase) {
+			mergeFont(m_font, "chinese.ttf", atlasFontSize, glyphRanges);
+		}
+		// Android system font fallback for Thai glyphs missing from the game fonts.
+		mergeFont(m_font, "thai.ttf", atlasFontSize, thaiRanges);
+		mergeFont(m_font, "/system/fonts/NotoSansThai-Regular.ttf", atlasFontSize, thaiRanges);
+		mergeFont(m_font, "/system/fonts/NotoSansThaiUI-Regular.ttf", atlasFontSize, thaiRanges);
+	}
+	spdlog::info("ImGuiWrapper::initialize font family={} atlasSize={:.1f} thaiBase={}", family, atlasFontSize, thaiBase);
 
 	m_weapFont = loadFont("gtaweap3.ttf", atlasFontSize, io.Fonts->GetGlyphRangesDefault());
 
-	createFontTexture();
+	if (!createFontTexture()) spdlog::error("Native UI font texture is unavailable");
 
 	m_font->Scale = targetFontSize / atlasFontSize;
 	if (m_weapFont) {
@@ -153,19 +183,58 @@ void ImGuiWrapper::render()
 {
 	static auto s_lastFrameTime = std::chrono::steady_clock::now();
 	const auto now = std::chrono::steady_clock::now();
+	static uint32_t lastEpoch = 0;
+	const uint32_t epoch = resume_frame::epoch();
 	float dt = std::chrono::duration<float>(now - s_lastFrameTime).count();
 	s_lastFrameTime = now;
+	if (epoch != lastEpoch) {
+		// Background elapsed time is not UI animation time.
+		lastEpoch = epoch;
+		dt = 1.0f / 60.0f;
+	}
 	if (!(dt > 0.0f)) dt = 1.0f / 60.0f;
 	else if (dt > 0.25f) dt = 0.25f;
 	ImGui::GetIO().DeltaTime = dt;
 
+	const auto prepareStart = std::chrono::steady_clock::now();
 	ImGui::NewFrame();
 
 	drawList();
 
 	ImGui::EndFrame();
 	ImGui::Render();
-	renderDrawData(ImGui::GetDrawData());
+	ImDrawData* data = ImGui::GetDrawData();
+	const auto submitStart = std::chrono::steady_clock::now();
+	renderDrawData(data);
+	const auto finish = std::chrono::steady_clock::now();
+
+	// Aggregate HUD-only CPU wall times and actual RenderWare submissions, not engine FPS/GPU time.
+	struct HudPerfWindow {
+		std::chrono::steady_clock::time_point start;
+		uint32_t epoch = 0, frames = 0;
+		double prepare = 0, submit = 0, maxTotal = 0;
+		uint64_t calls = 0, vertices = 0;
+	};
+	static HudPerfWindow perf{};
+	if (!perf.frames || perf.epoch != epoch) {
+		perf = {};
+		perf.start = prepareStart;
+		perf.epoch = epoch;
+	}
+	const double prepareMs = std::chrono::duration<double, std::milli>(submitStart - prepareStart).count();
+	const double submitMs = std::chrono::duration<double, std::milli>(finish - submitStart).count();
+	++perf.frames;
+	perf.prepare += prepareMs;
+	perf.submit += submitMs;
+	perf.maxTotal = std::max(perf.maxTotal, prepareMs + submitMs);
+	perf.calls += m_lastDrawCalls;
+	if (data) perf.vertices += data->TotalVtxCount;
+	if (finish - perf.start >= std::chrono::seconds(5)) {
+		spdlog::info("[HudPerf] frames={} prepareAvg={:.3f}ms submitAvg={:.3f}ms totalMax={:.3f}ms draws/f={:.1f} vertices/f={:.1f}",
+			perf.frames, perf.prepare / perf.frames, perf.submit / perf.frames, perf.maxTotal,
+			static_cast<double>(perf.calls) / perf.frames, static_cast<double>(perf.vertices) / perf.frames);
+		perf = {};
+	}
 }
 
 void ImGuiWrapper::shutdown()
@@ -198,7 +267,7 @@ ImFont* ImGuiWrapper::loadFont(const std::string& font_name, float font_size, co
 	// limit once CJK glyphs are included.
 	fontCfg.OversampleH = 1;
 
-	std::string fontPath = m_fontsPath + font_name;
+	std::string fontPath = (!font_name.empty() && font_name[0] == '/') ? font_name : m_fontsPath + font_name;
 	FILE* probe = fopen(fontPath.c_str(), "rb");
 	if (probe == nullptr) {
 		spdlog::warn("ImGuiWrapper::loadFont: font not found, skipping: {} (errno={})", fontPath.c_str(), errno);
@@ -274,7 +343,7 @@ void ImGuiWrapper::checkVertexBuffer(ImDrawData* draw_data)
 		}
 
 		m_vertexBufferSize = draw_data->TotalVtxCount + 10000;
-		m_vertexBuffer = new RwIm2DVertex[m_vertexBufferSize];
+		m_vertexBuffer = new (std::nothrow) RwIm2DVertex[m_vertexBufferSize];
 		if (!m_vertexBuffer) {
 			spdlog::info("Buffer allocation error. Size {}", m_vertexBufferSize);
 			return;
@@ -286,10 +355,13 @@ void ImGuiWrapper::checkVertexBuffer(ImDrawData* draw_data)
 
 void ImGuiWrapper::renderDrawData(ImDrawData* draw_data)
 {
+	m_lastDrawCalls = 0;
+	if (!m_fontRaster || !draw_data || draw_data->TotalVtxCount <= 0) return;
 	const RwReal nearScreenZ = getNearScreenZ();
 	const RwReal recipNearClip = getRecipNearClip();
 
 	checkVertexBuffer(draw_data);
+	if (!m_vertexBuffer) return;
 	setupRenderState(draw_data);
 
 	RwIm2DVertex* vtx_dst = m_vertexBuffer;
@@ -316,10 +388,13 @@ void ImGuiWrapper::renderDrawData(ImDrawData* draw_data)
 		const ImDrawIdx* idx_buffer = cmd_list->IdxBuffer.Data;
 		for (int cmd_i = 0; cmd_i < cmd_list->CmdBuffer.Size; cmd_i++) {
 			const ImDrawCmd* pcmd = &cmd_list->CmdBuffer[cmd_i];
-			if (pcmd->UserCallback) {
+			if (pcmd->UserCallback == ImDrawCallback_ResetRenderState) {
+				setupRenderState(draw_data);
+			}
+			else if (pcmd->UserCallback) {
 				pcmd->UserCallback(cmd_list, pcmd);
 			}
-			else {
+			else if (pcmd->ElemCount && pcmd->ClipRect.z > pcmd->ClipRect.x && pcmd->ClipRect.w > pcmd->ClipRect.y) {
 				ImVec4 clip_rect;
 				clip_rect.x = pcmd->ClipRect.x;
 				clip_rect.y = pcmd->ClipRect.w;
@@ -328,6 +403,7 @@ void ImGuiWrapper::renderDrawData(ImDrawData* draw_data)
 				setScissorRect((void*) &clip_rect);
 
 				RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*) pcmd->TextureId);
+				++m_lastDrawCalls;
 				RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, &m_vertexBuffer[vtx_offset], (RwInt32) cmd_list->VtxBuffer.Size, (RwImVertexIndex*) idx_buffer, pcmd->ElemCount);
 				RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void*) 0);
 
@@ -355,6 +431,10 @@ bool ImGuiWrapper::createFontTexture()
 	unsigned char* pxs;
 	int width, height, bytes_per_pixel;
 	io.Fonts->GetTexDataAsRGBA32(&pxs, &width, &height, &bytes_per_pixel);
+	if (!pxs || width <= 0 || height <= 0 || bytes_per_pixel != 4) {
+		spdlog::error("Invalid font atlas data");
+		return false;
+	}
 
 	RwImage* font_img = RwImageCreate(width, height, bytes_per_pixel * 8);
 	if (font_img == nullptr) {
@@ -362,15 +442,16 @@ bool ImGuiWrapper::createFontTexture()
 		return false;
 	}
 	RwImageAllocatePixels(font_img);
-	if (font_img->cpPixels == nullptr) {
+	if (!font_img->cpPixels || font_img->height != height || font_img->stride < width * bytes_per_pixel) {
 		spdlog::error("RwImageAllocatePixels failed ({}x{})", width, height);
 		RwImageDestroy(font_img);
 		return false;
 	}
 
 	RwUInt8* pixels = font_img->cpPixels;
-	for (int y = 0; y < font_img->height; y++) {
-		memcpy((void*) pixels, pxs + font_img->stride * y, font_img->stride);
+	const size_t rowBytes = static_cast<size_t>(width) * bytes_per_pixel;
+	for (int y = 0; y < height; y++) {
+		memcpy((void*) pixels, pxs + rowBytes * y, rowBytes);
 		pixels += font_img->stride;
 	}
 
@@ -384,13 +465,30 @@ bool ImGuiWrapper::createFontTexture()
 		return false;
 	}
 
-	m_fontRaster = RwRasterSetFromImage(m_fontRaster, font_img);
-	io.Fonts->TexID = (ImTextureID*) m_fontRaster;
+	RwRaster* uploaded = RwRasterSetFromImage(m_fontRaster, font_img);
+	if (!uploaded) {
+		RwRasterDestroy(m_fontRaster);
+		m_fontRaster = nullptr;
+		RwImageDestroy(font_img);
+		spdlog::error("Font atlas upload failed");
+		return false;
+	}
+	m_fontRaster = uploaded;
+	io.Fonts->TexID = (ImTextureID) m_fontRaster;
 
 	RwImageDestroy(font_img);
 
+	// RenderWare owns the uploaded raster; glyph metrics and source fonts remain in ImGui.
+	// Release both CPU pixel buffers only after a successful upload.
+	io.Fonts->ClearTexData();
+
 	spdlog::info("Atlas width {}", width);
 	spdlog::info("Atlas height {}", height);
+	if (w != width || h != height) spdlog::warn("Font atlas raster resized: {}x{} -> {}x{}", width, height, w, h);
+	unsigned missingThai = 0;
+	for (ImWchar c = 0x0E01; c <= 0x0E3A; ++c) if (!m_font->FindGlyphNoFallback(c)) ++missingThai;
+	for (ImWchar c = 0x0E40; c <= 0x0E5B; ++c) if (!m_font->FindGlyphNoFallback(c)) ++missingThai;
+	spdlog::info("Font atlas Thai glyphs missing: {}", missingThai);
 	return true;
 }
 

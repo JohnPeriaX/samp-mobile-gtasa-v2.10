@@ -45,7 +45,7 @@ import com.sampmobile.launcher.update.AppUpdateManager;
 import com.sampmobile.launcher.utils.ClientSettings;
 import com.sampmobile.launcher.utils.I18n;
 import com.sampmobile.launcher.utils.LauncherBackdropManager;
-import com.sampmobile.launcher.utils.LauncherThemeManager;
+import com.sampmobile.launcher.utils.ClassicLauncherThemeManager;
 import com.sampmobile.launcher.utils.LocaleManager;
 import com.sampmobile.launcher.utils.ServerJoinProfileStore;
 
@@ -59,7 +59,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @Obfuscate
-public class SettingsPageFragment extends Fragment implements LauncherThemeManager.ThemeListener {
+public class SettingsPageFragment extends Fragment implements ClassicLauncherThemeManager.ThemeListener {
 
     private static final int CAT_MULTIPLAYER = 0;
     private static final int CAT_APPEARANCE  = 1;
@@ -287,8 +287,8 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
         setWidgetsForSettings();
         boundSettingsGen = ClientSettings.currentGeneration();
 
-        LauncherThemeManager.addListener(this);
-        onThemeColorChanged(LauncherThemeManager.getAccentColor(requireContext()));
+        ClassicLauncherThemeManager.addListener(this);
+        onThemeColorChanged(ClassicLauncherThemeManager.getAccentColor(requireContext()));
 
         View parent = (View) view.getParent();
         if (parent != null && parent.getVisibility() == View.VISIBLE) {
@@ -336,7 +336,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
     @Override
     public void onDestroyView() {
         gameDataController.cancelActiveDownload();
-        LauncherThemeManager.removeListener(this);
+        ClassicLauncherThemeManager.removeListener(this);
         super.onDestroyView();
     }
 
@@ -350,7 +350,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
     @Override
     public void onThemeColorChanged(int accentColor) {
         if (rootView == null || !isAdded()) return;
-        LauncherThemeManager.applyThemeToTree(rootView, accentColor);
+        ClassicLauncherThemeManager.applyThemeToTree(rootView, accentColor);
         updateThemePickerVisuals(accentColor);
         updateGraphicsPresetUI();
         updateScreenshotModeUI();
@@ -617,16 +617,16 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
 
     private void updateDataSubTabUI() {
         if (btn_data_sub_base == null || btn_data_sub_dlcache == null || !isAdded()) return;
-        int accentColor = LauncherThemeManager.getAccentColor(requireContext());
-        int colorOnAccent = LauncherThemeManager.getOnAccentColor(accentColor);
-        int colorText = requireContext().getResources().getColor(R.color.launcher_text);
+        int accentColor = ClassicLauncherThemeManager.getAccentColor(requireContext());
+        int colorOnAccent = ClassicLauncherThemeManager.getOnAccentColor(accentColor);
+        int colorText = requireContext().getResources().getColor(R.color.classic_launcher_text);
 
         boolean isBase = !showingDlCacheSubTab;
-        btn_data_sub_base.setBackgroundResource(isBase ? R.drawable.launcher_btn_primary : R.drawable.launcher_btn_outline);
+        btn_data_sub_base.setBackgroundResource(isBase ? R.drawable.classic_launcher_btn_primary : R.drawable.classic_launcher_btn_outline);
         btn_data_sub_base.setBackgroundTintList(isBase ? ColorStateList.valueOf(accentColor) : null);
         btn_data_sub_base.setTextColor(isBase ? colorOnAccent : colorText);
 
-        btn_data_sub_dlcache.setBackgroundResource(!isBase ? R.drawable.launcher_btn_primary : R.drawable.launcher_btn_outline);
+        btn_data_sub_dlcache.setBackgroundResource(!isBase ? R.drawable.classic_launcher_btn_primary : R.drawable.classic_launcher_btn_outline);
         btn_data_sub_dlcache.setBackgroundTintList(!isBase ? ColorStateList.valueOf(accentColor) : null);
         btn_data_sub_dlcache.setTextColor(!isBase ? colorOnAccent : colorText);
     }
@@ -654,7 +654,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
     }
 
     private void syncThemeStateFromSavedColor() {
-        int color = LauncherThemeManager.getAccentColor(requireContext());
+        int color = ClassicLauncherThemeManager.getAccentColor(requireContext());
         float[] hsv = new float[3];
         Color.colorToHSV(color, hsv);
         if (hsv[1] > 0.02f) {
@@ -684,7 +684,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
             updateThemePickerVisuals(accentColor);
 
             if (syncHexField && et_theme_hex != null && !et_theme_hex.hasFocus()) {
-                et_theme_hex.setText(LauncherThemeManager.formatHex(accentColor));
+                et_theme_hex.setText(ClassicLauncherThemeManager.formatHex(accentColor));
             }
         } finally {
             syncingThemeControls = false;
@@ -718,9 +718,9 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
             boolean matched = Math.abs(ar - Color.red(presetColor)) <= 6
                     && Math.abs(ag - Color.green(presetColor)) <= 6
                     && Math.abs(ab - Color.blue(presetColor)) <= 6;
-            btn.setBackgroundResource(matched ? R.drawable.launcher_btn_primary : R.drawable.launcher_btn_outline);
+            btn.setBackgroundResource(matched ? R.drawable.classic_launcher_btn_primary : R.drawable.classic_launcher_btn_outline);
             btn.setBackgroundTintList(matched ? ColorStateList.valueOf(presetColor) : null);
-            btn.setTextColor(matched ? LauncherThemeManager.getOnAccentColor(presetColor) : presetColor);
+            btn.setTextColor(matched ? ClassicLauncherThemeManager.getOnAccentColor(presetColor) : presetColor);
         }
     }
 
@@ -733,7 +733,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
                 themeFrameScheduled = false;
                 if (isAdded() && hasPendingAccentColor) {
                     hasPendingAccentColor = false;
-                    LauncherThemeManager.setAccentColor(requireContext(), pendingAccentColor);
+                    ClassicLauncherThemeManager.setAccentColor(requireContext(), pendingAccentColor);
                 }
             });
         }
@@ -756,7 +756,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
                         et_theme_hex.clearFocus();
                     }
                     syncThemeControlsUI(presetColor, true);
-                    LauncherThemeManager.setAccentColor(requireContext(), presetColor);
+                    ClassicLauncherThemeManager.setAccentColor(requireContext(), presetColor);
                 });
             }
         }
@@ -777,7 +777,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
             int color = Color.HSVToColor(new float[]{themeH, themeS, themeV});
             if (et_theme_hex != null && !et_theme_hex.hasFocus()) {
                 syncingThemeControls = true;
-                et_theme_hex.setText(LauncherThemeManager.formatHex(color));
+                et_theme_hex.setText(ClassicLauncherThemeManager.formatHex(color));
                 syncingThemeControls = false;
             }
             scheduleAccentColorCommit(color);
@@ -798,7 +798,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
                 @Override
                 public void afterTextChanged(Editable s) {
                     if (syncingThemeControls || updatingWidgets) return;
-                    Integer parsed = LauncherThemeManager.parseHexColor(s.toString());
+                    Integer parsed = ClassicLauncherThemeManager.parseHexColor(s.toString());
                     if (parsed != null) {
                         float[] hsv = new float[3];
                         Color.colorToHSV(parsed, hsv);
@@ -806,20 +806,20 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
                         themeS = hsv[1];
                         themeV = Math.max(0.42f, hsv[2]);
                         syncThemeControlsUI(parsed, false);
-                        LauncherThemeManager.setAccentColor(requireContext(), parsed);
+                        ClassicLauncherThemeManager.setAccentColor(requireContext(), parsed);
                     }
                 }
             });
             et_theme_hex.setOnEditorActionListener((tv, actionId, ev) -> {
                 if (actionId == EditorInfo.IME_ACTION_DONE) {
                     tv.clearFocus();
-                    syncThemeControlsUI(LauncherThemeManager.getAccentColor(requireContext()), true);
+                    syncThemeControlsUI(ClassicLauncherThemeManager.getAccentColor(requireContext()), true);
                 }
                 return false;
             });
             et_theme_hex.setOnFocusChangeListener((v, hasFocus) -> {
                 if (!hasFocus && isAdded() && !syncingThemeControls) {
-                    syncThemeControlsUI(LauncherThemeManager.getAccentColor(requireContext()), true);
+                    syncThemeControlsUI(ClassicLauncherThemeManager.getAccentColor(requireContext()), true);
                 }
             });
         }
@@ -924,6 +924,15 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
 
         bindStringOptionDropdown(samp_version, ClientSettings.SAMP_VERSIONS, "samp_version");
         bindStringOptionDropdown(charset, ClientSettings.CHARSETS, "charset");
+        if (charset != null) {
+            charset.setOnItemClickListener((av, v, i, l) -> {
+                if (i >= 0 && i < ClientSettings.CHARSETS.length) {
+                    savePreference("charset", ClientSettings.CHARSETS[i].id);
+                    settings = ClientSettings.loadLauncher(requireContext());
+                    setStringDropdownText(dropdown_font_family, ClientSettings.FONT_FAMILIES, "font_family");
+                }
+            });
+        }
         bindIntOptionDropdown(fps_limit, ClientSettings.FPS_LIMITS, "fps_limit", false);
 
         if (game_version_layout != null) {
@@ -941,6 +950,17 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
         bindStringOptionDropdown(dropdown_voice_mic_mode, ClientSettings.VOICE_MIC_MODES, "voice_mic_mode");
         bindStringOptionDropdown(dropdown_crosshair_style, ClientSettings.CROSSHAIR_STYLES, "crosshair_style");
         bindStringOptionDropdown(dropdown_font_family, ClientSettings.FONT_FAMILIES, "font_family");
+        if (dropdown_font_family != null) {
+            dropdown_font_family.setOnItemClickListener((av, v, i, l) -> {
+                if (i >= 0 && i < ClientSettings.FONT_FAMILIES.length) {
+                    String chosen = com.sampmobile.launcher.utils.EncodingFontPolicy.effectiveFont(
+                            settings.getString("charset"), ClientSettings.FONT_FAMILIES[i].id);
+                    savePreference("font_family", chosen);
+                    settings = ClientSettings.loadLauncher(requireContext());
+                    setStringDropdownText(dropdown_font_family, ClientSettings.FONT_FAMILIES, "font_family");
+                }
+            });
+        }
         setupLanguageDropdown();
 
         // 四档画质预设
@@ -1098,13 +1118,13 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
         else if (vfx == 3 && shd == 2 && refl == 3 && res == 100 && dd == 100) activePreset = 3;
 
         TextView[] btns = {btn_gfx_preset_low, btn_gfx_preset_med, btn_gfx_preset_high, btn_gfx_preset_ultra};
-        int accentColor = LauncherThemeManager.getAccentColor(requireContext());
-        int colorOnAccent = LauncherThemeManager.getOnAccentColor(accentColor);
-        int colorText = requireContext().getResources().getColor(R.color.launcher_text);
+        int accentColor = ClassicLauncherThemeManager.getAccentColor(requireContext());
+        int colorOnAccent = ClassicLauncherThemeManager.getOnAccentColor(accentColor);
+        int colorText = requireContext().getResources().getColor(R.color.classic_launcher_text);
 
         for (int i = 0; i < btns.length; i++) {
             boolean selected = (i == activePreset);
-            btns[i].setBackgroundResource(selected ? R.drawable.launcher_btn_primary : R.drawable.launcher_btn_outline);
+            btns[i].setBackgroundResource(selected ? R.drawable.classic_launcher_btn_primary : R.drawable.classic_launcher_btn_outline);
             btns[i].setBackgroundTintList(selected ? ColorStateList.valueOf(accentColor) : null);
             btns[i].setTextColor(selected ? colorOnAccent : colorText);
         }
@@ -1221,7 +1241,7 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
         restore_button.setOnClickListener(v -> showAlertDialog(I18n.tr("确定要将所有联机、画面、镜头、操作、音频与界面设置恢复为默认值吗？"), (dialog, which) -> {
             settings = ClientSettings.resetDefaults(requireContext());
             themeH = 38f;
-            LauncherThemeManager.resetDefaults(requireContext());
+            ClassicLauncherThemeManager.resetDefaults(requireContext());
             LauncherBackdropManager.resetDefaults(requireContext());
             setWidgetsForSettings();
             Toast.makeText(requireContext(), I18n.tr("已恢复全部默认设置"), Toast.LENGTH_SHORT).show();
@@ -1366,16 +1386,16 @@ public class SettingsPageFragment extends Fragment implements LauncherThemeManag
     private void updateScreenshotModeUI() {
         if (btn_ss_mode_hud == null || btn_ss_mode_game == null || !isAdded()) return;
         String mode = settings.getString("screenshot_mode");
-        int accentColor = LauncherThemeManager.getAccentColor(requireContext());
-        int colorOnAccent = LauncherThemeManager.getOnAccentColor(accentColor);
-        int colorText = requireContext().getResources().getColor(R.color.launcher_text);
+        int accentColor = ClassicLauncherThemeManager.getAccentColor(requireContext());
+        int colorOnAccent = ClassicLauncherThemeManager.getOnAccentColor(accentColor);
+        int colorText = requireContext().getResources().getColor(R.color.classic_launcher_text);
 
         boolean isHud = !ClientSettings.SCREENSHOT_MODE_GAME.equalsIgnoreCase(mode);
-        btn_ss_mode_hud.setBackgroundResource(isHud ? R.drawable.launcher_btn_primary : R.drawable.launcher_btn_outline);
+        btn_ss_mode_hud.setBackgroundResource(isHud ? R.drawable.classic_launcher_btn_primary : R.drawable.classic_launcher_btn_outline);
         btn_ss_mode_hud.setBackgroundTintList(isHud ? ColorStateList.valueOf(accentColor) : null);
         btn_ss_mode_hud.setTextColor(isHud ? colorOnAccent : colorText);
 
-        btn_ss_mode_game.setBackgroundResource(!isHud ? R.drawable.launcher_btn_primary : R.drawable.launcher_btn_outline);
+        btn_ss_mode_game.setBackgroundResource(!isHud ? R.drawable.classic_launcher_btn_primary : R.drawable.classic_launcher_btn_outline);
         btn_ss_mode_game.setBackgroundTintList(!isHud ? ColorStateList.valueOf(accentColor) : null);
         btn_ss_mode_game.setTextColor(!isHud ? colorOnAccent : colorText);
     }

@@ -213,9 +213,11 @@ public final class CefManager {
                 }
             }
         };
-        if (main != null) {
+        if (main != null && Looper.myLooper() != Looper.getMainLooper()) {
             main.post(task);
         } else {
+            // onDestroy already runs on the UI thread. Complete teardown inline
+            // before SAMP's isolated-process shutdown guard can terminate :game.
             task.run();
         }
         Log.i(TAG, "shutdown, " + victims.size() + " browser(s) destroyed");

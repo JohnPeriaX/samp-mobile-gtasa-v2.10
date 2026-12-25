@@ -4,10 +4,14 @@
 #include <time.h>
 
 // Set to 1 (or pass -DSAMP_ENABLE_PERF_DIAG=1) when profiling frame/raycast/OOB render budgets.
-// Defaults to 0 so normal builds pay zero clock_gettime syscalls, zero CWorld_Process hook overhead,
-// and emit zero 5-second [PerfDiag] logcat lines.
+// Enable coarse 5-second timing windows in debug APKs for real-device diagnosis.
+// Release builds keep the old zero-timer default; explicit defines override.
 #ifndef SAMP_ENABLE_PERF_DIAG
+#ifdef NDEBUG
 #define SAMP_ENABLE_PERF_DIAG 0
+#else
+#define SAMP_ENABLE_PERF_DIAG 1
+#endif
 #endif
 
 namespace perfdiag {
@@ -29,8 +33,15 @@ struct Counters {
 
 	uint32_t frames = 0;
 	uint64_t frameMaxNs = 0;
+	uint64_t idleMaxNs = 0;
+	uint64_t gapMaxNs = 0;
+	uint64_t presentNs = 0;
+	uint64_t presentMaxNs = 0;
 
 	uint64_t gameProcessNs = 0;
+	uint64_t streamingNs = 0;
+	uint64_t streamingMaxNs = 0;
+	uint64_t networkNs = 0;
 	uint64_t worldProcessNs = 0;
 	uint64_t objPoolProcessNs = 0;
 	uint64_t inBoundsRenderNs = 0;
@@ -58,7 +69,14 @@ struct Counters {
 		windowStartNs = now;
 		frames = 0;
 		frameMaxNs = 0;
+		idleMaxNs = 0;
+		gapMaxNs = 0;
+		presentNs = 0;
+		presentMaxNs = 0;
 		gameProcessNs = 0;
+		streamingNs = 0;
+		streamingMaxNs = 0;
+		networkNs = 0;
 		worldProcessNs = 0;
 		objPoolProcessNs = 0;
 		inBoundsRenderNs = 0;

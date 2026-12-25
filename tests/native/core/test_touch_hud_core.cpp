@@ -1,4 +1,5 @@
 #include "UI/TouchHud/TouchHudCore.h"
+#include "Game/MeleeInputPolicy.h"
 
 #include <cmath>
 #include <cstdio>
@@ -693,6 +694,54 @@ int main()
 	testCustomComboAndCommandButtonsAndJsonRoundTrip();
 	testPcSampDirectionalQuantizationAndSpectating();
 	testSlowFrameStickyTapLatchAndCancelClearsAlt();
+
+	// Passive FPS / MEMUSE widgets persist like existing controls, but never
+	// become touch buttons. Older layout JSON gains sane defaults.
+	{
+		auto layout = makePresetLayout(PresetId::RoleplayHeavy);
+		layout.ctrl(ControlId::PerfFps) = {0.93f, 0.05f, 2.0f, 0.55f, false};
+		layout.ctrl(ControlId::PerfMem) = {0.32f, 0.27f, 1.25f, 0.75f, true};
+		TouchHudLayout restored{};
+		EXPECT(deserializeLayoutJson(serializeLayoutJson(layout), restored));
+		EXPECT(!restored.ctrl(ControlId::PerfFps).visible);
+		EXPECT(std::fabs(restored.ctrl(ControlId::PerfMem).cx - 0.32f) < 0.001f);
+		EXPECT(std::fabs(restored.ctrl(ControlId::PerfFps).opacity - 0.55f) < 0.001f);
+		TouchHudLayout legacy{};
+		EXPECT(deserializeLayoutJson(R"({"version":5,"controls":{"joystick":{"x":0.25}}})", legacy));
+		EXPECT(legacy.ctrl(ControlId::PerfFps).visible && legacy.ctrl(ControlId::PerfMem).visible);
+		EXPECT(std::fabs(legacy.ctrl(ControlId::Joystick).cx - 0.25f) < 0.001f);
+		TouchHudCore hud;
+		hud.setScreenSize(1280, 720);
+		hud.setLayout(restored);
+		hud.setCapabilities(makeOnFootCaps(), 0);
+		EXPECT(!hud.isControlActive(ControlId::PerfFps) && !hud.isControlActive(ControlId::PerfMem));
+		hud.setCapabilities(makeDriverCaps(), 0);
+		EXPECT(!hud.isControlActive(ControlId::PerfFps) && !hud.isControlActive(ControlId::PerfMem));
+		const auto rect = hud.performanceRect(ControlId::PerfFps);
+		EXPECT(rect.x >= 0 && rect.y >= 0 && rect.x + rect.w <= 1280 && rect.y + rect.h <= 720);
+		EXPECT(!isVehicleControl(ControlId::PerfFps) && !isVehicleControl(ControlId::PerfMem));
+	}
+
+	// A held Attack is never a new melee strike. Separate taps and guard+F
+	// remain usable, and firearm/throwable/parachute classes are unchanged.
+	{
+		melee_input::StrikeGate gate;
+		for (int w = 0; w <= 15; ++w) EXPECT(melee_input::isTapOnlyWeapon(w));
+		for (int w = 16; w <= 46; ++w) EXPECT(!melee_input::isTapOnlyWeapon(w));
+		gate.beginFrame();
+		EXPECT(gate.take(true));
+		EXPECT(!gate.take(true)); // repeated engine query on same frame
+		for (int i = 0; i < 120; ++i) {
+			gate.beginFrame();
+			EXPECT(!gate.take(false)); // two seconds of held input, no new edge
+		}
+		gate.beginFrame();
+		EXPECT(!gate.take(false)); // release
+		gate.beginFrame();
+		EXPECT(gate.take(true)); // next tap
+		gate.beginFrame();
+		EXPECT(gate.take(true)); // guard+F or rapid separate tap
+	}
 
 	if (g_failures > 0) {
 		std::fprintf(stderr, "touch_hud_core: %d failure(s)\n", g_failures);

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/launcher_bg">
+    android:background="@color/classic_launcher_bg">
 
     <android.opengl.GLSurfaceView
         android:id="@+id/surface"
@@ -19,7 +19,7 @@
         android:layout_height="@dimen/_80sdp"
         android:contentDescription="@string/app_name"
         android:src="@drawable/brand_art"
-        android:background="@drawable/launcher_img_clip"
+        android:background="@drawable/classic_launcher_img_clip"
         android:clipToOutline="true"
         app:layout_constraintBottom_toTopOf="@+id/title_text"
         app:layout_constraintEnd_toEndOf="parent"
@@ -35,7 +35,7 @@
         android:fontFamily="@font/roboto_medium"
         android:letterSpacing="0.25"
         android:text="@string/app_title"
-        android:textColor="@color/launcher_text"
+        android:textColor="@color/classic_launcher_text"
         android:textSize="@dimen/_22ssp"
         android:textStyle="bold"
         app:layout_constraintBottom_toTopOf="@+id/second_title_text"
@@ -52,7 +52,7 @@
         android:letterSpacing="0.45"
         android:text="@string/mobile"
         android:textAllCaps="true"
-        android:textColor="@color/launcher_accent"
+        android:textColor="@color/classic_launcher_accent"
         android:textSize="@dimen/_9ssp"
         app:layout_constraintBottom_toTopOf="@+id/info_text"
         app:layout_constraintEnd_toEndOf="parent"
@@ -67,7 +67,7 @@
         android:gravity="center"
         android:letterSpacing="0.1"
         android:text="@string/checking_for_updates_please_wait"
-        android:textColor="@color/launcher_text_dim"
+        android:textColor="@color/classic_launcher_text_dim"
         android:textSize="@dimen/_9ssp"
         app:layout_constraintBottom_toTopOf="@+id/progressBar"
         app:layout_constraintEnd_toEndOf="parent"
@@ -80,7 +80,7 @@
         android:layout_width="@dimen/_190sdp"
         android:layout_height="@dimen/_3sdp"
         android:indeterminate="true"
-        android:progressTint="@color/launcher_accent"
+        android:progressTint="@color/classic_launcher_accent"
         app:layout_constraintBottom_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -91,7 +91,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/_12sdp"
-        android:textColor="@color/launcher_text_dim"
+        android:textColor="@color/classic_launcher_text_dim"
         android:textSize="@dimen/_8ssp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

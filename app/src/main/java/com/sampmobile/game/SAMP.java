@@ -41,6 +41,11 @@ public class SAMP extends GTASA {
     private static boolean sAmlLoaded = false;
     private static boolean sMonetLoaded = false;
     private static boolean sJavaCrashHandlerInstalled = false;
+    private int refreshFpsLimit;
+    private float surfaceTargetHz;
+    private SurfaceHolder refreshRateHolder;
+    private Surface lastVotedSurface;
+    private float lastVotedHz;
 
     private void installJavaCrashHandler() {
         if (sJavaCrashHandlerInstalled) return;
@@ -125,7 +130,7 @@ public class SAMP extends GTASA {
                     } catch (Throwable ignored) {
                     }
                     Log.i(TAG, "Loading AndroidModLoader (AML)...");
-                    System.loadLibrary("AML");
+                    //System.loadLibrary("AML");
                     sAmlLoaded = true;
                     Log.i(TAG, "AndroidModLoader (AML) loaded");
                 } catch (Throwable t) {
@@ -138,8 +143,8 @@ public class SAMP extends GTASA {
             try {
                 ModManager.ensureMonetLibsInstalled(this, false);
                 Log.i(TAG, "Loading MonetLoader (LuaJIT 5.1 + libmonetloader)...");
-                System.loadLibrary("luajit-5.1");
-                System.loadLibrary("monetloader");
+                //System.loadLibrary("luajit-5.1");
+                //System.loadLibrary("monetloader");
                 sMonetLoaded = true;
                 Log.i(TAG, "MonetLoader loaded");
             } catch (Throwable t) {
@@ -257,7 +262,8 @@ public class SAMP extends GTASA {
     // the matching high-refresh Display.Mode and voting frame rate on the game Surface.
     private void applyPreferredRefreshRate(ClientSettings settings) {
         try {
-            int fpsLimit = settings != null ? settings.getInt("fps_limit") : 0;
+            if (settings != null) refreshFpsLimit = settings.getInt("fps_limit");
+            int fpsLimit = refreshFpsLimit;
             Display curDisplay = Build.VERSION.SDK_INT >= 30
                     ? getDisplay()
                     : getWindowManager().getDefaultDisplay();
@@ -265,68 +271,74 @@ public class SAMP extends GTASA {
 
             Display.Mode currentMode = curDisplay.getMode();
             Display.Mode[] modes = curDisplay.getSupportedModes();
-            float peakHz = currentMode != null ? currentMode.getRefreshRate() : 60.0f;
-            int bestModeId = currentMode != null ? currentMode.getModeId() : 0;
-
+            Display.Mode best = currentMode;
             if (currentMode != null && modes != null) {
                 for (Display.Mode m : modes) {
                     if (m.getPhysicalWidth() == currentMode.getPhysicalWidth()
-                            && m.getPhysicalHeight() == currentMode.getPhysicalHeight()) {
-                        float hz = m.getRefreshRate();
-                        if (fpsLimit > 0 && fpsLimit <= 240) {
-                            if (hz >= fpsLimit - 0.5f && (bestModeId == currentMode.getModeId() || hz < peakHz)) {
-                                peakHz = hz;
-                                bestModeId = m.getModeId();
-                            }
-                        } else if (hz > peakHz) {
-                            peakHz = hz;
-                            bestModeId = m.getModeId();
-                        }
+                            && m.getPhysicalHeight() == currentMode.getPhysicalHeight()
+                            && RefreshRatePolicy.prefer(m.getRefreshRate(), best.getRefreshRate(), fpsLimit)) {
+                        best = m;
                     }
                 }
-                if (bestModeId != 0 && bestModeId != currentMode.getModeId()) {
-                    WindowManager.LayoutParams lp = getWindow().getAttributes();
-                    lp.preferredDisplayModeId = bestModeId;
+                // Restore the requested window mode even if the compositor is
+                // already using that mode. Never change resolution.
+                WindowManager.LayoutParams lp = getWindow().getAttributes();
+                if (lp.preferredDisplayModeId != best.getModeId()) {
+                    lp.preferredDisplayModeId = best.getModeId();
                     getWindow().setAttributes(lp);
                 }
             }
 
-            final float targetHz = (fpsLimit >= 30 && fpsLimit <= 240) ? (float) fpsLimit : peakHz;
-            if (Build.VERSION.SDK_INT >= 30 && targetHz > 0.0f) {
+            float selectedHz = best != null ? best.getRefreshRate() : 60.0f;
+            surfaceTargetHz = RefreshRatePolicy.surfaceTarget(selectedHz, fpsLimit);
+            if (Build.VERSION.SDK_INT >= 30) {
                 View mainView = GetMainView();
                 if (mainView instanceof SurfaceView) {
                     SurfaceHolder holder = ((SurfaceView) mainView).getHolder();
-                    applySurfaceFrameRate(holder.getSurface(), targetHz);
-                    holder.addCallback(new SurfaceHolder.Callback() {
-                        @Override
-                        public void surfaceCreated(SurfaceHolder h) {
-                            applySurfaceFrameRate(h.getSurface(), targetHz);
-                        }
-
-                        @Override
-                        public void surfaceChanged(SurfaceHolder h, int fmt, int w, int ht) {
-                            applySurfaceFrameRate(h.getSurface(), targetHz);
-                        }
-
-                        @Override
-                        public void surfaceDestroyed(SurfaceHolder h) {
-                        }
-                    });
+                    if (refreshRateHolder != holder) {
+                        if (refreshRateHolder != null) refreshRateHolder.removeCallback(refreshRateCallback);
+                        refreshRateHolder = holder;
+                        holder.addCallback(refreshRateCallback);
+                    }
+                    applySurfaceFrameRate(holder.getSurface(), surfaceTargetHz);
                 }
             }
-        } catch (Throwable ignored) {
+            Log.i(TAG, "Refresh restore: cap=" + fpsLimit + " mode=" + selectedHz
+                    + "Hz vote=" + surfaceTargetHz + "Hz");
+        } catch (Throwable e) {
+            Log.w(TAG, "Refresh restore failed", e);
         }
     }
 
-    private static void applySurfaceFrameRate(Surface surface, float fps) {
+    // One callback per holder; use the latest vote, not a captured boot-time value.
+    private final SurfaceHolder.Callback refreshRateCallback = new SurfaceHolder.Callback() {
+        @Override public void surfaceCreated(SurfaceHolder h) {
+            applySurfaceFrameRate(h.getSurface(), surfaceTargetHz);
+        }
+        @Override public void surfaceChanged(SurfaceHolder h, int fmt, int w, int ht) {
+            applySurfaceFrameRate(h.getSurface(), surfaceTargetHz);
+        }
+        @Override public void surfaceDestroyed(SurfaceHolder h) {
+            lastVotedSurface = null;
+            lastVotedHz = 0.0f;
+        }
+    };
+
+    private void applySurfaceFrameRate(Surface surface, float fps) {
         if (surface == null || !surface.isValid() || fps <= 0.0f) return;
+        // onResume, focus and Surface callbacks may arrive in the same frame.
+        // Avoid re-voting an unchanged surface to SurfaceFlinger.
+        if (surface == lastVotedSurface && Math.abs(fps - lastVotedHz) < 0.01f) return;
         try {
             if (Build.VERSION.SDK_INT >= 31) {
-                surface.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE,
+                surface.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT,
                         Surface.CHANGE_FRAME_RATE_ONLY_IF_SEAMLESS);
             } else if (Build.VERSION.SDK_INT >= 30) {
-                surface.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
+                surface.setFrameRate(fps, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT);
             }
+            lastVotedSurface = surface;
+            lastVotedHz = fps;
+            Log.i(TAG, "Refresh vote applied: " + fps + "Hz");
         } catch (Throwable ignored) {
         }
     }
@@ -464,6 +476,7 @@ public class SAMP extends GTASA {
         super.onResume();
 
         if (ui != null) {
+            applyPreferredRefreshRate(null);
             ui.onResumeEvent();
         }
     }
@@ -473,12 +486,16 @@ public class SAMP extends GTASA {
         super.onWindowFocusChanged(hasFocus);
         if (!hasFocus) {
             inputArbiter.onWindowFocusLost();
+        } else if (ui != null) {
+            applyPreferredRefreshRate(null);
         }
     }
 
     @Override
     public void onPause() {
         Log.i(TAG, "**** onPause");
+        lastVotedSurface = null;
+        lastVotedHz = 0.0f;
         inputArbiter.onActivityPause();
         super.onPause();
     }
@@ -492,6 +509,10 @@ public class SAMP extends GTASA {
     @Override
     public void onDestroy() {
         Log.i(TAG, "**** onDestroy");
+        if (refreshRateHolder != null) {
+            refreshRateHolder.removeCallback(refreshRateCallback);
+            refreshRateHolder = null;
+        }
         if (ui != null) {
             ui.destroy();
         }

@@ -17,6 +17,7 @@
 #include "Proto/Sync.h"
 #include "../Client.h"
 #include "../Game/Game.h"
+#include "../Game/PerfDiag.h"
 #include "../Game/Artwork/ArtworkManager.h"
 #include "../Game/Animation.h"
 #include "../Game/AudioStream.h"
@@ -356,7 +357,9 @@ void NetGame::UninitializePools()
 
 void NetGame::Process()
 {
+	const uint64_t netStart = perfdiag::nowNs();
 	UpdateNetwork();
+	perfdiag::g_counters.networkNs += perfdiag::nowNs() - netStart;
 	ProcessDlArtworkHandshake();
 	if (m_netSet->holdTime) {
 		pGame->SetWorldTime(m_netSet->worldTime_Hour, m_netSet->worldTime_Minute);

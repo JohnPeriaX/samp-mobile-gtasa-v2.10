@@ -84,7 +84,7 @@ void Chat::addInfoMessage(const char* format, ...)
 	vsnprintf(tmp_buf, sizeof(tmp_buf), format, args);
 	va_end(args);
 
-	addMessage(std::string(tmp_buf), ImColor(0x88, 0xFF, 0x62));
+	addMessage(std::string(tmp_buf), ImColor(76, 208, 128));
 }
 
 void Chat::addDebugMessage(const char* format, ...)
@@ -97,7 +97,7 @@ void Chat::addDebugMessage(const char* format, ...)
 	vsnprintf(tmp_buf, sizeof(tmp_buf), format, args);
 	va_end(args);
 
-	addMessage(std::string(tmp_buf), ImColor(0xA9, 0xC4, 0xE4));
+	addMessage(std::string(tmp_buf), ImColor(160, 156, 150));
 }
 
 void Chat::addClientMessage(const std::string& message, const ImColor& color)
@@ -143,7 +143,11 @@ void Chat::addClientCommand(const std::string& cmd_name, const std::function<voi
 
 void Chat::draw(ImGuiRenderer* renderer)
 {
+	if (width() <= 0.0f || height() <= 0.0f) return;
+	// Keep long messages inside the configured chat region; input geometry is unchanged.
+	renderer->pushClipRect(absolutePosition(), absolutePosition() + size(), true);
 	ListBox::draw(renderer);
+	renderer->popClipRect();
 }
 
 void Chat::activateEvent(bool active)

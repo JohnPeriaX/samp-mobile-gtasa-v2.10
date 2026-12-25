@@ -110,9 +110,9 @@ final class SettingsArtworkCacheController {
 
     void updateTheme(int accentColor) {
         if (btnImport == null || !host.isAdded()) return;
-        btnImport.setBackgroundResource(R.drawable.launcher_btn_primary);
+        btnImport.setBackgroundResource(R.drawable.classic_launcher_btn_primary);
         btnImport.setBackgroundTintList(ColorStateList.valueOf(accentColor));
-        btnImport.setTextColor(com.sampmobile.launcher.utils.LauncherThemeManager.getOnAccentColor(accentColor));
+        btnImport.setTextColor(com.sampmobile.launcher.utils.ClassicLauncherThemeManager.getOnAccentColor(accentColor));
     }
 
     void refresh() {
@@ -162,8 +162,8 @@ final class SettingsArtworkCacheController {
         int padH = dp(ctx, 10);
         int padV = dp(ctx, 7);
         int gap = dp(ctx, 6);
-        int colorText = ctx.getResources().getColor(R.color.launcher_text);
-        int colorDim = ctx.getResources().getColor(R.color.launcher_text_dim);
+        int colorText = ctx.getResources().getColor(R.color.classic_launcher_text);
+        int colorDim = ctx.getResources().getColor(R.color.classic_launcher_text_dim);
         int colorDanger = ctx.getResources().getColor(R.color.launcher_danger);
 
         for (int i = 0; i < summary.folders.size(); i++) {

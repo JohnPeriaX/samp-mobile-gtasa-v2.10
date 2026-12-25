@@ -16,6 +16,11 @@ DeathWindow::DeathWindow()
 	m_pDeathWindow.clear();
 }
 
+DeathWindow::~DeathWindow()
+{
+	for (auto* item : m_pDeathWindow) delete item;
+}
+
 void DeathWindow::record(const char* playername, unsigned int playercolor, const char* killername, unsigned int killercolor, uint8_t reason)
 {
 	DeathWindowStruct* pPlayerKill = new DeathWindowStruct;
@@ -105,13 +110,20 @@ void DeathWindow::draw(ImGuiRenderer* renderer)
 
 		for (auto& playerkill : m_pDeathWindow) {
 			if (playerkill) {
+				const auto& charset = Encoding::charset();
+				if (!playerkill->namesDecoded || playerkill->cachedCharset != charset) {
+					playerkill->decodedPlayerName = Encoding::cp2utf(playerkill->playerName);
+					playerkill->decodedKillerName = Encoding::cp2utf(playerkill->killerName);
+					playerkill->cachedCharset = charset;
+					playerkill->namesDecoded = true;
+				}
 				// Decode raw SA-MP 0xRRGGBBAA uniformly to ImColor(R, G, B)
 				const ImColor playerCol = UI::fixcolor(playerkill->playercolor | 0xFF);
 				const ImColor killerCol = UI::fixcolor(playerkill->killercolor | 0xFF);
 
 				if (!playerkill->killerName.empty() && !playerkill->playerName.empty()) {
-					const std::string killerUtf = Encoding::cp2utf(playerkill->killerName);
-					const std::string playerUtf = Encoding::cp2utf(playerkill->playerName);
+					const std::string& killerUtf = playerkill->decodedKillerName;
+					const std::string& playerUtf = playerkill->decodedPlayerName;
 					vecPos.x = (fPosSprite - renderer->calculateTextSize(killerUtf, fontSize).x) - 10.0f;
 					renderer->drawText(vecPos, killerCol, killerUtf, true, fontSize);
 
@@ -123,17 +135,17 @@ void DeathWindow::draw(ImGuiRenderer* renderer)
 					renderer->drawText(vecPos, playerCol, playerUtf, true, fontSize);
 				}
 				else if (playerkill->killerName.empty() && !playerkill->playerName.empty()) {
-					const std::string playerUtf = Encoding::cp2utf(playerkill->playerName);
+					const std::string& playerUtf = playerkill->decodedPlayerName;
 					vecPos.x = (fPosSprite - renderer->calculateTextSize(playerUtf, fontSize).x) - 10.0f;
 					renderer->drawText(vecPos, playerCol, playerUtf, true, fontSize);
 
 					// PC SA-MP ICON_CONNECT = 200 (blue), ICON_DISCONNECT = 201 (red)
 					uint32_t dwColor = 0xFFFFFFFF;
 					if (playerkill->reason == 200) {
-						dwColor = ImColor(0x11, 0x11, 0xAA);
+						dwColor = ImColor(76, 208, 128);
 					}
 					else if (playerkill->reason == 201) {
-						dwColor = ImColor(0xAA, 0x11, 0x11);
+						dwColor = ImColor(240, 85, 90);
 					}
 
 					drawWeaponIcon(fPosSprite, vecPos.y, playerkill->reason, dwColor);

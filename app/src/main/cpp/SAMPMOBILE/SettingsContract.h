@@ -80,7 +80,22 @@ inline constexpr EnumEntry kFontFamilies[] = {
 	{"chinese",    0},
 	{"arial_bold", 1},
 	{"custom",     2},
+	{"thai",       3},
+	{"chinese_traditional", 4},
 };
+
+// The in-game font follows the server encoding unless a custom font is selected.
+// Keep in sync with EncodingFontPolicy.java.
+inline int fontFamilyForCharset(const char* charset)
+{
+	if (charset) {
+		if (iequalsAscii(charset, "GBK") || iequalsAscii(charset, "GB2312")) return 0;
+		if (iequalsAscii(charset, "BIG5")) return 4;
+		if (iequalsAscii(charset, "CP1251") || iequalsAscii(charset, "UTF-8")) return 1;
+		if (iequalsAscii(charset, "CP874") || iequalsAscii(charset, "TIS-620")) return 3;
+	}
+	return 0;
+}
 
 inline constexpr EnumEntry kScreenshotModes[] = {
 	{"hud",  0},

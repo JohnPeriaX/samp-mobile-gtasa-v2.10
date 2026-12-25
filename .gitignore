@@ -43,3 +43,5 @@ __pycache__/
 
 # Local game data (large / copyrighted - keep out of VCS)
 dist/
+AGENTS.md
+/tools/engine/

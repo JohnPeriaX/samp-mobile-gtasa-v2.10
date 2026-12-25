@@ -4,7 +4,7 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/launcher_bg">
+    android:background="@color/classic_launcher_bg">
 
     <!-- background slot: res/drawable-nodpi/launcher_backdrop.(jpg|png|webp) replaces the default gradient;
          every panel is a glass layer on top of it -->
@@ -14,7 +14,7 @@
         android:layout_height="match_parent"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
-        android:src="@drawable/launcher_backdrop" />
+        android:src="@drawable/classic_launcher_backdrop" />
 
     <View
         android:id="@+id/backdrop_scrim"
@@ -33,7 +33,7 @@
             android:id="@+id/nav_rail"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:background="@drawable/nav_rail_bg">
+            android:background="@drawable/classic_nav_rail_bg">
 
             <View
                 android:id="@+id/nav_indicator"
@@ -52,7 +52,7 @@
                     android:layout_height="@dimen/_36sdp"
                     android:layout_marginTop="@dimen/_9sdp"
                     android:layout_marginBottom="@dimen/_7sdp"
-                    android:background="@drawable/launcher_img_clip"
+                    android:background="@drawable/classic_launcher_img_clip"
                     android:clipToOutline="true"
                     android:contentDescription="@string/app_name"
                     android:scaleType="centerCrop"
@@ -69,7 +69,7 @@
                         android:layout_width="@dimen/_15sdp"
                         android:layout_height="@dimen/_15sdp"
                         android:src="@drawable/ic_website"
-                        android:tint="@color/launcher_text_dim"
+                        android:tint="@color/classic_launcher_text_dim"
                         tools:ignore="ContentDescription" />
 
                     <TextView
@@ -77,7 +77,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_3sdp"
                         android:text="@string/tab_servers"
-                        android:textColor="@color/launcher_text_dim"
+                        android:textColor="@color/classic_launcher_text_dim"
                         android:textSize="@dimen/_7ssp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -93,7 +93,7 @@
                         android:layout_width="@dimen/_15sdp"
                         android:layout_height="@dimen/_15sdp"
                         android:src="@drawable/ic_mods"
-                        android:tint="@color/launcher_text_dim"
+                        android:tint="@color/classic_launcher_text_dim"
                         tools:ignore="ContentDescription" />
 
                     <TextView
@@ -101,7 +101,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_3sdp"
                         android:text="@string/tab_mods"
-                        android:textColor="@color/launcher_text_dim"
+                        android:textColor="@color/classic_launcher_text_dim"
                         android:textSize="@dimen/_7ssp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -117,7 +117,7 @@
                         android:layout_width="@dimen/_15sdp"
                         android:layout_height="@dimen/_15sdp"
                         android:src="@drawable/settings_icon"
-                        android:tint="@color/launcher_text_dim"
+                        android:tint="@color/classic_launcher_text_dim"
                         tools:ignore="ContentDescription" />
 
                     <TextView
@@ -125,10 +125,20 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_3sdp"
                         android:text="@string/tab_settings"
-                        android:textColor="@color/launcher_text_dim"
+                        android:textColor="@color/classic_launcher_text_dim"
                         android:textSize="@dimen/_7ssp"
                         android:textStyle="bold" />
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/nav_web"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_34sdp"
+                    android:gravity="center"
+                    android:text="WEB"
+                    android:textStyle="bold"
+                    android:textColor="@color/classic_launcher_accent"
+                    android:visibility="gone" />
 
                 <Space
                     android:layout_width="1dp"
@@ -148,7 +158,7 @@
                         android:layout_width="@dimen/_12sdp"
                         android:layout_height="@dimen/_12sdp"
                         android:src="@drawable/ic_person"
-                        android:tint="@color/launcher_text_dim"
+                        android:tint="@color/classic_launcher_text_dim"
                         tools:ignore="ContentDescription" />
 
                     <TextView
@@ -156,7 +166,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_2sdp"
                         android:text="@string/nav_offline_short"
-                        android:textColor="@color/launcher_text_dim"
+                        android:textColor="@color/classic_launcher_text_dim"
                         android:textSize="@dimen/_6ssp" />
                 </LinearLayout>
 
@@ -173,7 +183,7 @@
                         android:layout_width="@dimen/_12sdp"
                         android:layout_height="@dimen/_12sdp"
                         android:src="@drawable/ic_power"
-                        android:tint="@color/launcher_text_dim"
+                        android:tint="@color/classic_launcher_text_dim"
                         tools:ignore="ContentDescription" />
 
                     <TextView
@@ -181,7 +191,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_2sdp"
                         android:text="@string/menu_exit"
-                        android:textColor="@color/launcher_text_dim"
+                        android:textColor="@color/classic_launcher_text_dim"
                         android:textSize="@dimen/_6ssp" />
                 </LinearLayout>
             </LinearLayout>
@@ -222,10 +232,10 @@
                         android:layout_width="@dimen/_150sdp"
                         android:layout_height="@dimen/_24sdp"
                         android:layout_marginStart="@dimen/_8sdp"
-                        android:background="@drawable/ui_search_bg"
+                        android:background="@drawable/classic_ui_search_bg"
                         android:drawableStart="@drawable/ic_search_small"
                         android:drawablePadding="@dimen/_5sdp"
-                        android:drawableTint="@color/launcher_text_dim"
+                        android:drawableTint="@color/classic_launcher_text_dim"
                         android:hint="@string/search_hint"
                         android:imeOptions="actionSearch|flagNoExtractUi"
                         android:importantForAutofill="no"
@@ -233,8 +243,8 @@
                         android:maxLines="1"
                         android:paddingStart="@dimen/_9sdp"
                         android:paddingEnd="@dimen/_10sdp"
-                        android:textColor="@color/launcher_text"
-                        android:textColorHint="@color/launcher_text_dim"
+                        android:textColor="@color/classic_launcher_text"
+                        android:textColorHint="@color/classic_launcher_text_dim"
                         android:textSize="@dimen/_8ssp" />
 
                     <LinearLayout
@@ -242,7 +252,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="@dimen/_24sdp"
                         android:layout_marginStart="@dimen/_6sdp"
-                        android:background="@drawable/launcher_btn_outline"
+                        android:background="@drawable/classic_launcher_btn_outline"
                         android:contentDescription="@string/add_server"
                         android:gravity="center"
                         android:orientation="horizontal"
@@ -253,7 +263,7 @@
                             android:layout_width="@dimen/_9sdp"
                             android:layout_height="@dimen/_9sdp"
                             android:src="@drawable/ic_add"
-                            android:tint="@color/launcher_accent"
+                            android:tint="@color/classic_launcher_accent"
                             tools:ignore="ContentDescription" />
 
                         <TextView
@@ -261,7 +271,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="@dimen/_4sdp"
                             android:text="@string/add_server_short"
-                            android:textColor="@color/launcher_text"
+                            android:textColor="@color/classic_launcher_text"
                             android:textSize="@dimen/_8ssp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -271,17 +281,17 @@
                         android:layout_width="@dimen/_24sdp"
                         android:layout_height="@dimen/_24sdp"
                         android:layout_marginStart="@dimen/_6sdp"
-                        android:background="@drawable/launcher_btn_outline"
+                        android:background="@drawable/classic_launcher_btn_outline"
                         android:contentDescription="@string/refresh"
                         android:padding="@dimen/_5sdp"
                         android:src="@drawable/ic_restore"
-                        android:tint="@color/launcher_text" />
+                        android:tint="@color/classic_launcher_text" />
                 </LinearLayout>
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:background="@color/ui_hairline" />
+                    android:background="@color/classic_ui_hairline" />
 
                 <!-- list + detail -->
                 <LinearLayout
@@ -297,7 +307,7 @@
                         android:layout_marginTop="@dimen/_8sdp"
                         android:layout_marginBottom="@dimen/_8sdp"
                         android:layout_weight="1"
-                        android:background="@drawable/launcher_card"
+                        android:background="@drawable/classic_launcher_card"
                         android:clipToOutline="true"
                         android:orientation="vertical">
 
@@ -332,12 +342,12 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="@dimen/_20sdp"
                                 android:layout_marginStart="@dimen/_6sdp"
-                                android:background="@drawable/launcher_btn_outline"
+                                android:background="@drawable/classic_launcher_btn_outline"
                                 android:gravity="center"
                                 android:maxLines="1"
                                 android:paddingHorizontal="@dimen/_8sdp"
                                 android:text="@string/filter_multi_select"
-                                android:textColor="@color/launcher_text"
+                                android:textColor="@color/classic_launcher_text"
                                 android:textSize="@dimen/_7ssp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -346,7 +356,7 @@
                             android:id="@+id/server_subfilter_divider"
                             android:layout_width="match_parent"
                             android:layout_height="1dp"
-                            android:background="@color/ui_hairline"
+                            android:background="@color/classic_ui_hairline"
                             android:visibility="gone" />
 
                         <LinearLayout
@@ -364,7 +374,7 @@
                                 android:layout_weight="1"
                                 android:letterSpacing="0.06"
                                 android:maxLines="1"
-                                android:textColor="@color/ui_text_faint"
+                                android:textColor="@color/classic_ui_text_faint"
                                 android:textSize="@dimen/_7ssp" />
 
                             <TextView
@@ -373,7 +383,7 @@
                                 android:gravity="end"
                                 android:letterSpacing="0.06"
                                 android:text="@string/column_players"
-                                android:textColor="@color/ui_text_faint"
+                                android:textColor="@color/classic_ui_text_faint"
                                 android:textSize="@dimen/_7ssp" />
 
                             <TextView
@@ -382,7 +392,7 @@
                                 android:gravity="end"
                                 android:letterSpacing="0.06"
                                 android:text="@string/column_ping"
-                                android:textColor="@color/ui_text_faint"
+                                android:textColor="@color/classic_ui_text_faint"
                                 android:textSize="@dimen/_7ssp" />
                         </LinearLayout>
 
@@ -415,7 +425,7 @@
                                 android:gravity="center"
                                 android:lineSpacingExtra="@dimen/_3sdp"
                                 android:paddingHorizontal="@dimen/_24sdp"
-                                android:textColor="@color/launcher_text_dim"
+                                android:textColor="@color/classic_launcher_text_dim"
                                 android:textSize="@dimen/_8ssp"
                                 android:visibility="gone" />
                         </FrameLayout>
@@ -430,7 +440,7 @@
                         android:layout_marginTop="@dimen/_8sdp"
                         android:layout_marginEnd="@dimen/_8sdp"
                         android:layout_marginBottom="@dimen/_8sdp"
-                        android:background="@drawable/launcher_card"
+                        android:background="@drawable/classic_launcher_card"
                         android:clipToOutline="true">
 
                         <!-- nothing selected: the card stays empty, only a faint hint -->
@@ -441,7 +451,7 @@
                             android:gravity="center"
                             android:paddingHorizontal="@dimen/_16sdp"
                             android:text="@string/select_server_hint"
-                            android:textColor="@color/ui_text_faint"
+                            android:textColor="@color/classic_ui_text_faint"
                             android:textSize="@dimen/_8ssp" />
 
                         <LinearLayout
@@ -465,7 +475,7 @@
                                     android:layout_weight="1"
                                     android:ellipsize="end"
                                     android:maxLines="2"
-                                    android:textColor="@color/launcher_text"
+                                    android:textColor="@color/classic_launcher_text"
                                     android:textSize="@dimen/_11ssp"
                                     android:textStyle="bold" />
 
@@ -474,11 +484,11 @@
                                     android:layout_width="@dimen/_24sdp"
                                     android:layout_height="@dimen/_24sdp"
                                     android:layout_marginStart="@dimen/_6sdp"
-                                    android:background="@drawable/launcher_btn_outline"
+                                    android:background="@drawable/classic_launcher_btn_outline"
                                     android:contentDescription="@string/add_to_favorites"
                                     android:padding="@dimen/_6sdp"
                                     android:src="@drawable/ic_heart"
-                                    android:tint="@color/launcher_text_dim" />
+                                    android:tint="@color/classic_launcher_text_dim" />
 
                                 <ImageView
                                     android:id="@+id/btn_delete"
@@ -498,7 +508,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/_5sdp"
-                                android:background="@drawable/ui_pill"
+                                android:background="@drawable/classic_ui_pill"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
                                 android:paddingHorizontal="@dimen/_7sdp"
@@ -520,7 +530,7 @@
                                     android:layout_height="wrap_content"
                                     android:ellipsize="middle"
                                     android:maxLines="1"
-                                    android:textColor="@color/launcher_text_dim"
+                                    android:textColor="@color/classic_launcher_text_dim"
                                     android:textSize="@dimen/_7ssp" />
                             </LinearLayout>
 
@@ -531,7 +541,7 @@
                                 android:layout_marginTop="@dimen/_4sdp"
                                 android:ellipsize="end"
                                 android:maxLines="1"
-                                android:textColor="@color/launcher_accent"
+                                android:textColor="@color/classic_launcher_accent"
                                 android:textSize="@dimen/_7ssp" />
 
                             <!-- stat tiles -->
@@ -555,7 +565,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="@string/column_players"
-                                        android:textColor="@color/ui_text_faint"
+                                        android:textColor="@color/classic_ui_text_faint"
                                         android:textSize="@dimen/_6ssp" />
 
                                     <TextView
@@ -563,7 +573,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:maxLines="1"
-                                        android:textColor="@color/launcher_text"
+                                        android:textColor="@color/classic_launcher_text"
                                         android:textSize="@dimen/_12ssp" />
                                 </LinearLayout>
 
@@ -581,7 +591,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="@string/column_ping"
-                                        android:textColor="@color/ui_text_faint"
+                                        android:textColor="@color/classic_ui_text_faint"
                                         android:textSize="@dimen/_6ssp" />
 
                                     <TextView
@@ -589,7 +599,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:maxLines="1"
-                                        android:textColor="@color/launcher_text"
+                                        android:textColor="@color/classic_launcher_text"
                                         android:textSize="@dimen/_12ssp" />
                                 </LinearLayout>
 
@@ -607,7 +617,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="@string/stat_language"
-                                        android:textColor="@color/ui_text_faint"
+                                        android:textColor="@color/classic_ui_text_faint"
                                         android:textSize="@dimen/_6ssp" />
 
                                     <TextView
@@ -618,7 +628,7 @@
                                         android:ellipsize="end"
                                         android:gravity="center_vertical"
                                         android:maxLines="1"
-                                        android:textColor="@color/launcher_text"
+                                        android:textColor="@color/classic_launcher_text"
                                         android:textSize="@dimen/_9ssp"
                                         android:textStyle="bold" />
                                 </LinearLayout>
@@ -649,7 +659,7 @@
                                             android:layout_weight="1"
                                             android:letterSpacing="0.06"
                                             android:text="@string/player_list"
-                                            android:textColor="@color/ui_text_faint"
+                                            android:textColor="@color/classic_ui_text_faint"
                                             android:textSize="@dimen/_7ssp" />
 
                                         <TextView
@@ -659,7 +669,7 @@
                                             android:gravity="end"
                                             android:letterSpacing="0.06"
                                             android:text="@string/column_score"
-                                            android:textColor="@color/ui_text_faint"
+                                            android:textColor="@color/classic_ui_text_faint"
                                             android:textSize="@dimen/_7ssp" />
 
                                         <TextView
@@ -669,7 +679,7 @@
                                             android:gravity="end"
                                             android:letterSpacing="0.06"
                                             android:text="@string/column_ping"
-                                            android:textColor="@color/ui_text_faint"
+                                            android:textColor="@color/classic_ui_text_faint"
                                             android:textSize="@dimen/_7ssp" />
                                     </LinearLayout>
 
@@ -687,7 +697,7 @@
                                         android:paddingTop="@dimen/_10sdp"
                                         android:paddingBottom="@dimen/_10sdp"
                                         android:text="@string/loading"
-                                        android:textColor="@color/launcher_text_dim"
+                                        android:textColor="@color/classic_launcher_text_dim"
                                         android:textSize="@dimen/_8ssp" />
 
                                     <LinearLayout
@@ -711,7 +721,7 @@
                                                 android:layout_width="@dimen/_9sdp"
                                                 android:layout_height="@dimen/_9sdp"
                                                 android:src="@drawable/ic_discord"
-                                                android:tint="@color/launcher_accent"
+                                                android:tint="@color/classic_launcher_accent"
                                                 tools:ignore="ContentDescription" />
 
                                             <TextView
@@ -722,7 +732,7 @@
                                                 android:layout_weight="1"
                                                 android:ellipsize="end"
                                                 android:maxLines="1"
-                                                android:textColor="@color/launcher_text"
+                                                android:textColor="@color/classic_launcher_text"
                                                 android:textSize="@dimen/_8ssp" />
                                         </LinearLayout>
                                     </LinearLayout>
@@ -741,7 +751,7 @@
                                             android:layout_weight="1"
                                             android:letterSpacing="0.06"
                                             android:text="@string/column_rules"
-                                            android:textColor="@color/ui_text_faint"
+                                            android:textColor="@color/classic_ui_text_faint"
                                             android:textSize="@dimen/_7ssp" />
 
                                         <TextView
@@ -750,7 +760,7 @@
                                             android:gravity="end"
                                             android:letterSpacing="0.06"
                                             android:text="@string/column_value"
-                                            android:textColor="@color/ui_text_faint"
+                                            android:textColor="@color/classic_ui_text_faint"
                                             android:textSize="@dimen/_7ssp" />
                                     </LinearLayout>
 
@@ -768,7 +778,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="@dimen/_34sdp"
                                 android:layout_marginTop="@dimen/_6sdp"
-                                android:background="@drawable/launcher_btn_primary"
+                                android:background="@drawable/classic_launcher_btn_primary"
                                 android:stateListAnimator="@animator/press_scale">
 
                                 <View
@@ -787,7 +797,7 @@
                                         android:layout_width="@dimen/_12sdp"
                                         android:layout_height="@dimen/_12sdp"
                                         android:src="@drawable/ic_play"
-                                        android:tint="@color/launcher_on_accent"
+                                        android:tint="@color/classic_launcher_on_accent"
                                         tools:ignore="ContentDescription" />
 
                                     <TextView
@@ -796,7 +806,7 @@
                                         android:layout_marginStart="@dimen/_6sdp"
                                         android:letterSpacing="0.1"
                                         android:text="@string/join_server"
-                                        android:textColor="@color/launcher_on_accent"
+                                        android:textColor="@color/classic_launcher_on_accent"
                                         android:textSize="@dimen/_11ssp"
                                         android:textStyle="bold" />
                                 </LinearLayout>

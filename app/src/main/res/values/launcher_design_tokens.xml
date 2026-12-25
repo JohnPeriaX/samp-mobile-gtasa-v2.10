@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Obsidian UI: semantic dimensions, not a replacement for sdp/ssp layout scaling. -->
+    <dimen name="launcher_radius_control">3dp</dimen>
+    <dimen name="launcher_radius_panel">5dp</dimen>
+    <dimen name="launcher_radius_dialog">6dp</dimen>
+    <dimen name="launcher_stroke_width">1dp</dimen>
+    <dimen name="launcher_touch_min">48dp</dimen>
+    <dimen name="launcher_space_small">4dp</dimen>
+    <dimen name="launcher_space_medium">8dp</dimen>
+    <dimen name="launcher_space_large">16dp</dimen>
+    <integer name="launcher_motion_short_ms">160</integer>
+</resources>

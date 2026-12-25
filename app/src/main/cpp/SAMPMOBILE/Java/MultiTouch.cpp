@@ -1,6 +1,7 @@
 #include "../Addr.h"
 #include "../Client.h"
 #include "../InputArbiter.h"
+#include "../Game/ResumeFrameState.h"
 #include "../Game/Engine/PatchRegistry.h"
 #include "../Game/Engine/Symbols.h"
 #include "MultiTouch.h"
@@ -186,6 +187,10 @@ DECL_HOOK(int32_t, NVEventGetNextEvent, NVEvent* ev, int waitMSecs)
 	int32_t ret = NVEventGetNextEvent(ev, waitMSecs);
 
 	if (ret && ev) {
+		if (ev->m_type == NV_EVENT_PAUSE || ev->m_type == NV_EVENT_RESUME) {
+			resume_frame::notifyTransition(ev->m_type == NV_EVENT_PAUSE);
+			spdlog::info("Resume frame: NVEvent {}", ev->m_type == NV_EVENT_RESUME ? "resume" : "pause");
+		}
 		// Suppress both legacy single-touch and 2-finger multitouch NVEvents;
 		// all touch input is routed exclusively through multiTouchEvent4Ex().
 		if (ev->m_type == NV_EVENT_MULTITOUCH || ev->m_type == NV_EVENT_TOUCH) {

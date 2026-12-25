@@ -65,6 +65,7 @@ public final class GamedataInstallerTask {
 
     private final Context context;
     private final String manifestUrl;
+    private final String allowedOrigins;
     private final boolean forceRedownload;
     private final GamedataInstaller installer;
     private final ChunkDownloader downloader;
@@ -79,9 +80,10 @@ public final class GamedataInstallerTask {
     public GamedataInstallerTask(Context context, String manifestUrl, boolean forceRedownload) {
         this.context = context.getApplicationContext();
         this.manifestUrl = manifestUrl;
+        this.allowedOrigins = com.sampmobile.launcher.BuildConfig.GAMEDATA_ALLOWED_ORIGINS;
         this.forceRedownload = forceRedownload;
         this.installer = new GamedataInstaller(this.context);
-        this.downloader = new ChunkDownloader(cacheDir());
+        this.downloader = new ChunkDownloader(cacheDir(), allowedOrigins);
     }
 
     public GamedataInstaller installer() {
@@ -131,13 +133,24 @@ public final class GamedataInstallerTask {
                 l.onStatus(I18n.tr("正在检查数据更新…"));
             }
 
-            String json = fetchManifest();
+            String approvedManifestUrl = ManifestUrlPolicy.requireAllowedManifestUrl(manifestUrl, allowedOrigins);
+            String json = fetchManifest(approvedManifestUrl);
             DataManifest manifest;
             try {
                 manifest = DataManifest.parse(json, clientVersionCode());
             } catch (DataManifest.ManifestException e) {
                 fail(l, e.getMessage(), e);
                 return;
+            }
+
+            // Validate every package URL before the first download or local mutation.
+            String packageBaseUrl = baseUrlOf(approvedManifestUrl);
+            for (DataManifest.Group group : manifest.groups) {
+                for (DataManifest.Package pkg : group.packages) {
+                    for (DataManifest.Chunk chunk : pkg.chunks) {
+                        ManifestUrlPolicy.requireAllowedChunkUrl(packageBaseUrl, chunk.url, allowedOrigins);
+                    }
+                }
             }
 
             if (cancelled) {
@@ -181,7 +194,7 @@ public final class GamedataInstallerTask {
                 final long base = doneBase;
                 l.onStatus(I18n.tr("正在下载 ") + pkg.label);
                 boolean ok = downloader.downloadPackage(
-                        baseUrlOf(manifestUrl), pkg,
+                        packageBaseUrl, pkg,
                         new ChunkDownloader.Listener() {
                             @Override
                             public void onProgress(long bytesDone, long bytesTotal) {
@@ -299,14 +312,15 @@ public final class GamedataInstallerTask {
 
     // ------------------------------------------------------------------ 网络
 
-    private String fetchManifest() throws IOException {
+    private String fetchManifest(String approvedManifestUrl) throws IOException {
         HttpURLConnection conn = null;
         try {
-            URL url = new URL(manifestUrl);
+            URL url = new URL(approvedManifestUrl);
             conn = (HttpURLConnection) url.openConnection();
             conn.setConnectTimeout(15000);
             conn.setReadTimeout(20000);
-            conn.setInstanceFollowRedirects(true);
+            // Never follow redirects: this endpoint is pinned to an approved origin.
+            conn.setInstanceFollowRedirects(false);
             // 清单要最新，别让中间层缓存住
             conn.setRequestProperty("Cache-Control", "no-cache");
 

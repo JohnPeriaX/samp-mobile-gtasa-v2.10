@@ -116,15 +116,26 @@ enum class ControlId : uint8_t {
 	VehFlare,
 	VehCamToggle,
 
+	// Passive overlays: appended to preserve all existing control IDs.
+	PerfFps,
+	PerfMem,
+
 	Count
 };
 
 constexpr size_t kControlCount = static_cast<size_t>(ControlId::Count);
 constexpr size_t kMaxCustomButtons = 8;
 
+static_assert(kControlCount <= 32, "HUD pressed-control mask is 32-bit");
+
+inline bool isPerformanceControl(ControlId id)
+{
+	return id == ControlId::PerfFps || id == ControlId::PerfMem;
+}
+
 inline bool isVehicleControl(ControlId id)
 {
-	return static_cast<uint8_t>(id) >= static_cast<uint8_t>(ControlId::VehSteerLeft);
+	return id >= ControlId::VehSteerLeft && id <= ControlId::VehCamToggle;
 }
 
 inline const char* controlConfigKey(ControlId id)
@@ -160,6 +171,8 @@ inline const char* controlConfigKey(ControlId id)
 		case ControlId::VehPitchDown:   return "veh_pitch_down";
 		case ControlId::VehFlare:       return "veh_flare";
 		case ControlId::VehCamToggle:   return "veh_cam_toggle";
+		case ControlId::PerfFps:        return "perf_fps";
+		case ControlId::PerfMem:        return "perf_memuse";
 		default:                        return "unknown";
 	}
 }
@@ -308,7 +321,7 @@ struct TouchHudPrefs {
 };
 
 struct TouchHudLayout {
-	static constexpr int kSchemaVersion = 5;
+	static constexpr int kSchemaVersion = 6;
 
 	PresetId activePreset = PresetId::RoleplayHeavy;
 	TouchHudPrefs prefs{};
@@ -360,6 +373,10 @@ inline void applyCommonBasePlacements(TouchHudLayout& L)
 	L.ctrl(ControlId::WeaponNextE)   = {0.845f, 0.34f, 0.78f, 0.80f, true};
 	L.ctrl(ControlId::CamZoom)       = {0.92f, 0.34f, 0.78f, 0.80f, true};
 	L.ctrl(ControlId::RpStrip)       = {0.31f, 0.91f, 0.95f, 0.84f, true};
+
+	// Passive telemetry is shared across on-foot and vehicle editor pages.
+	L.ctrl(ControlId::PerfFps) = {0.43f, 0.13f, 1.0f, 0.90f, true};
+	L.ctrl(ControlId::PerfMem) = {0.58f, 0.13f, 1.0f, 0.90f, true};
 
 	// In-vehicle controls (default left joystick + left side-look/yaw + right pedals/weapons)
 	L.ctrl(ControlId::VehSteerLeft)   = {0.08f, 0.77f, 1.04f, 0.84f, true};

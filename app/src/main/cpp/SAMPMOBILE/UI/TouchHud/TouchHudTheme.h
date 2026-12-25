@@ -83,7 +83,7 @@ struct LauncherPalette {
 	static constexpr Rgb kSurface3    = { 46,  45,  52}; // #2E2D34 elevated hover/pill
 	static constexpr Rgb kTextPrimary = {244, 242, 238}; // #F4F2EE launcher_text
 	static constexpr Rgb kTextDim     = {160, 156, 150}; // #A09C96 launcher_text_dim
-	static constexpr Rgb kTextFaint   = {110, 106, 101}; // #6E6A65 ui_text_faint
+	static constexpr Rgb kTextFaint   = {160, 156, 150}; // #A09C96 ui_text_faint
 	static constexpr Rgb kOnAccentDk  = { 21,  17,  10}; // #15110A launcher_on_accent
 	static constexpr Rgb kGood        = { 76, 208, 128}; // #4CD080 ui_good
 	static constexpr Rgb kWarn        = {255, 169,  77}; // #FFA94D ui_warn

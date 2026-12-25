@@ -310,11 +310,11 @@ public final class LauncherBackdropManager {
                     .signature(new ObjectKey(ver))
                     .diskCacheStrategy(DiskCacheStrategy.NONE)
                     .centerCrop()
-                    .error(R.drawable.launcher_backdrop)
+                    .error(R.drawable.classic_launcher_backdrop)
                     .into(backdropView);
         } else {
             Glide.with(backdropView).clear(backdropView);
-            backdropView.setImageResource(R.drawable.launcher_backdrop);
+            backdropView.setImageResource(R.drawable.classic_launcher_backdrop);
         }
     }
 }

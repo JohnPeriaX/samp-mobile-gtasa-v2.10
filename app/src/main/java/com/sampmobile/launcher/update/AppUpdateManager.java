@@ -443,11 +443,11 @@ public final class AppUpdateManager {
 
     // ------------------------------------------------------------------ Network & IO
 
-    private interface ProgressCallback {
+    interface ProgressCallback {
         void onProgress(long downloadedBytes, long totalBytes);
     }
 
-    private static String fetchManifestString(String urlStr) throws IOException {
+    static String fetchManifestString(String urlStr) throws IOException {
         HttpURLConnection conn = openWithRedirects(urlStr, MANIFEST_CONNECT_TIMEOUT_MS,
                 MANIFEST_READ_TIMEOUT_MS, -1L);
         try {
@@ -474,7 +474,7 @@ public final class AppUpdateManager {
         }
     }
 
-    private static void downloadToPart(String urlStr, File partFile, long expectedSize,
+    static void downloadToPart(String urlStr, File partFile, long expectedSize,
             AtomicBoolean cancelled, ProgressCallback callback) throws IOException {
         long existing = partFile.isFile() ? partFile.length() : 0L;
         if (expectedSize > 0 && existing > expectedSize) {
@@ -522,6 +522,7 @@ public final class AppUpdateManager {
                     if (cancelled.get()) {
                         return;
                     }
+                    if (expectedSize > 0 && done > expectedSize - n) throw new IOException("Unexpected update size");
                     raf.write(buf, 0, n);
                     done += n;
                     long now = System.currentTimeMillis();
@@ -564,7 +565,7 @@ public final class AppUpdateManager {
                     throw new IOException("Redirect without Location header");
                 }
                 current = new URL(new URL(current), location).toString();
-                if (!AppUpdateManifest.isValidUpdateUrl(current, BuildConfig.DEBUG)) {
+                if (!AppUpdateManifest.isValidUpdateUrl(current, BuildConfig.DEBUG && !AppUpdateManifest.isValidHttpsUrl(initialUrl))) {
                     throw new IOException("Blocked non-HTTPS redirect downgrade");
                 }
                 continue;
@@ -606,7 +607,7 @@ public final class AppUpdateManager {
         }
     }
 
-    private static boolean verifySha256(File file, String expectedHex) throws IOException {
+    static boolean verifySha256(File file, String expectedHex) throws IOException {
         final MessageDigest md;
         try {
             md = MessageDigest.getInstance("SHA-256");

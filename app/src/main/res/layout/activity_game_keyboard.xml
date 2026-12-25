@@ -23,32 +23,38 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:background="@drawable/ic_slash"
-            android:minWidth="@dimen/_10sdp"
-            android:minHeight="@dimen/_10sdp" />
+            android:background="@drawable/launcher_btn_outline"
+            android:src="@drawable/ic_slash"
+            android:tint="@color/launcher_text"
+            android:contentDescription="@string/hud_keyboard_slash"
+            android:minWidth="@dimen/launcher_touch_min"
+            android:minHeight="@dimen/launcher_touch_min" />
 
         <View
             android:layout_width="@dimen/_1sdp"
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/_3sdp"
             android:layout_marginEnd="@dimen/_3sdp"
-            android:background="#ffffff" />
+            android:background="@color/ui_hairline" />
 
         <ImageButton
             android:id="@+id/keyboard_button_prev"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:background="@drawable/ic_arrow_up"
-            android:minWidth="@dimen/_10sdp"
-            android:minHeight="@dimen/_10sdp" />
+            android:background="@drawable/launcher_btn_outline"
+            android:src="@drawable/ic_arrow_up"
+            android:tint="@color/launcher_text"
+            android:contentDescription="@string/hud_keyboard_prev"
+            android:minWidth="@dimen/launcher_touch_min"
+            android:minHeight="@dimen/launcher_touch_min" />
 
         <View
             android:layout_width="@dimen/_1sdp"
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/_3sdp"
             android:layout_marginEnd="@dimen/_3sdp"
-            android:background="#ffffff" />
+            android:background="@color/ui_hairline" />
 
         <ImageButton
             android:id="@+id/keyboard_button_next"
@@ -57,28 +63,34 @@
             android:layout_gravity="center"
             android:layout_marginStart="@dimen/_2sdp"
             android:layout_marginEnd="@dimen/_2sdp"
-            android:background="@drawable/ic_arrow_down"
-            android:minWidth="@dimen/_10sdp"
-            android:minHeight="@dimen/_10sdp" />
+            android:background="@drawable/launcher_btn_outline"
+            android:src="@drawable/ic_arrow_down"
+            android:tint="@color/launcher_text"
+            android:contentDescription="@string/hud_keyboard_next"
+            android:minWidth="@dimen/launcher_touch_min"
+            android:minHeight="@dimen/launcher_touch_min" />
 
         <View
             android:layout_width="@dimen/_1sdp"
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/_3sdp"
             android:layout_marginEnd="@dimen/_3sdp"
-            android:background="#ffffff" />
+            android:background="@color/ui_hairline" />
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/keyboard_input"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginRight="@dimen/_8sdp"
-            android:layout_weight="0.7"
+            android:layout_marginEnd="@dimen/_4sdp"
+            android:layout_weight="1"
+            android:minHeight="@dimen/launcher_touch_min"
+            android:hint="@string/hud_keyboard_hint"
+            android:textColorHint="@color/launcher_text_dim"
             android:ems="10"
             android:imeOptions="actionDone|flagNoExtractUi"
             android:inputType="text"
             android:singleLine="true"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/launcher_text"
             android:textSize="@dimen/_12ssp" />
 
         <View
@@ -86,7 +98,7 @@
             android:layout_height="match_parent"
             android:layout_marginStart="@dimen/_3sdp"
             android:layout_marginEnd="@dimen/_3sdp"
-            android:background="#ffffff" />
+            android:background="@color/ui_hairline" />
 
         <ImageButton
             android:id="@+id/keyboard_button_ok"
@@ -95,9 +107,12 @@
             android:layout_gravity="center"
             android:layout_marginStart="@dimen/_2sdp"
             android:layout_marginEnd="@dimen/_2sdp"
-            android:background="@drawable/ic_send"
-            android:minWidth="@dimen/_10sdp"
-            android:minHeight="@dimen/_10sdp" />
+            android:background="@drawable/launcher_btn_outline"
+            android:src="@drawable/ic_send"
+            android:tint="@color/launcher_text"
+            android:contentDescription="@string/hud_keyboard_ok"
+            android:minWidth="@dimen/launcher_touch_min"
+            android:minHeight="@dimen/launcher_touch_min" />
 
     </LinearLayout>
 

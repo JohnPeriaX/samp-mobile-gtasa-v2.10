@@ -148,12 +148,11 @@ void UI::processPendingTouchEvents()
 		touchEvent(m_deferredPopPos, TouchType::pop);
 	}
 
+	std::unique_lock<std::mutex> lock(m_touchMutex);
+	if (m_pendingTouches.empty()) return;
 	std::deque<PendingTouch> queue;
-	{
-		std::lock_guard<std::mutex> lock(m_touchMutex);
-		if (m_pendingTouches.empty()) return;
-		queue.swap(m_pendingTouches);
-	}
+	queue.swap(m_pendingTouches);
+	lock.unlock();
 
 	bool pushedThisFrame = false;
 	for (const auto& ev : queue) {

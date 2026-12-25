@@ -19,6 +19,9 @@ def releaseStoreFile = releaseStorePath ? file(releaseStorePath) : null
 def hasReleaseSigning = releaseStoreFile != null && releaseStoreFile.exists()
 def gamedataManifestUrl = (localProps.getProperty("SAMP_GAMEDATA_MANIFEST")
         ?: System.getenv("SAMP_GAMEDATA_MANIFEST") ?: "").trim()
+def gamedataAllowedOrigins = (localProps.getProperty("SAMP_GAMEDATA_ALLOWED_ORIGINS")
+        ?: System.getenv("SAMP_GAMEDATA_ALLOWED_ORIGINS") ?: "").trim()
+def gamedataAllowedOriginsJava = gamedataAllowedOrigins.replace("\\", "\\\\").replace("\"", "\\\"")
 def appUpdateManifestUrl = (localProps.getProperty("SAMP_UPDATE_MANIFEST")
         ?: System.getenv("SAMP_UPDATE_MANIFEST") ?: "").trim()
 
@@ -36,6 +39,8 @@ if (!bundleAssetsDir.isEmpty() && !file(bundleAssetsDir).isDirectory()) {
 // packaging artifacts (build/app is what used to be app/build).
 layout.buildDirectory.set(rootProject.file("build/app"))
 
+def webLauncherEnabled = providers.gradleProperty("sampWebLauncher").orElse("true").get().toBoolean()
+def webLauncherAssets = rootProject.file("web_launcher/dist")
 android {
     namespace "com.sampmobile.launcher"
     compileSdk 35
@@ -49,6 +54,9 @@ android {
 
     sourceSets {
         main {
+            if (webLauncherEnabled) {
+                assets.srcDir(rootProject.file("web_launcher/android-assets"))
+            }
             if (!bundleAssetsDir.isEmpty()) {
                 assets.srcDir(bundleAssetsDir)
             }
@@ -61,11 +69,15 @@ android {
         targetSdk 35
         versionCode 10010
         versionName "1.0.0.109"
+        buildConfigField "boolean", "WEB_LAUNCHER_ENABLED", webLauncherEnabled.toString()
+        manifestPlaceholders["webLauncherEnabled"] = webLauncherEnabled.toString()
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField "String", "GAMEDATA_MANIFEST_URL", "\"${gamedataManifestUrl.replace('\\', '\\\\').replace('\"', '\\\"')}\""
         buildConfigField "String", "APP_UPDATE_MANIFEST_URL", "\"${appUpdateManifestUrl.replace('\\', '\\\\').replace('\"', '\\\"')}\""
+
+        buildConfigField "String", "GAMEDATA_ALLOWED_ORIGINS", "\"${gamedataAllowedOriginsJava}\""
 
         ndkVersion "25.1.8937393"
 
@@ -217,4 +229,30 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
+}
+
+if (webLauncherEnabled) {
+    def buildWebLauncher = tasks.register("buildWebLauncher", Exec) {
+        workingDir(rootProject.file("web_launcher"))
+        inputs.files(rootProject.fileTree("web_launcher") {
+            include "src/**", "package.json", "package-lock.json", "index.html", "tsconfig.json", "vite.config.ts", "tailwind.config.cjs", "postcss.config.cjs"
+        })
+        outputs.dir(webLauncherAssets)
+        doFirst {
+            if (!rootProject.file("web_launcher/node_modules/vite/package.json").isFile()) {
+                throw new GradleException("Install Web Launcher dependencies once: cd web_launcher && npm ci")
+            }
+        }
+        if (System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("win")) {
+            commandLine("cmd", "/c", "npm", "run", "build")
+        } else {
+            commandLine("npm", "run", "build")
+        }
+    }
+    def syncWebLauncher = tasks.register("syncWebLauncher", Sync) {
+        dependsOn(buildWebLauncher)
+        from(webLauncherAssets)
+        into(rootProject.file("web_launcher/android-assets/launcher_web"))
+    }
+    tasks.named("preBuild").configure { dependsOn(syncWebLauncher) }
 }

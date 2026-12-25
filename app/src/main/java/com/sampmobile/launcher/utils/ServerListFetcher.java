@@ -47,6 +47,14 @@ public final class ServerListFetcher {
 
     private ServerListFetcher() {}
 
+    /** Drops the in-memory directory pool so the next fetch rebuilds rows for a new encoding. */
+    public static void invalidateDirectoryCache() {
+        synchronized (CACHE_LOCK) {
+            sCachedPool = null;
+            sCachedAtMs = 0L;
+        }
+    }
+
     public static List<ServerModel> fetchDirectory(Context ctx, boolean forceNetwork) {
         synchronized (CACHE_LOCK) {
             if (!forceNetwork && sCachedPool != null && !sCachedPool.isEmpty()

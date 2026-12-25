@@ -13,6 +13,9 @@
 #include "../../Settings.h"
 #include <encoding.h>
 #include <SA.h>
+#include <array>
+#include <cstring>
+#include <cmath>
 
 
 PlayerTags::PlayerTags()
@@ -26,7 +29,14 @@ void PlayerTags::Render(ImGuiRenderer* renderer)
 	sa::CVector vecPos;
 	RwMatrix matLocal, matPlayer;
 	int hitEntity = 0;
-	char szNickBuf[64];
+	// Keep UTF-8 conversion off the frame path when a slot name is unchanged.
+	struct CachedName { std::string raw, display; };
+	static std::array<CachedName, MAX_PLAYERS> names;
+	static std::string cachedCharset;
+	if (cachedCharset != Encoding::charset()) {
+		cachedCharset = Encoding::charset();
+		for (auto& name : names) { name.raw.clear(); name.display.clear(); }
+	}
 
 	if (pNetGame && pNetGame->m_netSet->showNameTags) {
 		CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
@@ -86,8 +96,13 @@ void PlayerTags::Render(ImGuiRenderer* renderer)
 
 						if (!pNetGame->m_netSet->nameTagLOS || hitEntity) {
 							char* szPlayerName = pPlayerPool->GetPlayerName(playerId);
-							snprintf(szNickBuf, sizeof(szNickBuf), "%s (%d)", Encoding::cp2utf(szPlayerName ? szPlayerName : "").c_str(), playerId);
-							drawTag(renderer, &vecPos, szNickBuf, pRemotePlayer->GetPlayerColor(),
+							auto& name = names[playerId];
+							const char* raw = szPlayerName ? szPlayerName : "";
+							if (name.display.empty() || name.raw != raw) {
+								name.raw = raw;
+								name.display = Encoding::cp2utf(name.raw) + " (" + std::to_string(playerId) + ")";
+							}
+							drawTag(renderer, &vecPos, name.display.c_str(), pRemotePlayer->GetPlayerColor(),
 									dist, pRemotePlayer->m_fReportedHealth,
 									pRemotePlayer->m_fReportedArmour, pRemotePlayer->m_bIsAFK,
 									pPlayerPed->GetCurrentWeapon());
@@ -126,19 +141,20 @@ void PlayerTags::drawTag(ImGuiRenderer* renderer, RwV3d* vec, const char* szNick
 
 	// name (id)
 	ImVec2 pos = ImVec2(vecOut.x, vecOut.y);
-	pos.x -= renderer->calculateTextSize(szNick, tagFontSize).x / 2;
+	pos.x -= renderer->calculateTextSizeRange(szNick, szNick + std::strlen(szNick), tagFontSize).x / 2;
 	renderer->drawText(pos, __builtin_bswap32(dwColor | (0x000000FF)), szNick, true, tagFontSize);
 
 	// Health bar
-	if (fHealth < 0.0f) return;
+	if (!std::isfinite(fHealth) || fHealth < 0.0f) return;
+	if (!std::isfinite(fArmour)) fArmour = 0.0f;
 	vecOut.x = (float) ((int) vecOut.x);
 	vecOut.y = (float) ((int) vecOut.y);
 
 	ImColor HealthBarBDRColor = ImColor(0x00, 0x00, 0x00, 0xFF);
-	ImColor HealthBarColor = ImColor(0xB9, 0x22, 0x28, 0xFF);
-	ImColor HealthBarBGColor = ImColor(0x4B, 0x0B, 0x14, 0xFF);
+	ImColor HealthBarColor = ImColor(240, 85, 90, 255);
+	ImColor HealthBarBGColor = ImColor(35, 34, 39, 255);
 
-	float fOutline = UISettings::outlineSize();
+	const float fOutline = ImClamp(UISettings::outlineSize(), 0.0f, ImMax(0.0f, barSize.y * 0.25f));
 
 	ImVec2 HealthBarBDR1;
 	ImVec2 HealthBarBDR2;
@@ -191,7 +207,8 @@ void PlayerTags::drawTag(ImGuiRenderer* renderer, RwV3d* vec, const char* szNick
 
 	renderer->drawRect(HealthBarBDR1, HealthBarBDR2, HealthBarBDRColor, true);
 	renderer->drawRect(HealthBarBG1, HealthBarBG2, HealthBarBGColor, true);
-	renderer->drawRect(HealthBar1, HealthBar2, HealthBarColor, true);
+	if (HealthBar2.x > HealthBar1.x)
+		renderer->drawRect(HealthBar1, HealthBar2, HealthBarColor, true);
 
 	// Armour Bar
 	if (fArmour > 0.0f) {
@@ -215,11 +232,12 @@ void PlayerTags::drawTag(ImGuiRenderer* renderer, RwV3d* vec, const char* szNick
 
 		renderer->drawRect(HealthBarBDR1, HealthBarBDR2, HealthBarBDRColor, true);
 		renderer->drawRect(HealthBarBG1, HealthBarBG2, HealthBarBGColor, true);
-		renderer->drawRect(HealthBar1, HealthBar2, HealthBarColor, true);
+		if (HealthBar2.x > HealthBar1.x)
+			renderer->drawRect(HealthBar1, HealthBar2, HealthBarColor, true);
 	}
 
 	// AFK icon
-	if (bAfk && m_afkTexture && Settings::showNameTagStatus()) {
+	if (bAfk && m_afkTexture && m_afkTexture->raster && Settings::showNameTagStatus()) {
 		ImVec2 a = ImVec2(HealthBarBDR1.x - (tagFontSize * 1.4f), HealthBarBDR1.y);
 		ImVec2 b = ImVec2(a.x + (tagFontSize * 1.3f), a.y + (tagFontSize * 1.3f));
 		renderer->drawImage(a, b, m_afkTexture->raster);

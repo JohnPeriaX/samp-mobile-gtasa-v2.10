@@ -1,6 +1,7 @@
 #include "VoiceButton.h"
 #include "../ImGuiRenderer.h"
 #include "../UISettings.h"
+#include "../TouchHud/TouchHudTheme.h"
 #include "../../Game/Util.h"
 #include "../../Settings.h"
 
@@ -22,7 +23,17 @@ void VoiceButton::draw(ImGuiRenderer* renderer)
 	}
 
 	if (m_texture_micro_on && m_texture_micro_on->raster && m_texture_micro_off && m_texture_micro_off->raster) {
-		renderer->drawImage(absolutePosition(), absolutePosition() + size(), recording() ? m_texture_micro_on->raster : m_texture_micro_off->raster);
+		const bool active = recording();
+		const auto pal = TouchHud::LauncherPalette::current();
+		const ImVec2 a = absolutePosition(), b = a + size();
+		const float radius = ImMin(width(), height()) * 0.15f;
+		// Keep the original texture and hitbox; only the active state gets a rim.
+		renderer->drawImage(a, b, active ? m_texture_micro_on->raster : m_texture_micro_off->raster);
+		if (active || focused()) {
+			const ImVec2 inset(1.0f, 1.0f);
+			renderer->drawRect(a + inset, b - inset,
+				ImColor(TouchHud::rgba(active ? TouchHud::LauncherPalette::kDanger : pal.accentBright, 1.0f)), false, 2.0f, radius);
+		}
 	}
 	else {
 		Button::draw(renderer);
@@ -60,5 +71,5 @@ void VoiceButton::touchPushEvent()
 void VoiceButton::setRecording(bool recording)
 {
 	m_recording.store(recording, std::memory_order_release);
-	this->setCaptionColor(recording ? ImColor(1.0f, 0.0f, 0.0f) : ImColor(1.0f, 1.0f, 1.0f));
+	this->setCaptionColor(recording ? ImColor(240, 85, 90) : ImColor(244, 242, 238));
 }

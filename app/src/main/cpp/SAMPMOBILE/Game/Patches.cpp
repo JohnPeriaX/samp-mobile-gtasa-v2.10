@@ -13,6 +13,7 @@
 #include <StreamingInfo.h>
 #include <spdlog/spdlog.h>
 #include <sys/stat.h>
+#include <cstring>
 
 sa::CPlayerInfo* WORLD_PLAYERS = nullptr;
 static sa::CBaseModelInfo** s_modelInfoPtrs = nullptr;
@@ -443,6 +444,44 @@ void Patches::apply()
 	patches::registerNop("FindPlayerInfoForThisPlayerPed.patch", "Bypass singleplayer playerinfo lookup", patches::Scope::Online, addr::FindPlayerInfoForThisPlayerPed_patch, 6);
 	patches::registerRet("CTaskSimplePlayerOnFoot::PlayIdleAnimations", "Disable singleplayer idle anims", patches::Scope::Online, eng::Sym::CTaskSimplePlayerOnFoot_PlayIdleAnimations);
 	patches::registerRet("DoFade", "Disable singleplayer screen fades", patches::Scope::Online, eng::Sym::DoFade);
+	// Match sasamp-main: server owns ambient vehicle/ped population online.
+	// Leave native model/LOD, texture, collision and IPL streaming intact.
+	struct AmbientStreamingSite { const char* name; uintptr_t offset; uint8_t original[4]; };
+#if VER_x32
+	// IDA MCP v2.10 PID 29292: Thumb BLX instructions.
+	constexpr AmbientStreamingSite ambientSites[] = {
+		{"Streaming.AmbientAlways", 0x2D0788, {0xC4, 0xF6, 0x42, 0xEA}},
+		{"Streaming.AmbientVehiclesPeds", 0x2D07A4, {0xCB, 0xF6, 0x70, 0xE9}},
+		{"Streaming.AmbientZoneModels", 0x2D07B2, {0xCC, 0xF6, 0x08, 0xEB}},
+	};
+	constexpr uint8_t ambientNop[] = {0x00, 0xBF, 0x00, 0xBF};
+#else
+	// IDA MCP v2.10 PID 62996: A64 BL instructions.
+	constexpr AmbientStreamingSite ambientSites[] = {
+		{"Streaming.AmbientAlways", 0x39273C, {0x70, 0x01, 0x00, 0x94}},
+		{"Streaming.AmbientVehiclesPeds", 0x392754, {0xA8, 0x01, 0x00, 0x94}},
+		{"Streaming.AmbientZoneModels", 0x392760, {0x61, 0x04, 0x00, 0x94}},
+	};
+	constexpr uint8_t ambientNop[] = {0x1F, 0x20, 0x03, 0xD5};
+#endif
+	bool ambientSitesMatch = g_saSym != nullptr;
+	if (ambientSitesMatch) {
+		for (const auto& site : ambientSites) {
+			const auto target = g_saSym->Abs<uintptr_t>(site.offset);
+			if (std::memcmp(reinterpret_cast<const void*>(target), site.original, sizeof(site.original)) != 0) {
+				spdlog::error("Streaming ambient patch: unexpected opcode at 0x{:X}; skipping group", site.offset);
+				ambientSitesMatch = false;
+			}
+		}
+	}
+	if (ambientSitesMatch) {
+		for (const auto& site : ambientSites) {
+			patches::registerBytes(site.name, "Skip single-player population streaming call", patches::Scope::Online,
+				g_saSym->Abs<uintptr_t>(site.offset), ambientNop, sizeof(ambientNop));
+		}
+		spdlog::info("Streaming ambient patch: verified 3/3 online call sites");
+	}
+
 	patches::registerRet("CCarCtrl::GenerateRandomCars", "Disable ambient traffic cars", patches::Scope::Online, eng::Sym::CCarCtrl_GenerateRandomCars);
 	patches::registerRet("CTheCarGenerators::Process", "Disable parked car generators", patches::Scope::Online, eng::Sym::CTheCarGenerators_Process);
 

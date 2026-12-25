@@ -925,6 +925,7 @@ void stepGameFrame()
 	}
 	g_touchCombat.firePrevDown = bFireNow;
 	g_touchCombat.fireDown = bFireNow;
+	g_touchCombat.meleeStrikeGate.beginFrame();
 
 	// Aim toggle / hold + 1st-person scoped weapon camera transitions
 	if (CPlayerPed* pAimPed = GetAimableLocalPed()) {
@@ -962,7 +963,19 @@ void stepGameFrame()
 	}
 
 	// Melee block: holding Aim button while unarmed / holding melee weapon
-	g_touchCombat.blockDown = (GetBlockableLocalPed() != nullptr) && g_frame.aimHeld;
+	CPlayerPed* blockablePed = GetBlockableLocalPed();
+	g_touchCombat.blockDown = (blockablePed != nullptr) && g_frame.aimHeld;
+	if (!blockablePed) {
+		g_touchCombat.meleeFireUntilMs = 0;
+		g_touchCombat.meleeComboUntilMs = 0;
+		g_touchCombat.lastMeleeTapMs = 0;
+	}
+	if (blockablePed && melee_input::isTapOnlyWeapon(blockablePed->GetCurrentWeapon())) {
+		// The HUD min-pulse and keyboard held bit must not become held melee.
+		// Retain raw fireHeld for physical edge detection and gun/vehicle use.
+		g_frame.activeKeyMask &= ~touch_hud::keyBit(touch_hud::SampKey::Fire);
+		LocalPlayerKeys.bKeys[ePadKeys::KEY_FIRE] = false;
+	}
 
 	// ---- 3) One-shot actions & UI/gameplay edges ----
 	if (g_frame.driveByToggleJustPressed && caps.canPassengerDriveBy) {
@@ -1137,6 +1150,13 @@ bool queryWidgetTouched(sa::WidgetIDs id, sa::CVector2D* outVec, uint32_t& outRe
 			return true;
 
 		case sa::WidgetIDs::WIDGET_ATTACK:
+			if (auto* local = GetBlockableLocalPed(); local && melee_input::isTapOnlyWeapon(local->GetCurrentWeapon())) {
+				outResult = g_touchCombat.fireJustPressed ? 1u : 0u;
+				return true;
+			}
+			outResult = g_frame.fireHeld ? 1u : 0u;
+			return true;
+
 		case sa::WidgetIDs::WIDGET_CAR_SHOOT:
 		case sa::WidgetIDs::WIDGET_NITRO:
 		case sa::WidgetIDs::WIDGET_AIR_GUN:
@@ -1284,6 +1304,10 @@ void render(ImGuiRenderer* renderer)
 {
 	if (!renderer) return;
 	const RenderSnapshot snap = captureRenderSnapshot();
+	// Sample only while a performance widget or its editor preview is needed.
+	if (snap.editorOpen || (snap.visible && (snap.layout.ctrl(touch_hud::ControlId::PerfFps).visible || snap.layout.ctrl(touch_hud::ControlId::PerfMem).visible))) {
+		samplePerformanceFrame();
+	}
 	if (snap.editorOpen) {
 		renderTouchHudEditor(renderer, snap.screenW, snap.screenH);
 	}

@@ -42,6 +42,7 @@ private:
 			: m_rawText(message)
 			, m_timePrefix(timePrefix)
 		{
+			m_displayTimestamp = m_timestamp;
 			const std::string initial = m_timestamp ? (m_timePrefix + m_rawText) : m_rawText;
 			m_text = new Label(initial, color, Settings::chatShadow(), UISettings::fontSize() / 2);
 			this->addChild(m_text);
@@ -53,9 +54,9 @@ private:
 			if (m_text->fontSize() != desiredFont) {
 				m_text->setFontSize(desiredFont);
 			}
-			const std::string desired = m_timestamp ? (m_timePrefix + m_rawText) : m_rawText;
-			if (m_text->text() != desired) {
-				m_text->setText(desired);
+			if (m_displayTimestamp != m_timestamp) {
+				m_displayTimestamp = m_timestamp;
+				m_text->setText(m_timestamp ? (m_timePrefix + m_rawText) : m_rawText);
 			}
 			else {
 				m_text->performLayout();
@@ -66,6 +67,7 @@ private:
 	private:
 		std::string m_rawText;
 		std::string m_timePrefix;
+		bool m_displayTimestamp = false;
 		Label* m_text;
 	};
 

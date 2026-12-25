@@ -18,7 +18,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/launcher_card"
+            android:background="@drawable/classic_launcher_card"
             android:orientation="vertical"
             android:padding="@dimen/_12sdp">
 
@@ -28,7 +28,7 @@
                 android:layout_marginBottom="@dimen/_4sdp"
                 android:tag="theme_accent_text"
                 android:text="@string/ui_settings_panel_hud_chat_001"
-                android:textColor="@color/launcher_accent"
+                android:textColor="@color/classic_launcher_accent"
                 android:textSize="@dimen/_9ssp"
                 android:textStyle="bold" />
 
@@ -45,7 +45,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_003"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -54,13 +54,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track" />
+                    android:track="@drawable/classic_bg_track" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 左下角雷达小地图 -->
             <LinearLayout
@@ -75,7 +75,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_005"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -84,13 +84,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track" />
+                    android:track="@drawable/classic_bg_track" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 点击雷达打开大地图 -->
             <LinearLayout
@@ -111,7 +111,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/ui_settings_panel_hud_chat_007"
-                        android:textColor="@color/launcher_text"
+                        android:textColor="@color/classic_launcher_text"
                         android:textSize="@dimen/_9ssp"
                         android:textStyle="bold" />
 
@@ -120,7 +120,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_1sdp"
                         android:text="@string/ui_settings_panel_hud_chat_008"
-                        android:textColor="@color/launcher_text_dim"
+                        android:textColor="@color/classic_launcher_text_dim"
                         android:textSize="@dimen/_7ssp" />
                 </LinearLayout>
 
@@ -129,13 +129,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track" />
+                    android:track="@drawable/classic_bg_track" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 准星样式 -->
             <LinearLayout
@@ -150,7 +150,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_009"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -163,7 +163,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 帧率与内存监控 -->
             <LinearLayout
@@ -178,7 +178,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_011"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -187,13 +187,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track" />
+                    android:track="@drawable/classic_bg_track" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 右侧击杀通报 -->
             <LinearLayout
@@ -208,7 +208,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_013"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -217,13 +217,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track" />
+                    android:track="@drawable/classic_bg_track" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 玩家头顶昵称与血条 -->
             <LinearLayout
@@ -238,7 +238,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_015"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -247,13 +247,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track" />
+                    android:track="@drawable/classic_bg_track" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 名牌上方显示武器图标 -->
             <LinearLayout
@@ -268,7 +268,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_017"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -277,13 +277,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track" />
+                    android:track="@drawable/classic_bg_track" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 底部剧情与提示字幕 -->
             <LinearLayout
@@ -298,7 +298,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_023"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -307,7 +307,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track" />
+                    android:track="@drawable/classic_bg_track" />
             </LinearLayout>
         </LinearLayout>
 
@@ -316,7 +316,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_10sdp"
-            android:background="@drawable/launcher_card"
+            android:background="@drawable/classic_launcher_card"
             android:orientation="vertical"
             android:padding="@dimen/_12sdp">
 
@@ -326,7 +326,7 @@
                 android:layout_marginBottom="@dimen/_4sdp"
                 android:tag="theme_accent_text"
                 android:text="@string/ui_settings_panel_hud_chat_025"
-                android:textColor="@color/launcher_accent"
+                android:textColor="@color/classic_launcher_accent"
                 android:textSize="@dimen/_9ssp"
                 android:textStyle="bold" />
 
@@ -343,7 +343,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_032"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -352,13 +352,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track" />
+                    android:track="@drawable/classic_bg_track" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 游戏字体 -->
             <LinearLayout
@@ -379,7 +379,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/ui_settings_panel_hud_chat_026"
-                        android:textColor="@color/launcher_text"
+                        android:textColor="@color/classic_launcher_text"
                         android:textSize="@dimen/_9ssp"
                         android:textStyle="bold" />
 
@@ -388,7 +388,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="@dimen/_1sdp"
                         android:text="@string/ui_settings_panel_hud_chat_027"
-                        android:textColor="@color/launcher_text_dim"
+                        android:textColor="@color/classic_launcher_text_dim"
                         android:textSize="@dimen/_7ssp" />
                 </LinearLayout>
 
@@ -401,7 +401,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 聊天与弹窗字号 -->
             <LinearLayout
@@ -416,7 +416,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_040"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -435,7 +435,7 @@
                     android:gravity="end"
                     android:tag="theme_accent_text"
                     android:text="25"
-                    android:textColor="@color/launcher_accent"
+                    android:textColor="@color/classic_launcher_accent"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -443,7 +443,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 聊天显示行数 -->
             <LinearLayout
@@ -458,14 +458,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_038"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="@dimen/_120sdp"
                     android:layout_height="@dimen/_26sdp"
-                    android:background="@drawable/launcher_input_bg"
+                    android:background="@drawable/classic_launcher_input_bg"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -477,7 +477,7 @@
                         android:contentDescription="-"
                         android:paddingHorizontal="@dimen/_5sdp"
                         android:src="@drawable/ic_chevron_left"
-                        android:tint="@color/launcher_accent" />
+                        android:tint="@color/classic_launcher_accent" />
 
                     <TextView
                         android:id="@+id/chat_strings"
@@ -486,7 +486,7 @@
                         android:layout_weight="1"
                         android:gravity="center"
                         android:text="8"
-                        android:textColor="@color/launcher_text"
+                        android:textColor="@color/classic_launcher_text"
                         android:textSize="@dimen/_8ssp"
                         android:textStyle="bold" />
 
@@ -498,14 +498,14 @@
                         android:contentDescription="+"
                         android:paddingHorizontal="@dimen/_5sdp"
                         android:src="@drawable/ic_chevron_right"
-                        android:tint="@color/launcher_accent" />
+                        android:tint="@color/classic_launcher_accent" />
                 </LinearLayout>
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 聊天消息时间戳 -->
             <LinearLayout
@@ -520,7 +520,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_034"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -529,13 +529,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track" />
+                    android:track="@drawable/classic_bg_track" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 聊天文字描边 -->
             <LinearLayout
@@ -550,7 +550,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_036"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -559,13 +559,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:thumb="@drawable/ic_thumb"
-                    android:track="@drawable/bg_track" />
+                    android:track="@drawable/classic_bg_track" />
             </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 头顶名牌缩放 -->
             <LinearLayout
@@ -580,7 +580,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_028"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -599,7 +599,7 @@
                     android:gravity="end"
                     android:tag="theme_accent_text"
                     android:text="100%"
-                    android:textColor="@color/launcher_accent"
+                    android:textColor="@color/classic_launcher_accent"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -607,7 +607,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/launcher_stroke" />
+                android:background="@color/classic_launcher_stroke" />
 
             <!-- 3D 文本缩放 -->
             <LinearLayout
@@ -622,7 +622,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_030"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -641,7 +641,7 @@
                     android:gravity="end"
                     android:tag="theme_accent_text"
                     android:text="100%"
-                    android:textColor="@color/launcher_accent"
+                    android:textColor="@color/classic_launcher_accent"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -652,7 +652,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_10sdp"
-            android:background="@drawable/launcher_card"
+            android:background="@drawable/classic_launcher_card"
             android:orientation="vertical"
             android:padding="@dimen/_12sdp">
 
@@ -668,7 +668,7 @@
                     android:layout_weight="1"
                     android:tag="theme_accent_text"
                     android:text="@string/ui_settings_panel_hud_chat_042"
-                    android:textColor="@color/launcher_accent"
+                    android:textColor="@color/classic_launcher_accent"
                     android:textSize="@dimen/_9ssp"
                     android:textStyle="bold" />
 
@@ -676,12 +676,12 @@
                     android:id="@+id/btn_reset_chat_layout"
                     android:layout_width="wrap_content"
                     android:layout_height="@dimen/_24sdp"
-                    android:background="@drawable/launcher_btn_outline"
+                    android:background="@drawable/classic_launcher_btn_outline"
                     android:gravity="center"
                     android:paddingHorizontal="@dimen/_9sdp"
                     android:tag="theme_accent_text"
                     android:text="@string/ui_settings_panel_hud_chat_044"
-                    android:textColor="@color/launcher_accent"
+                    android:textColor="@color/classic_launcher_accent"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -698,7 +698,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_045"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
 
@@ -717,7 +717,7 @@
                     android:gravity="end"
                     android:tag="theme_accent_text"
                     android:text="100"
-                    android:textColor="@color/launcher_accent"
+                    android:textColor="@color/classic_launcher_accent"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -733,7 +733,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_046"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
 
@@ -752,7 +752,7 @@
                     android:gravity="end"
                     android:tag="theme_accent_text"
                     android:text="20"
-                    android:textColor="@color/launcher_accent"
+                    android:textColor="@color/classic_launcher_accent"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -768,7 +768,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_047"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
 
@@ -787,7 +787,7 @@
                     android:gravity="end"
                     android:tag="theme_accent_text"
                     android:text="360"
-                    android:textColor="@color/launcher_accent"
+                    android:textColor="@color/classic_launcher_accent"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -803,7 +803,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/ui_settings_panel_hud_chat_048"
-                    android:textColor="@color/launcher_text"
+                    android:textColor="@color/classic_launcher_text"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
 
@@ -822,7 +822,7 @@
                     android:gravity="end"
                     android:tag="theme_accent_text"
                     android:text="110"
-                    android:textColor="@color/launcher_accent"
+                    android:textColor="@color/classic_launcher_accent"
                     android:textSize="@dimen/_8ssp"
                     android:textStyle="bold" />
             </LinearLayout>

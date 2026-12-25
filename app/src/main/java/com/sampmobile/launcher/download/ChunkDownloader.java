@@ -54,11 +54,44 @@ public final class ChunkDownloader {
         void onStatus(String message);
     }
 
+    interface ConnectionFactory {
+        HttpURLConnection open(URL url) throws IOException;
+    }
+
+    interface RetrySleeper {
+        void sleep(long millis) throws InterruptedException;
+    }
+
+    interface WarningLogger {
+        void warn(String tag, String message);
+    }
+
     private final File cacheDir;
+    private final String allowedOrigins;
+    private final ConnectionFactory connectionFactory;
+    private final RetrySleeper retrySleeper;
+    private final WarningLogger warningLogger;
     private final AtomicBoolean cancelled = new AtomicBoolean(false);
 
     public ChunkDownloader(File cacheDir) {
+        this(cacheDir, "");
+    }
+
+    public ChunkDownloader(File cacheDir, String allowedOrigins) {
+        this(cacheDir, allowedOrigins, url -> (HttpURLConnection) url.openConnection(),
+                Thread::sleep, (tag, message) -> Log.w(tag, message));
+    }
+
+    ChunkDownloader(File cacheDir, String allowedOrigins, ConnectionFactory connectionFactory,
+                    RetrySleeper retrySleeper, WarningLogger warningLogger) {
+        if (connectionFactory == null || retrySleeper == null || warningLogger == null) {
+            throw new IllegalArgumentException("Downloader dependencies are required");
+        }
         this.cacheDir = cacheDir;
+        this.allowedOrigins = allowedOrigins == null ? "" : allowedOrigins;
+        this.connectionFactory = connectionFactory;
+        this.retrySleeper = retrySleeper;
+        this.warningLogger = warningLogger;
     }
 
     public void cancel() {
@@ -151,9 +184,9 @@ public final class ChunkDownloader {
 
     private boolean downloadChunk(String baseUrl, File dir, DataManifest.Chunk c,
                                   Listener listener, AtomicLong done, long totalBytes)
-            throws InterruptedException {
+            throws IOException, InterruptedException {
 
-        String urlStr = resolveUrl(baseUrl, c.url);
+        String urlStr = ManifestUrlPolicy.requireAllowedChunkUrl(baseUrl, c.url, allowedOrigins);
         File part = chunkFile(dir, c, false);
         File finalized = chunkFile(dir, c, true);
 
@@ -201,10 +234,10 @@ public final class ChunkDownloader {
                 return true;
 
             } catch (IOException e) {
-                Log.w(TAG, I18n.tr("分片 ") + c.index + I18n.tr(" 第 ") + attempt + I18n.tr(" 次失败: ") + e.getMessage());
+                warningLogger.warn(TAG, I18n.tr("分片 ") + c.index + I18n.tr(" 第 ") + attempt + I18n.tr(" 次失败: ") + e.getMessage());
                 if (attempt == MAX_ATTEMPTS) return false;
                 // 退避，避免连续失败打爆服务器
-                Thread.sleep(800L * attempt);
+                retrySleeper.sleep(800L * attempt);
             }
         }
         return false;
@@ -223,10 +256,11 @@ public final class ChunkDownloader {
         HttpURLConnection conn = null;
         try {
             URL url = new URL(urlStr);
-            conn = (HttpURLConnection) url.openConnection();
+            conn = connectionFactory.open(url);
             conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
             conn.setReadTimeout(READ_TIMEOUT_MS);
-            conn.setInstanceFollowRedirects(true);
+            // Disallow redirects so an approved chunk origin cannot bounce to an untrusted host.
+            conn.setInstanceFollowRedirects(false);
             conn.setRequestProperty("Accept-Encoding", "identity");  // 压缩会破坏 Range
             if (skip > 0) {
                 conn.setRequestProperty("Range", "bytes=" + skip + "-");

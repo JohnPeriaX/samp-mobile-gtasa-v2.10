@@ -70,7 +70,7 @@ import com.sampmobile.launcher.utils.GameDataImporter;
 import com.sampmobile.launcher.utils.GeoIpDatabase;
 import com.sampmobile.launcher.utils.LauncherBackdropManager;
 import com.sampmobile.launcher.utils.LauncherFonts;
-import com.sampmobile.launcher.utils.LauncherThemeManager;
+import com.sampmobile.launcher.utils.ClassicLauncherThemeManager;
 import com.sampmobile.launcher.utils.LocaleManager;
 import com.sampmobile.launcher.utils.SampQuery;
 import com.sampmobile.launcher.utils.ServerFilterEngine;
@@ -79,7 +79,7 @@ import com.sampmobile.launcher.utils.Utils;
 
 @Obfuscate
 public class MainActivity extends AppCompatActivity
-        implements LauncherThemeManager.ThemeListener, LauncherBackdropManager.BackdropListener {
+        implements ClassicLauncherThemeManager.ThemeListener, LauncherBackdropManager.BackdropListener {
 
     private static final int PAGE_SERVERS = 0;
     private static final int PAGE_MODS = 1;
@@ -269,6 +269,10 @@ public class MainActivity extends AppCompatActivity
             getWindow().setAttributes(lp);
         }
 
+        if(BuildConfig.WEB_LAUNCHER_ENABLED){
+            startActivity(new Intent(this,com.sampmobile.launcher.web.WebLauncherActivity.class));
+            finish();return;
+        }
         setContentView(R.layout.activity_main);
 
         androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -310,18 +314,19 @@ public class MainActivity extends AppCompatActivity
                 showPage(page);
             }
         }
-        LauncherThemeManager.addListener(this);
+        ClassicLauncherThemeManager.addListener(this);
         LauncherBackdropManager.addListener(this);
-        onThemeColorChanged(LauncherThemeManager.getAccentColor(this));
+        onThemeColorChanged(ClassicLauncherThemeManager.getAccentColor(this));
         onBackdropChanged();
 
         scheduleSettingsPrewarm();
 
         // Let the server list settle first; the prompt itself is cheap and gated
         // by both bundle presence and missing core data.
-        getWindow().getDecorView().postDelayed(this::maybePromptBundledExtraction, 900);
+        if (!BuildConfig.WEB_LAUNCHER_ENABLED) getWindow().getDecorView().postDelayed(this::maybePromptBundledExtraction, 900);
         // Silent background APK update probe against open-mp.cn (fails quietly when not yet deployed).
-        getWindow().getDecorView().postDelayed(() ->
+        if (!BuildConfig.WEB_LAUNCHER_ENABLED)
+            getWindow().getDecorView().postDelayed(() ->
                 com.sampmobile.launcher.update.AppUpdateManager.checkSilently(this), 1500);
     }
 
@@ -356,8 +361,8 @@ public class MainActivity extends AppCompatActivity
         backdropScrim = findViewById(R.id.backdrop_scrim);
 
         swipeRefreshLayout = findViewById(R.id.refresh);
-        swipeRefreshLayout.setColorSchemeColors(getColor(R.color.launcher_accent));
-        swipeRefreshLayout.setProgressBackgroundColorSchemeColor(getColor(R.color.launcher_surface_2));
+        swipeRefreshLayout.setColorSchemeColors(getColor(R.color.classic_launcher_accent));
+        swipeRefreshLayout.setProgressBackgroundColorSchemeColor(getColor(R.color.classic_launcher_surface_2));
         swipeRefreshLayout.setOnRefreshListener(this::refreshServers);
 
         serverSubfilterBar = findViewById(R.id.server_subfilter_bar);
@@ -592,6 +597,9 @@ public class MainActivity extends AppCompatActivity
 
         findViewById(R.id.nav_offline).setOnClickListener(v -> showOfflineDialog());
         findViewById(R.id.nav_exit).setOnClickListener(v -> quitApp());
+        View webEntry = findViewById(R.id.nav_web);
+        webEntry.setVisibility(BuildConfig.WEB_LAUNCHER_ENABLED ? View.VISIBLE : View.GONE);
+        webEntry.setVisibility(View.GONE);
 
         updateNavStyles(false);
     }
@@ -634,9 +642,9 @@ public class MainActivity extends AppCompatActivity
         serverSubfilterDivider.setVisibility(View.VISIBLE);
 
         boolean englishUi = I18n.isEnglish() || I18n.isThai();
-        int accentColor = LauncherThemeManager.getAccentColor(this);
-        int activeTextColor = getColor(R.color.launcher_text);
-        int dimTextColor = getColor(R.color.launcher_text_dim);
+        int accentColor = ClassicLauncherThemeManager.getAccentColor(this);
+        int activeTextColor = getColor(R.color.classic_launcher_text);
+        int dimTextColor = getColor(R.color.classic_launcher_text_dim);
         int totalVerified = serverAdapter.countVerifiedDirectoryServers();
 
         int chipHeight = getResources().getDimensionPixelSize(com.intuit.sdp.R.dimen._20sdp);
@@ -763,7 +771,7 @@ public class MainActivity extends AppCompatActivity
         if (active) {
             tv.setBackground(createActiveChipDrawable(accentColor));
         } else {
-            tv.setBackgroundResource(R.drawable.ui_pill);
+            tv.setBackgroundResource(R.drawable.classic_ui_pill);
         }
     }
 
@@ -860,8 +868,8 @@ public class MainActivity extends AppCompatActivity
     }
 
     private void updateNavStyles(boolean animate) {
-        int accentColor = LauncherThemeManager.getAccentColor(this);
-        int dimColor = getColor(R.color.launcher_text_dim);
+        int accentColor = ClassicLauncherThemeManager.getAccentColor(this);
+        int dimColor = getColor(R.color.classic_launcher_text_dim);
 
         for (int i = 0; i < navItems.length; i++) {
             int color = i == currentPage ? accentColor : dimColor;
@@ -941,13 +949,13 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     public void onThemeColorChanged(int accentColor) {
-        LauncherThemeManager.applyThemeToTree(findViewById(R.id.nav_rail), accentColor);
-        LauncherThemeManager.applyThemeToTree(findViewById(R.id.page_servers), accentColor);
+        ClassicLauncherThemeManager.applyThemeToTree(findViewById(R.id.nav_rail), accentColor);
+        ClassicLauncherThemeManager.applyThemeToTree(findViewById(R.id.page_servers), accentColor);
         if (swipeRefreshLayout != null) {
             swipeRefreshLayout.setColorSchemeColors(accentColor);
         }
         if (navIndicator != null) {
-            navIndicator.setBackground(LauncherThemeManager.createNavIndicatorDrawable(this, accentColor));
+            navIndicator.setBackground(ClassicLauncherThemeManager.createNavIndicatorDrawable(this, accentColor));
             updateNavStyles(false);
         }
         View btnJoin = findViewById(R.id.btn_join);
@@ -1026,7 +1034,7 @@ public class MainActivity extends AppCompatActivity
         boolean hasPing = !("-".equals(ping) || ping.isEmpty());
         statPlayers.setText(server.server_players + "/" + server.server_maxplayers);
         statPing.setText(hasPing ? ping + " ms" : "—");
-        statPing.setTextColor(hasPing ? ServerAdapter.pingColor(this, ping) : getColor(R.color.launcher_text_dim));
+        statPing.setTextColor(hasPing ? ServerAdapter.pingColor(this, ping) : getColor(R.color.classic_launcher_text_dim));
         String lang = ServerAdapter.meaningful(server.server_language);
         statLang.setText(lang.isEmpty() ? "—" : lang);
 
@@ -1149,7 +1157,7 @@ public class MainActivity extends AppCompatActivity
 
     private void updateFavoriteButton(ServerModel server) {
         boolean fav = Utils.isServerInFavorites(this, server.address());
-        btnFavorite.setColorFilter(fav ? LauncherThemeManager.getAccentColor(this) : getColor(R.color.launcher_text_dim));
+        btnFavorite.setColorFilter(fav ? ClassicLauncherThemeManager.getAccentColor(this) : getColor(R.color.classic_launcher_text_dim));
         btnFavorite.setContentDescription(getString(fav ? R.string.remove_favorite : R.string.add_to_favorites));
     }
 
@@ -1319,7 +1327,7 @@ public class MainActivity extends AppCompatActivity
 
     @Override
     protected void onDestroy() {
-        LauncherThemeManager.removeListener(this);
+        ClassicLauncherThemeManager.removeListener(this);
         LauncherBackdropManager.removeListener(this);
         detailExecutor.shutdownNow();
         if (serverAdapter != null) serverAdapter.shutdown();

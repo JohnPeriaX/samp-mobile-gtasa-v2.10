@@ -95,26 +95,26 @@
 
     <!-- launcher palette -->
     <color name="ic_launcher_bg">#0C0D10</color>
-    <color name="launcher_bg">#070608</color>
-    <color name="launcher_surface">#17161A</color>
-    <color name="launcher_surface_2">#232227</color>
-    <color name="launcher_stroke">#1AFFFFFF</color>
-    <color name="launcher_accent">#F2B32C</color>
-    <color name="launcher_accent_dim">#29F2B32C</color>
-    <color name="launcher_on_accent">#15110A</color>
-    <color name="launcher_text">#F4F2EE</color>
-    <color name="launcher_text_dim">#A09C96</color>
+    <color name="launcher_bg">#080D18</color>
+    <color name="launcher_surface">#131E2D</color>
+    <color name="launcher_surface_2">#233247</color>
+    <color name="launcher_stroke">#4C8EA9C8</color>
+    <color name="launcher_accent">#4EA9F3</color>
+    <color name="launcher_accent_dim">#294EA9F3</color>
+    <color name="launcher_on_accent">#091424</color>
+    <color name="launcher_text">#F2F6FC</color>
+    <color name="launcher_text_dim">#B7C4D6</color>
     <color name="launcher_gold">#F2B32C</color>
     <color name="launcher_danger">#F0555A</color>
 
     <!-- launcher glass layers (drawn over the sunset backdrop) -->
-    <color name="ui_glass">#A8090A0D</color>
+    <color name="ui_glass">#E51C283A</color>
     <color name="ui_backdrop_scrim">#59000000</color>
-    <color name="ui_glass_strong">#C7090809</color>
-    <color name="ui_glass_hi">#14FFFFFF</color>
-    <color name="ui_inset">#47000000</color>
-    <color name="ui_hairline">#16FFFFFF</color>
-    <color name="ui_text_faint">#6E6A65</color>
+    <color name="ui_glass_strong">#F30E1726</color>
+    <color name="ui_glass_hi">#10FFFFFF</color>
+    <color name="ui_inset">#E00B1220</color>
+    <color name="ui_hairline">#407B97B9</color>
+    <color name="ui_text_faint">#A9BACF</color>
     <color name="ui_good">#4CD080</color>
     <color name="ui_warn">#FFA94D</color>
     <color name="ui_bad">#F0555A</color>

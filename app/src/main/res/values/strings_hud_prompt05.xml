@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hud_keyboard_slash">输入命令</string>
+    <string name="hud_keyboard_prev">上一条记录</string>
+    <string name="hud_keyboard_next">下一条记录</string>
+    <string name="hud_keyboard_ok">发送消息</string>
+    <string name="hud_keyboard_hint">输入消息…</string>
+    <string name="hud_loading_status">正在加载游戏</string>
+</resources>

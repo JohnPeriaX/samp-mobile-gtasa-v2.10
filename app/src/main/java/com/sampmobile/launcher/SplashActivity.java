@@ -134,7 +134,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         if (mAppStarted || isFinishing() || isDestroyed()) {
             return;
         }
-        if (!Utils.isOnline(this)) {
+        if (!BuildConfig.WEB_LAUNCHER_ENABLED && !Utils.isOnline(this)) {
             new AlertDialog.Builder(this)
                     .setTitle(I18n.tr("没有网络连接！"))
                     .setMessage(I18n.tr("请连接网络后重试。"))
@@ -178,7 +178,8 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     private void startMain() {
         if (!isFinishing()) {
             try {
-                Intent intent = new Intent(SplashActivity.this, MainActivity.class);
+                Intent intent = new Intent(SplashActivity.this, BuildConfig.WEB_LAUNCHER_ENABLED
+                        ? com.sampmobile.launcher.web.WebLauncherActivity.class : MainActivity.class);
                 intent.putExtra("extra_check", "sampmobile1337");
                 startActivity(intent);
                 finish();

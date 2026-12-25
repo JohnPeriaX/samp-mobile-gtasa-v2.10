@@ -556,13 +556,20 @@ DECL_HOOK(uint16_t, CPad_MeleeAttackJustDown, uintptr_t _this)
 			return 0;
 		}
 
+		const bool tapOnly = melee_input::isTapOnlyWeapon(pLocal->GetCurrentWeapon());
 		const bool canStyleCombo = CanPedUseFightStyleCombo(pLocal->m_ped);
 		const uint8_t fightStyle = GetPedFightingStyle(pLocal->m_ped);
 		const bool holdingGuardOrAim = g_touchCombat.blockDown || LocalPlayerKeys.bKeys[ePadKeys::KEY_HANDBRAKE];
 		const uint32_t nowMs = GetTickCount();
 
 		uint32_t dwResult = 0;
-		if (holdingGuardOrAim && TouchHud::isInteractFJustPressed()) {
+		const bool guardStrike = holdingGuardOrAim && TouchHud::isInteractFJustPressed();
+		if (tapOnly && !g_touchCombat.meleeStrikeGate.take(guardStrike || g_touchCombat.fireJustPressed)) {
+			// Native mobile MeleeAttackJustDown also accepts a held widget.
+			// Never fall through to it for unarmed/melee weapons.
+			return 0;
+		}
+		if (guardStrike) {
 			// PC-style Guard/Aim + F combo strike
 			dwResult = canStyleCombo ? 2u : 1u;
 		}
@@ -580,20 +587,19 @@ DECL_HOOK(uint16_t, CPad_MeleeAttackJustDown, uintptr_t _this)
 				dwResult = 1u;
 			}
 		}
-		else if (g_touchCombat.fireDown && (nowMs - g_touchCombat.fireDownTickMs) >= 240u) {
-			// Deliberate hold on Attack button: sustain combo chain while physically held, stopping on release.
-			dwResult = (canStyleCombo && (holdingGuardOrAim || fightStyle != 4)) ? 2u : 1u;
-		}
-		else {
+		else if (!tapOnly) {
+			// Preserve the existing non-melee (e.g. parachute) native path.
 			dwResult = CPad_MeleeAttackJustDown(_this);
 		}
 
 		s_lastMeleeAttackResult = static_cast<uint8_t>(dwResult);
 		if (dwResult == 2) {
+			g_touchCombat.meleeFireUntilMs = 0;
 			g_touchCombat.meleeComboUntilMs = nowMs + 150;
 			return 2;
 		}
 		if (dwResult == 1) {
+			g_touchCombat.meleeComboUntilMs = 0;
 			g_touchCombat.meleeFireUntilMs = nowMs + 100;
 			return 1;
 		}

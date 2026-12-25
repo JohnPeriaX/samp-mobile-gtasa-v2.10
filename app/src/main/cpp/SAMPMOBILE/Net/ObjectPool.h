@@ -76,6 +76,7 @@ private:
 
 	std::unordered_map<sa::CEntity*, OBJECTID> m_mapGtaPtrToID;
 	uint32_t m_dwLastTick = 0;
+	int m_materialCursor = 0;
 
 	std::atomic<bool> m_bSelectState{false};
 	std::mutex m_touchMutex;

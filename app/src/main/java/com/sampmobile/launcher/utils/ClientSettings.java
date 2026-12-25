@@ -82,6 +82,8 @@ public final class ClientSettings {
 
     public static final StringOption[] FONT_FAMILIES = {
             new StringOption("chinese", "默认中文黑体", 0),
+            new StringOption("chinese_traditional", "繁體中文 (BIG5)", 4),
+            new StringOption("thai", "ไทย (Thai)", 3),
             new StringOption("arial_bold", "经典西文粗体", 1),
             new StringOption("custom", "自定义字体", 2),
     };
@@ -531,7 +533,15 @@ public final class ClientSettings {
                 }
             }
         }
+        applyEncodingFontPolicy(out);
         return out;
+    }
+
+    /** Keeps the in-game font in step with the server encoding unless a custom font is selected. */
+    static void applyEncodingFontPolicy(ClientSettings settings) {
+        String font = settings.getString("font_family");
+        if (EncodingFontPolicy.isCustomFont(font)) return;
+        settings.put("font_family", EncodingFontPolicy.fontForCharset(settings.getString("charset")));
     }
 
     public static File settingsFile(Context ctx) {
@@ -664,6 +674,7 @@ public final class ClientSettings {
             if (!sLauncherCache.put(key, value)) {
                 return;
             }
+            if ("charset".equals(key) || "font_family".equals(key)) applyEncodingFontPolicy(sLauncherCache);
             snapshot = sLauncherCache.copy();
             gen = ++sWriteGeneration;
         }
@@ -685,6 +696,7 @@ public final class ClientSettings {
         synchronized (LOCK) {
             loadLauncher(appCtx);
             sLauncherCache.put(key, value);
+            if ("charset".equals(key) || "font_family".equals(key)) applyEncodingFontPolicy(sLauncherCache);
             ++sWriteGeneration;
             if (file != null) {
                 writeLocked(file, sLauncherCache);
@@ -702,6 +714,7 @@ public final class ClientSettings {
             for (Map.Entry<String, Object> e : updates.entrySet()) {
                 sLauncherCache.put(e.getKey(), e.getValue());
             }
+            if (updates.containsKey("charset") || updates.containsKey("font_family")) applyEncodingFontPolicy(sLauncherCache);
             ++sWriteGeneration;
             if (file != null) {
                 writeLocked(file, sLauncherCache);
@@ -826,6 +839,7 @@ public final class ClientSettings {
             out.put("charset", cs.toUpperCase(Locale.ROOT));
         }
 
+        applyEncodingFontPolicy(out);
         return out;
     }
 }

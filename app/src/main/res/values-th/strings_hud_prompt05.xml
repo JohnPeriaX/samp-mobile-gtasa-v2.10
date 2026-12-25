@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hud_keyboard_slash">ใส่เครื่องหมายคำสั่ง</string>
+    <string name="hud_keyboard_prev">ข้อความก่อนหน้า</string>
+    <string name="hud_keyboard_next">ข้อความถัดไป</string>
+    <string name="hud_keyboard_ok">ส่งข้อความ</string>
+    <string name="hud_keyboard_hint">พิมพ์ข้อความ…</string>
+    <string name="hud_loading_status">กำลังโหลดเกม</string>
+</resources>

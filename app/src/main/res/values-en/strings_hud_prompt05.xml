@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hud_keyboard_slash">Insert command slash</string>
+    <string name="hud_keyboard_prev">Previous message</string>
+    <string name="hud_keyboard_next">Next message</string>
+    <string name="hud_keyboard_ok">Send message</string>
+    <string name="hud_keyboard_hint">Type a message…</string>
+    <string name="hud_loading_status">Loading game</string>
+</resources>

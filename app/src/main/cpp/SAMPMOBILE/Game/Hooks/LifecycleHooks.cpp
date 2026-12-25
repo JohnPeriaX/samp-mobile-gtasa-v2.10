@@ -5,6 +5,7 @@
 #include "../Game.h"
 #include "../ObjectUVAnim.h"
 #include "../PerfDiag.h"
+#include "../ResumeFrameState.h"
 #include "../PlayerPed.h"
 #include "../RGBA.h"
 #include "../TouchCombat.h"
@@ -33,6 +34,7 @@
 #include <sys/system_properties.h>
 #include <unistd.h>
 #include <atomic>
+#include <algorithm>
 #include <cctype>
 #include <thread>
 
@@ -381,6 +383,25 @@ static RwCamera* Idle_RwCameraEndUpdate_hook(RwCamera* camera)
 	return Idle_RwCameraEndUpdate_orig ? Idle_RwCameraEndUpdate_orig(camera) : RwCameraEndUpdate(camera);
 }
 
+#if SAMP_ENABLE_PERF_DIAG
+// IDA v2.10 confirms RwRasterShowRaster returns RwRaster* and calls the
+// renderer's presentation callback after resource purge. This is wall time,
+// not isolated GPU execution time. Only count calls on GameMain.
+DECL_HOOK(RwRaster*, Perf_RwRasterShowRaster, RwRaster* raster, void* dev, unsigned int flags)
+{
+	const bool measure = gettid() == g_gameThreadTid;
+	const uint64_t start = measure ? perfdiag::nowNs() : 0;
+	RwRaster* result = Perf_RwRasterShowRaster(raster, dev, flags);
+	if (measure) {
+		const uint64_t elapsed = perfdiag::nowNs() - start;
+		auto& c = perfdiag::g_counters;
+		c.presentNs += elapsed;
+		c.presentMaxNs = std::max(c.presentMaxNs, elapsed);
+	}
+	return result;
+}
+#endif
+
 DECL_HOOK(uint32_t, Idle, void *param, bool firstFrame)
 {
 	static bool fired = false;
@@ -389,6 +410,19 @@ DECL_HOOK(uint32_t, Idle, void *param, bool firstFrame)
 		g_gameThreadTid = gettid();
 		spdlog::info("hook fired: Idle tid={}", (int) g_gameThreadTid);
 	}
+#if SAMP_ENABLE_PERF_DIAG
+	// Start a fresh active-frame window BEFORE running Idle. Retain the
+	// first resumed frame's actual CPU work and report its duration separately.
+	static uint32_t lastEpoch = 0;
+	const uint32_t epoch = resume_frame::epoch();
+	const bool resumedFrame = epoch != lastEpoch && !resume_frame::isPaused(epoch);
+	lastEpoch = epoch;
+	const uint64_t idleStart = perfdiag::nowNs();
+	if (resumedFrame) {
+		perfdiag::g_counters.reset(idleStart);
+		perfdiag::g_counters.lastFrameNs = idleStart;
+	}
+#endif
 	SanitizeAllAlphaLinkLists();
 	s_clientProcessedThisFrame = false;
 	uint32_t result = Idle(param, firstFrame);
@@ -403,9 +437,23 @@ DECL_HOOK(uint32_t, Idle, void *param, bool firstFrame)
 #if SAMP_ENABLE_PERF_DIAG
 	if (pNetGame) {
 		CObjectPool *pObjPool = pNetGame->GetObjectPool();
-		const int largestObjId = pObjPool ? pObjPool->GetLargestObjectId() : -1;
 		const uint64_t now = perfdiag::nowNs();
 		auto &c = perfdiag::g_counters;
+		// An Idle call may block across an app transition. Never mix that
+		// elapsed background time into an active FPS window.
+		if (resume_frame::isPaused(epoch) || resume_frame::epoch() != epoch) {
+			c.reset(0);
+			c.lastFrameNs = 0;
+			return result;
+		}
+		const uint64_t idleNs = now - idleStart;
+		if (resumedFrame) {
+			spdlog::info("Resume frame: first Idle {:.2f}ms", static_cast<double>(idleNs) / 1.0e6);
+		}
+		if (c.lastFrameNs != 0 && idleStart >= c.lastFrameNs) {
+			c.gapMaxNs = std::max(c.gapMaxNs, idleStart - c.lastFrameNs);
+		}
+		c.idleMaxNs = std::max(c.idleMaxNs, idleNs);
 		if (c.lastFrameNs != 0) {
 			const uint64_t dt = now - c.lastFrameNs;
 			if (dt < 2000000000ULL && dt > c.frameMaxNs) {
@@ -414,19 +462,21 @@ DECL_HOOK(uint32_t, Idle, void *param, bool firstFrame)
 		}
 		c.lastFrameNs = now;
 		if (c.windowStartNs == 0) {
-			c.reset(now);
+			// Use the beginning of the first active frame, not its end.
+			c.windowStartNs = idleStart;
 		}
 		++c.frames;
 		const uint64_t elapsedNs = now - c.windowStartNs;
 		if (elapsedNs >= 5000000000ULL) {
-			if (largestObjId >= 0 && c.frames > 0) {
-				const int activeObjs = pObjPool->m_iObjectCount;
+			if (c.frames > 0) {
+				const int activeObjs = pObjPool ? pObjPool->m_iObjectCount : 0;
 				const double secs = static_cast<double>(elapsedNs) / 1.0e9;
 				const double invFrames = 1.0 / static_cast<double>(c.frames);
 				const double invFramesMs = invFrames / 1.0e6;
 				spdlog::info(
 					"[PerfDiag] fps={:.1f} frame(avg={:.2f}ms max={:.1f}ms) "
-					"cpu(game={:.2f}ms world={:.2f}ms objPool={:.2f}ms inBoundsRender={:.2f}ms oobRender={:.2f}ms) "
+					"cpu(game={:.2f}ms world={:.2f}ms objPool={:.2f}ms inBoundsRender={:.2f}ms oobRender={:.2f}ms stream={:.2f}ms streamMax={:.2f}ms net={:.2f}ms) "
+					"pacing(idleMax={:.2f}ms gapMax={:.2f}ms present={:.2f}ms presentMax={:.2f}ms) "
 					"draws(objsPool={} objRender/f={:.0f} oobDraw/f={:.0f}+{:.0f} atomic/f={:.0f}) "
 					"rays/f(vert={:.0f} los={:.0f} testLos={:.0f} bvh={:.0f} fg={:.0f} unaccelHi={:.0f}) "
 					"colModels/f(calls={:.0f} boxRej={:.0f} bvhRej={:.0f} native={:.0f})",
@@ -438,6 +488,13 @@ DECL_HOOK(uint32_t, Idle, void *param, bool firstFrame)
 					static_cast<double>(c.objPoolProcessNs) * invFramesMs,
 					static_cast<double>(c.inBoundsRenderNs) * invFramesMs,
 					static_cast<double>(c.oobRenderNs) * invFramesMs,
+					static_cast<double>(c.streamingNs) * invFramesMs,
+					static_cast<double>(c.streamingMaxNs) / 1.0e6,
+					static_cast<double>(c.networkNs) * invFramesMs,
+					static_cast<double>(c.idleMaxNs) / 1.0e6,
+					static_cast<double>(c.gapMaxNs) / 1.0e6,
+					static_cast<double>(c.presentNs) * invFramesMs,
+					static_cast<double>(c.presentMaxNs) / 1.0e6,
 					activeObjs,
 					static_cast<double>(c.objRenderCalls) * invFrames,
 					static_cast<double>(c.oobOpaqueDraws) * invFrames,
@@ -561,6 +618,9 @@ void InstallLifecycleHooks()
 	REG_HOOK(Boot, StartGameScreen_OnDeleteGame, StartGameScreen_OnDeleteGame, "Block singleplayer Delete Save in online session");
 	REG_HOOK(Boot, Render2dStuff, Render2dStuff, "ImGui HUD & SA-MP 2D overlay render");
 	REG_HOOK(Boot, Idle, Idle, "Main render frame & skipped-frame net pump");
+#if SAMP_ENABLE_PERF_DIAG
+	REG_HOOK(Boot, RwRasterShowRaster, Perf_RwRasterShowRaster, "PerfDiag RenderWare presentation timer");
+#endif
 	REG_HOOK_BL(Boot, addr::RwCameraEndUpdate_patch, "Idle.RwCameraEndUpdate", Idle_RwCameraEndUpdate_hook, &Idle_RwCameraEndUpdate_orig, "Render ImGui UI & HUD screenshot before RwCameraEndUpdate");
 	REG_HOOK(Boot, CGame_Process, CGame_Process, "Per-frame SA-MP client loop");
 }

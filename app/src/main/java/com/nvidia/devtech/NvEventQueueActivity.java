@@ -106,10 +106,11 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
     protected EGLContext eglContext = null;
     protected EGLConfig eglConfig = null;
 
-    protected SurfaceHolder cachedSurfaceHolder = null;
+    protected volatile SurfaceHolder cachedSurfaceHolder = null;
+    private volatile boolean surfaceReady = false;
     private int surfaceWidth = 0;
     private int surfaceHeight = 0;
-    protected boolean ResumeEventDone = false;
+    protected volatile boolean ResumeEventDone = false;
     private int fixedWidth = 0;
     private int fixedHeight = 0;
     private boolean HasGLExtensions = false;
@@ -118,7 +119,7 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
     private String glRenderer = null;
     private String glVersion = null;
     //private boolean GameIsFocused = false;
-    private boolean viewIsActive = false;
+    private volatile boolean viewIsActive = false;
 
     //private HeightProvider mHeightProvider = null;
 
@@ -628,8 +629,9 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
 
     public boolean InitEGLAndGLES2(int EGLVersion) {
         System.out.println("InitEGLAndGLES2");
-        if (this.cachedSurfaceHolder == null) {
-            System.out.println("InitEGLAndGLES2 failed, cachedSurfaceHolder is null");
+        SurfaceHolder holder = this.cachedSurfaceHolder;
+        if (!surfaceReady || holder == null || !holder.getSurface().isValid()) {
+            System.out.println("InitEGLAndGLES2: surface not ready");
             return false;
         }
         boolean eglInitialized = true;
@@ -657,13 +659,17 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         }
         if (eglInitialized) {
             System.out.println("Should we create a surface?");
-            if (!this.viewIsActive) {
+            if (!this.viewIsActive || eglSurface == null || eglSurface == EGL10.EGL_NO_SURFACE) {
                 System.out.println("Yes! Calling create surface");
-                createEGLSurface(this.cachedSurfaceHolder);
+                if (!createEGLSurface(holder)) {
+                    this.viewIsActive = false;
+                    return false;
+                }
+                this.viewIsActive = true;
+                // Preserve the engine's one-frame warmup only for a NEW surface.
+                this.SwapBufferSkip = 1;
                 System.out.println("Done creating surface");
             }
-            this.viewIsActive = true;
-            this.SwapBufferSkip = 1;
             return true;
         }
         System.out.println("initEGLAndGLES2 failed, core EGL init failure");
@@ -744,13 +750,21 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
                     });
                 }
 
+                surfaceReady = true;
+                // Publish actual current surface dimensions before the native
+                // resume event; do not send stale dimensions from the old surface.
+                android.graphics.Rect frame = holder.getSurfaceFrame();
+                if (frame.width() > 0 && frame.height() > 0) {
+                    surfaceWidth = frame.width();
+                    surfaceHeight = frame.height();
+                    setGameWindowSize(surfaceWidth, surfaceHeight);
+                }
                 if (!firstRun && ResumeEventDone) {
                     System.out.println("entering resumeEvent");
                     resumeEvent();
                     paused = false;
                     System.out.println("returned from resumeEvent");
                 }
-                setGameWindowSize(surfaceWidth, surfaceHeight);
             }
 
             /**
@@ -775,6 +789,7 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
             // @Override
             public void surfaceDestroyed(SurfaceHolder holder) {
                 System.out.println("systemInit.surfaceDestroyed");
+                surfaceReady = false;
                 viewIsActive = false;
                 pauseEvent();
                 paused = true;
@@ -786,7 +801,7 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
 
     public void DoResumeEvent() {
         new Thread(() -> {
-            while (NvEventQueueActivity.this.cachedSurfaceHolder == null) {
+            while (!NvEventQueueActivity.this.surfaceReady) {
                 NvEventQueueActivity.this.mSleep(1000);
             }
             Log.d("TAG", "Call from DoResumeEvent");
@@ -965,7 +980,12 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
 
     public boolean createEGLSurface(SurfaceHolder surfaceHolder) {
         this.eglSurface = this.egl.eglCreateWindowSurface(this.eglDisplay, this.eglConfig, surfaceHolder, (int[]) null);
-        Log.d("dfs", "eglCreateWindowSurface err: " + this.egl.eglGetError());
+        int error = this.egl.eglGetError();
+        Log.d("dfs", "eglCreateWindowSurface err: " + error);
+        if (this.eglSurface == null || this.eglSurface == EGL10.EGL_NO_SURFACE) {
+            this.eglSurface = null;
+            return false;
+        }
         int[] iArr = new int[1];
         this.egl.eglQuerySurface(this.eglDisplay, this.eglSurface, 12375, iArr);
         this.surfaceWidth = iArr[0];
@@ -974,7 +994,10 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         Log.d("dfs", "checking glVendor == null?");
         if (this.glVendor == null) {
             Log.d("dfs", "Making current and back");
-            makeCurrent();
+            if (!makeCurrent()) {
+                destroyEGLSurface();
+                return false;
+            }
             unMakeCurrent();
         }
         Log.d("dfs", "Done create EGL surface");
@@ -1015,6 +1038,8 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
         ranInit = false;
         eglConfig = null;
 
+        surfaceReady = false;
+        viewIsActive = false;
         cachedSurfaceHolder = null;
         surfaceWidth = 0;
         surfaceHeight = 0;
@@ -1036,8 +1061,8 @@ public abstract class NvEventQueueActivity extends AppCompatActivity implements 
             System.out.println("swapBuffer wait");
             return true;
         }
-        if (eglSurface == null) {
-            System.out.println("eglSurface is NULL");
+        if (!surfaceReady || eglSurface == null || eglSurface == EGL10.EGL_NO_SURFACE) {
+            System.out.println("eglSurface is NULL or not ready");
             return false;
         } else if (!egl.eglSwapBuffers(eglDisplay, eglSurface)) {
             System.out.println("eglSwapBufferrr: " + egl.eglGetError());

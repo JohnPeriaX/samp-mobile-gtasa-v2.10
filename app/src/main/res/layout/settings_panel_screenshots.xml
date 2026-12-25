@@ -11,7 +11,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/launcher_card"
+        android:background="@drawable/classic_launcher_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="@dimen/_10sdp">
@@ -22,7 +22,7 @@
             android:layout_weight="1"
             android:tag="theme_accent_text"
             android:text="@string/ui_settings_panel_screenshots_001"
-            android:textColor="@color/launcher_accent"
+            android:textColor="@color/classic_launcher_accent"
             android:textSize="@dimen/_9ssp"
             android:textStyle="bold" />
 
@@ -31,11 +31,11 @@
             android:layout_width="wrap_content"
             android:layout_height="@dimen/_26sdp"
             android:layout_marginEnd="@dimen/_6sdp"
-            android:background="@drawable/launcher_btn_primary"
+            android:background="@drawable/classic_launcher_btn_primary"
             android:gravity="center"
             android:paddingHorizontal="@dimen/_10sdp"
             android:text="@string/ui_settings_panel_screenshots_003"
-            android:textColor="@color/launcher_on_accent"
+            android:textColor="@color/classic_launcher_on_accent"
             android:textSize="@dimen/_8ssp"
             android:textStyle="bold" />
 
@@ -43,11 +43,11 @@
             android:id="@+id/btn_ss_mode_game"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/_26sdp"
-            android:background="@drawable/launcher_btn_outline"
+            android:background="@drawable/classic_launcher_btn_outline"
             android:gravity="center"
             android:paddingHorizontal="@dimen/_10sdp"
             android:text="@string/ui_settings_panel_screenshots_004"
-            android:textColor="@color/launcher_text"
+            android:textColor="@color/classic_launcher_text"
             android:textSize="@dimen/_8ssp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -58,7 +58,7 @@
         android:layout_height="0dp"
         android:layout_marginTop="@dimen/_8sdp"
         android:layout_weight="1"
-        android:background="@drawable/launcher_card"
+        android:background="@drawable/classic_launcher_card"
         android:orientation="vertical"
         android:padding="@dimen/_10sdp">
 
@@ -74,7 +74,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/ui_settings_panel_screenshots_005"
-                android:textColor="@color/launcher_text_dim"
+                android:textColor="@color/classic_launcher_text_dim"
                 android:textSize="@dimen/_8ssp" />
 
             <TextView
@@ -82,12 +82,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="@dimen/_22sdp"
                 android:layout_marginEnd="@dimen/_6sdp"
-                android:background="@drawable/launcher_btn_outline"
+                android:background="@drawable/classic_launcher_btn_outline"
                 android:gravity="center"
                 android:paddingHorizontal="@dimen/_9sdp"
                 android:tag="theme_accent_text"
                 android:text="@string/ui_settings_panel_screenshots_006"
-                android:textColor="@color/launcher_accent"
+                android:textColor="@color/classic_launcher_accent"
                 android:textSize="@dimen/_7ssp"
                 android:textStyle="bold" />
 
@@ -109,7 +109,7 @@
             android:layout_height="1dp"
             android:layout_marginTop="@dimen/_6sdp"
             android:layout_marginBottom="@dimen/_4sdp"
-            android:background="@color/ui_hairline" />
+            android:background="@color/classic_ui_hairline" />
 
         <TextView
             android:id="@+id/tv_screenshots_empty"
@@ -119,7 +119,7 @@
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:text="@string/ui_settings_panel_screenshots_008"
-            android:textColor="@color/launcher_text_dim"
+            android:textColor="@color/classic_launcher_text_dim"
             android:textSize="@dimen/_8ssp" />
 
         <androidx.recyclerview.widget.RecyclerView

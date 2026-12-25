@@ -1,6 +1,7 @@
 #include "Keyboard.h"
 #include "../UI.h"
 #include "../UISettings.h"
+#include "../TouchHud/TouchHudTheme.h"
 #include "../TouchHud/TouchHud.h"
 #include "../../Client.h"
 #include "../../Game/Game.h"
@@ -219,15 +220,22 @@ void KeyboardInput::draw(ImGuiRenderer* renderer)
 	float divLinePosY = (absolutePosition().y + size().y) - UISettings::outlineSize();
 	float font_sz = UISettings::fontSize();
 
+	const ImVec2 clipMin = absolutePosition();
+	const float endX = ImMax(clipMin.x, m_buttonSlash->absolutePosition().x - UISettings::padding());
+	renderer->pushClipRect(clipMin, ImVec2(endX, divLinePosY), true);
 	if (!pUI->keyboard()->hiddenInput()) {
 		renderer->drawText(absolutePosition() + ImVec2(UISettings::padding(), (height() - font_sz) / 2), ImColor(1.0f, 1.0f, 1.0f), m_caption, false, font_sz);
 	}
 	else {
-		std::string hiddenCaption(m_caption.size(), '*');
+		// Reuse storage for masked input; never render the original password.
+		static thread_local std::string hiddenCaption;
+		if (hiddenCaption.size() != m_caption.size()) hiddenCaption.assign(m_caption.size(), '*');
 		renderer->drawText(absolutePosition() + ImVec2(UISettings::padding(), (height() - font_sz) / 2), ImColor(1.0f, 1.0f, 1.0f), hiddenCaption, false, font_sz);
 	}
 
-	renderer->drawLine(ImVec2(absolutePosition().x, divLinePosY), ImVec2(absolutePosition().x + size().x, divLinePosY), UISettings::buttonFocusedColor(), UISettings::outlineSize());
+	renderer->popClipRect();
+	const auto pal = TouchHud::LauncherPalette::current();
+	renderer->drawLine(ImVec2(absolutePosition().x, divLinePosY), ImVec2(absolutePosition().x + size().x, divLinePosY), ImColor(TouchHud::rgba(pal.accent, 0.85f)), UISettings::outlineSize());
 
 	Widget::draw(renderer);
 }
@@ -294,9 +302,11 @@ KeyboardLayout::Row::Key::Key(ExtendedKey extended_key)
 
 void KeyboardLayout::Row::Key::draw(ImGuiRenderer* renderer)
 {
-	if (focused() && !pUI->keyboard()->hiddenInput()) {
-		renderer->drawRect(absolutePosition(), absolutePosition() + size(), UISettings::buttonFocusedColor(), true);
-	}
+	const float gap = ImMin(2.0f, ImMin(width(), height()) * 0.05f);
+	const ImVec2 inset(gap, gap);
+	const bool highlight = focused() && !pUI->keyboard()->hiddenInput();
+	renderer->drawRect(absolutePosition() + inset, absolutePosition() + size() - inset,
+		highlight ? UISettings::buttonFocusedColor() : UISettings::buttonColor(), true, 1.0f, 4.0f);
 
 	switch (m_extendedKey) {
 		case ExtendedKey::SHIFT_ON:

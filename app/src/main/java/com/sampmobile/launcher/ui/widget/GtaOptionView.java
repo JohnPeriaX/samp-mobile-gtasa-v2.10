@@ -19,7 +19,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 
 import com.sampmobile.launcher.R;
-import com.sampmobile.launcher.utils.LauncherThemeManager;
+import com.sampmobile.launcher.utils.ClassicLauncherThemeManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,8 +49,8 @@ public class GtaOptionView extends LinearLayout {
         super(context, attrs);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        setBackgroundResource(R.drawable.launcher_input_bg);
-        accentColor = LauncherThemeManager.getAccentColor(context);
+        setBackgroundResource(R.drawable.classic_launcher_input_bg);
+        accentColor = ClassicLauncherThemeManager.getAccentColor(context);
 
         prev = makeArrow(R.drawable.ic_chevron_left);
         next = makeArrow(R.drawable.ic_chevron_right);
@@ -59,7 +59,7 @@ public class GtaOptionView extends LinearLayout {
         label.setGravity(Gravity.CENTER);
         label.setSingleLine(true);
         label.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        label.setTextColor(context.getColor(R.color.launcher_text));
+        label.setTextColor(context.getColor(R.color.classic_launcher_text));
         label.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(com.intuit.ssp.R.dimen._8ssp));
         label.setTypeface(Typeface.DEFAULT_BOLD);
 
@@ -126,7 +126,7 @@ public class GtaOptionView extends LinearLayout {
         popup.setAnchorView(this);
         popup.setModal(true);
         popup.setWidth(Math.max(getWidth(), getResources().getDimensionPixelSize(com.intuit.sdp.R.dimen._120sdp)));
-        popup.setBackgroundDrawable(ctx.getDrawable(R.drawable.ui_popup_bg));
+        popup.setBackgroundDrawable(ctx.getDrawable(R.drawable.classic_ui_popup_bg));
         popup.setVerticalOffset(getResources().getDimensionPixelSize(com.intuit.sdp.R.dimen._3sdp));
         if (items.size() > MAX_VISIBLE_ROWS) {
             // long lists scroll inside a compact sheet instead of running off the landscape screen
@@ -140,7 +140,7 @@ public class GtaOptionView extends LinearLayout {
             public View getView(int position, View convertView, @NonNull ViewGroup parent) {
                 TextView tv = (TextView) super.getView(position, convertView, parent);
                 boolean current = position == index;
-                tv.setTextColor(current ? accentColor : ctx.getColor(R.color.launcher_text));
+                tv.setTextColor(current ? accentColor : ctx.getColor(R.color.classic_launcher_text));
                 tv.setTypeface(current ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
                 return tv;
             }
