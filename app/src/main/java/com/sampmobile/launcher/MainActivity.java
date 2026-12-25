@@ -540,7 +540,7 @@ public class MainActivity extends AppCompatActivity
     }
 
     private String activeFilterSummary() {
-        boolean englishUi = I18n.isEnglish() || I18n.isThai();
+        boolean englishUi = !LocaleManager.LANG_ZH.equals(I18n.language());
         if (currentTab == ServerAdapter.MODE_REGIONAL) {
             Set<String> ccs = serverAdapter.getRegionalCountries();
             if (ccs.isEmpty()) return "";
@@ -633,7 +633,7 @@ public class MainActivity extends AppCompatActivity
         serverSubfilterBar.setVisibility(View.VISIBLE);
         serverSubfilterDivider.setVisibility(View.VISIBLE);
 
-        boolean englishUi = I18n.isEnglish() || I18n.isThai();
+        boolean englishUi = !LocaleManager.LANG_ZH.equals(I18n.language());
         int accentColor = LauncherThemeManager.getAccentColor(this);
         int activeTextColor = getColor(R.color.launcher_text);
         int dimTextColor = getColor(R.color.launcher_text_dim);
@@ -772,7 +772,7 @@ public class MainActivity extends AppCompatActivity
         boolean regional = currentTab == ServerAdapter.MODE_REGIONAL;
         if (!regional && currentTab != ServerAdapter.MODE_INTERNET) return;
 
-        boolean englishUi = I18n.isEnglish() || I18n.isThai();
+        boolean englishUi = !LocaleManager.LANG_ZH.equals(I18n.language());
         int totalVerified = serverAdapter.countVerifiedDirectoryServers();
 
         if (regional) {

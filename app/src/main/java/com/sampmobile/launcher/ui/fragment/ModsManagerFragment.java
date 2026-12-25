@@ -144,7 +144,7 @@ public class ModsManagerFragment extends Fragment implements LauncherThemeManage
 
         modsContent = v.findViewById(R.id.mods_content);
         GtaTabStrip modTabs = v.findViewById(R.id.mod_tabs);
-        modTabs.setTabs("Modloader", I18n.tr("AML 插件"), I18n.tr("JPatch 补丁"), "MonetLoader", I18n.tr("CLEO 脚本"));
+        modTabs.setTabs("Modloader", I18n.tr("AML 插件"), I18n.tr("JPatch 补丁"));
         modTabs.setOnTabSelectedListener((index, reselected) -> {
             if (reselected) {
                 invalidateTabCache(currentTab);

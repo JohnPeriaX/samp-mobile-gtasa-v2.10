@@ -155,6 +155,7 @@ struct CustomKeyOption {
 	uint32_t bit;
 	const char* enLabel;
 	const char* zhLabel;
+	const char* ruLabel;
 };
 
 constexpr size_t kCustomDirKeyCount = 4;
@@ -163,46 +164,47 @@ constexpr size_t kCustomTotalKeyCount = kCustomDirKeyCount + kCustomFuncKeyCount
 
 constexpr CustomKeyOption kCustomKeyGrid[kCustomTotalKeyCount] = {
 	// 0..3: Directional keys (W / S / A / D)
-	{touch_hud::kComboDirUp,                       "W Up",    "W 上"},
-	{touch_hud::kComboDirDown,                     "S Down",  "S 下"},
-	{touch_hud::kComboDirLeft,                     "A Left",  "A 左"},
-	{touch_hud::kComboDirRight,                    "D Right", "D 右"},
+	{touch_hud::kComboDirUp,                       "W Up",    "W 上", "W вверх"},
+	{touch_hud::kComboDirDown,                     "S Down",  "S 下", "S вниз"},
+	{touch_hud::kComboDirLeft,                     "A Left",  "A 左", "A влево"},
+	{touch_hud::kComboDirRight,                    "D Right", "D 右", "D вправо"},
 	// 4..9: High-frequency RP keys
-	{touch_hud::keyBit(touch_hud::SampKey::Walk),            "ALT",   "ALT"},
-	{touch_hud::keyBit(touch_hud::SampKey::Yes),             "Y",     "Y"},
-	{touch_hud::keyBit(touch_hud::SampKey::No),              "N",     "N"},
-	{touch_hud::keyBit(touch_hud::SampKey::CtrlBack),        "H",     "H"},
-	{touch_hud::keyBit(touch_hud::SampKey::SecondaryAttack), "F",     "F"},
-	{touch_hud::keyBit(touch_hud::SampKey::Action),          "TAB",   "TAB"},
+	{touch_hud::keyBit(touch_hud::SampKey::Walk),            "ALT",   "ALT", "ALT"},
+	{touch_hud::keyBit(touch_hud::SampKey::Yes),             "Y",     "Y", "Y"},
+	{touch_hud::keyBit(touch_hud::SampKey::No),              "N",     "N", "N"},
+	{touch_hud::keyBit(touch_hud::SampKey::CtrlBack),        "H",     "H", "H"},
+	{touch_hud::keyBit(touch_hud::SampKey::SecondaryAttack), "F",     "F", "F"},
+	{touch_hud::keyBit(touch_hud::SampKey::Action),          "TAB",   "TAB", "TAB"},
 	// 10..15: Movement & combat actions
-	{touch_hud::keyBit(touch_hud::SampKey::Sprint),          "SPACE", "空格 跑"},
-	{touch_hud::keyBit(touch_hud::SampKey::Jump),            "SHIFT", "Shift 跳"},
-	{touch_hud::keyBit(touch_hud::SampKey::Crouch),          "C",     "C 蹲"},
-	{touch_hud::keyBit(touch_hud::SampKey::Fire),            "FIRE",  "开火"},
-	{touch_hud::keyBit(touch_hud::SampKey::Handbrake),       "AIM",   "瞄准"},
-	{touch_hud::keyBit(touch_hud::SampKey::Submission),      "2",     "2 键"},
+	{touch_hud::keyBit(touch_hud::SampKey::Sprint),          "SPACE", "空格 跑", "Пробел бег"},
+	{touch_hud::keyBit(touch_hud::SampKey::Jump),            "SHIFT", "Shift 跳", "Shift прыжок"},
+	{touch_hud::keyBit(touch_hud::SampKey::Crouch),          "C",     "C 蹲", "C присесть"},
+	{touch_hud::keyBit(touch_hud::SampKey::Fire),            "FIRE",  "开火", "Огонь"},
+	{touch_hud::keyBit(touch_hud::SampKey::Handbrake),       "AIM",   "瞄准", "Прицел"},
+	{touch_hud::keyBit(touch_hud::SampKey::Submission),      "2",     "2 键", "2"},
 	// 16..21: Camera look & numpad
-	{touch_hud::keyBit(touch_hud::SampKey::LookLeft),        "Q",     "Q 左看"},
-	{touch_hud::keyBit(touch_hud::SampKey::LookRight),       "E",     "E 右看"},
-	{touch_hud::keyBit(touch_hud::SampKey::AnalogUp),        "Num8",  "Num8"},
-	{touch_hud::keyBit(touch_hud::SampKey::AnalogDown),      "Num2",  "Num2"},
-	{touch_hud::keyBit(touch_hud::SampKey::AnalogLeft),      "Num4",  "Num4"},
-	{touch_hud::keyBit(touch_hud::SampKey::AnalogRight),     "Num6",  "Num6"},
+	{touch_hud::keyBit(touch_hud::SampKey::LookLeft),        "Q",     "Q 左看", "Q взгляд влево"},
+	{touch_hud::keyBit(touch_hud::SampKey::LookRight),       "E",     "E 右看", "E взгляд вправо"},
+	{touch_hud::keyBit(touch_hud::SampKey::AnalogUp),        "Num8",  "Num8", "Num8"},
+	{touch_hud::keyBit(touch_hud::SampKey::AnalogDown),      "Num2",  "Num2", "Num2"},
+	{touch_hud::keyBit(touch_hud::SampKey::AnalogLeft),      "Num4",  "Num4", "Num4"},
+	{touch_hud::keyBit(touch_hud::SampKey::AnalogRight),     "Num6",  "Num6", "Num6"},
 };
 
 struct QuickCmdChip {
 	const char* labelEn;
 	const char* labelZh;
+	const char* labelRu;
 	const char* cmd;
 };
 
 constexpr QuickCmdChip kQuickCmdChips[6] = {
-	{"Bag",    "背包", "/inv"},
-	{"Engine", "引擎", "/engine"},
-	{"Lock",   "锁车", "/lock"},
-	{"Stats",  "状态", "/stats"},
-	{"Anim",   "动作", "/animlist"},
-	{"Help",   "帮助", "/help"},
+	{"Bag",    "背包", "Инвентарь", "/inv"},
+	{"Engine", "引擎", "Двигатель", "/engine"},
+	{"Lock",   "锁车", "Замок", "/lock"},
+	{"Stats",  "状态", "Статистика", "/stats"},
+	{"Anim",   "动作", "Анимации", "/animlist"},
+	{"Help",   "帮助", "Помощь", "/help"},
 };
 
 std::string trimAsciiWhitespace(std::string_view sv)
@@ -257,36 +259,36 @@ constexpr CustomTemplate kCustomTemplates[] = {
 const char* controlDisplayName(touch_hud::ControlId id)
 {
 	switch (id) {
-		case touch_hud::ControlId::Joystick:       return L10N("Move Stick", "移动摇杆");
-		case touch_hud::ControlId::FireRight:      return L10N("Right Fire (Drag Aim)", "右开火 (拖动跟枪)");
-		case touch_hud::ControlId::FireLeft:       return L10N("Left Fixed Fire", "左固定开火");
-		case touch_hud::ControlId::Aim:            return L10N("Aim / Scope / Block", "瞄准 / 开镜 / 格挡");
-		case touch_hud::ControlId::Sprint:         return L10N("Sprint (Space)", "疾跑 (Space)");
-		case touch_hud::ControlId::Jump:           return L10N("Jump (LShift)", "跳跃 (Shift)");
-		case touch_hud::ControlId::Crouch:         return L10N("Crouch (C)", "蹲下 (C)");
-		case touch_hud::ControlId::InteractF:      return L10N("Interact / Car (F)", "交互 / 上车 (F)");
-		case touch_hud::ControlId::PassengerG:     return L10N("Passenger (G)", "副驾驶 (G)");
-		case touch_hud::ControlId::WeaponPrevQ:    return L10N("Prev Weapon", "切枪左");
-		case touch_hud::ControlId::WeaponNextE:    return L10N("Next Weapon", "切枪右");
-		case touch_hud::ControlId::CamZoom:        return L10N("Cam Distance", "视角距离");
-		case touch_hud::ControlId::RpStrip:        return L10N("RP Action Strip", "RP 拓展按键条");
-		case touch_hud::ControlId::VehSteerLeft:   return L10N("Steer Left", "载具左转");
-		case touch_hud::ControlId::VehSteerRight:  return L10N("Steer Right", "载具右转");
-		case touch_hud::ControlId::VehJoystick:    return L10N("Vehicle Stick", "载具摇杆");
-		case touch_hud::ControlId::VehAccel:       return L10N("Gas (W)", "油门 (W)");
-		case touch_hud::ControlId::VehBrake:       return L10N("Brake / Rev (S)", "刹车 / 倒车 (S)");
-		case touch_hud::ControlId::VehHandbrake:   return L10N("Handbrake / Drift", "手刹 / 漂移");
-		case touch_hud::ControlId::VehFire:        return L10N("Vehicle Fire / Nitro", "载具开火 / 氮气");
-		case touch_hud::ControlId::VehHorn:        return L10N("Horn / Hydra Jet (H)", "喇叭 / 战斗机喷口 (H)");
-		case touch_hud::ControlId::VehLookLeftQ:   return L10N("Look Left / Yaw L", "左看 / 飞机左旋");
-		case touch_hud::ControlId::VehLookRightE:  return L10N("Look Right / Yaw R", "右看 / 飞机右旋");
-		case touch_hud::ControlId::VehExitF:       return L10N("Exit Vehicle (F)", "下车 (F)");
-		case touch_hud::ControlId::VehSubMission2: return L10N("Sub / Gear (2)", "副任务 / 起落架 (2)");
-		case touch_hud::ControlId::VehDriveBy:     return L10N("Passenger Drive-By", "副驾探头射击");
-		case touch_hud::ControlId::VehPitchUp:     return L10N("Pitch Up / Wheelie", "俯仰上 / 特技压头");
-		case touch_hud::ControlId::VehPitchDown:   return L10N("Pitch Down / Wheelie", "俯仰下 / 翘头特技");
-		case touch_hud::ControlId::VehFlare:       return L10N("Hydra Flares", "战斗机干扰弹 (白光弹)");
-		case touch_hud::ControlId::VehCamToggle:   return L10N("Vehicle Cam", "载具视角");
+		case touch_hud::ControlId::Joystick:       return L10N("Move Stick", "移动摇杆", "Джойстик ходьбы");
+		case touch_hud::ControlId::FireRight:      return L10N("Right Fire (Drag Aim)", "右开火 (拖动跟枪)", "Огонь справа (тяни — прицел)");
+		case touch_hud::ControlId::FireLeft:       return L10N("Left Fixed Fire", "左固定开火", "Огонь слева");
+		case touch_hud::ControlId::Aim:            return L10N("Aim / Scope / Block", "瞄准 / 开镜 / 格挡", "Прицел / оптика / блок");
+		case touch_hud::ControlId::Sprint:         return L10N("Sprint (Space)", "疾跑 (Space)", "Бег (Space)");
+		case touch_hud::ControlId::Jump:           return L10N("Jump (LShift)", "跳跃 (Shift)", "Прыжок (LShift)");
+		case touch_hud::ControlId::Crouch:         return L10N("Crouch (C)", "蹲下 (C)", "Присесть (C)");
+		case touch_hud::ControlId::InteractF:      return L10N("Interact / Car (F)", "交互 / 上车 (F)", "Действие / сесть (F)");
+		case touch_hud::ControlId::PassengerG:     return L10N("Passenger (G)", "副驾驶 (G)", "Пассажир (G)");
+		case touch_hud::ControlId::WeaponPrevQ:    return L10N("Prev Weapon", "切枪左", "Пред. оружие");
+		case touch_hud::ControlId::WeaponNextE:    return L10N("Next Weapon", "切枪右", "След. оружие");
+		case touch_hud::ControlId::CamZoom:        return L10N("Cam Distance", "视角距离", "Дальность камеры");
+		case touch_hud::ControlId::RpStrip:        return L10N("RP Action Strip", "RP 拓展按键条", "Панель RP");
+		case touch_hud::ControlId::VehSteerLeft:   return L10N("Steer Left", "载具左转", "Руль влево");
+		case touch_hud::ControlId::VehSteerRight:  return L10N("Steer Right", "载具右转", "Руль вправо");
+		case touch_hud::ControlId::VehJoystick:    return L10N("Vehicle Stick", "载具摇杆", "Джойстик транспорта");
+		case touch_hud::ControlId::VehAccel:       return L10N("Gas (W)", "油门 (W)", "Газ (W)");
+		case touch_hud::ControlId::VehBrake:       return L10N("Brake / Rev (S)", "刹车 / 倒车 (S)", "Тормоз / назад (S)");
+		case touch_hud::ControlId::VehHandbrake:   return L10N("Handbrake / Drift", "手刹 / 漂移", "Ручник / дрифт");
+		case touch_hud::ControlId::VehFire:        return L10N("Vehicle Fire / Nitro", "载具开火 / 氮气", "Огонь / нитро");
+		case touch_hud::ControlId::VehHorn:        return L10N("Horn / Hydra Jet (H)", "喇叭 / 战斗机喷口 (H)", "Сигнал / сопло Hydra (H)");
+		case touch_hud::ControlId::VehLookLeftQ:   return L10N("Look Left / Yaw L", "左看 / 飞机左旋", "Взгляд влево / рыск. L");
+		case touch_hud::ControlId::VehLookRightE:  return L10N("Look Right / Yaw R", "右看 / 飞机右旋", "Взгляд вправо / рыск. R");
+		case touch_hud::ControlId::VehExitF:       return L10N("Exit Vehicle (F)", "下车 (F)", "Выйти (F)");
+		case touch_hud::ControlId::VehSubMission2: return L10N("Sub / Gear (2)", "副任务 / 起落架 (2)", "Доп. миссия / шасси (2)");
+		case touch_hud::ControlId::VehDriveBy:     return L10N("Passenger Drive-By", "副驾探头射击", "Стрельба пассажира");
+		case touch_hud::ControlId::VehPitchUp:     return L10N("Pitch Up / Wheelie", "俯仰上 / 特技压头", "Тангаж вверх / вилли");
+		case touch_hud::ControlId::VehPitchDown:   return L10N("Pitch Down / Wheelie", "俯仰下 / 翘头特技", "Тангаж вниз / вилли");
+		case touch_hud::ControlId::VehFlare:       return L10N("Hydra Flares", "战斗机干扰弹 (白光弹)", "Ловушки Hydra");
+		case touch_hud::ControlId::VehCamToggle:   return L10N("Vehicle Cam", "载具视角", "Камера транспорта");
 		default: return "Control";
 	}
 }
@@ -651,7 +653,7 @@ PostAction executeAction(int id)
 					b.actionType = touch_hud::CustomActionType::ChatCommand;
 					ensureSlotPlaced(b, g_ed.selCustomIdx);
 					b.setCommand(chip.cmd);
-					b.setLabel(L10N(chip.labelEn, chip.labelZh));
+					b.setLabel(L10N(chip.labelEn, chip.labelZh, chip.labelRu));
 					g_ed.selKind = SelKind::Custom;
 				}
 			}
@@ -1027,8 +1029,8 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 		dl->AddRectFilled(ImVec2(0, 0), ImVec2(W, bannerH), rgba(LauncherPalette::kSurface, 0.96f));
 		dl->AddRectFilled(ImVec2(0, 0), ImVec2(W, 2.5f), rgba(pal.accent, 0.95f));
 		const char* prompt = (g_ed.textEditTarget == TextEditTarget::CustomCommand)
-			? L10N("Typing Custom Command — press Send on keyboard to apply", "正在输入自定义指令 —— 输入完成后点键盘发送即可生效")
-			: L10N("Typing Custom Button Label — press Send on keyboard to apply", "正在输入按钮名称 —— 输入完成后点键盘发送即可生效");
+			? L10N("Typing Custom Command — press Send on keyboard to apply", "正在输入自定义指令 —— 输入完成后点键盘发送即可生效", "Ввод своей команды — нажмите «Отправить» на клавиатуре")
+			: L10N("Typing Custom Button Label — press Send on keyboard to apply", "正在输入按钮名称 —— 输入完成后点键盘发送即可生效", "Ввод названия кнопки — нажмите «Отправить» на клавиатуре");
 		drawCenteredText(dl, font, uiFont * 0.98f, ImVec2(W * 0.5f, bannerH * 0.5f), prompt, rgba(pal.accentBright, 1.0f));
 		return;
 	}
@@ -1119,7 +1121,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 			dl->AddRect(ImVec2(rpBounds.x, rpBounds.y), ImVec2(rpBounds.x + rpBounds.w, rpBounds.y + rpBounds.h), bd, 9.0f, ImDrawCornerFlags_All, selected ? 2.6f : 1.4f);
 			drawCenteredText(dl, font, uiFont * 0.92f,
 				ImVec2(rpBounds.x + rpBounds.w * 0.5f, rpBounds.y + rpBounds.h * 0.5f),
-				L10N("RP Strip: Y  N  ALT  H  TAB  2  Num  ESC  F8", "RP按键条: Y  N  ALT  H  TAB  2  Num  ESC  F8"),
+				L10N("RP Strip: Y  N  ALT  H  TAB  2  Num  ESC  F8", "RP按键条: Y  N  ALT  H  TAB  2  Num  ESC  F8", "Панель RP: Y  N  ALT  H  TAB  2  Num  ESC  F8"),
 				rgba(selected ? pal.accentBright : LauncherPalette::kTextPrimary, alpha));
 		}
 	}
@@ -1165,13 +1167,13 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 			case touch_hud::ControlId::VehSteerLeft:   shortLbl = "<"; break;
 			case touch_hud::ControlId::VehSteerRight:  shortLbl = ">"; break;
 			case touch_hud::ControlId::VehJoystick:    shortLbl = "V-JOY"; break;
-			case touch_hud::ControlId::VehAccel:       shortLbl = L10N("GAS", "油门"); break;
-			case touch_hud::ControlId::VehBrake:       shortLbl = L10N("BRK", "刹车"); break;
-			case touch_hud::ControlId::VehHandbrake:   shortLbl = L10N("DRIFT", "手刹"); break;
-			case touch_hud::ControlId::VehFire:        shortLbl = L10N("FIRE", "开火"); break;
-			case touch_hud::ControlId::VehHorn:        shortLbl = L10N("HORN", "喇叭"); break;
-			case touch_hud::ControlId::VehLookLeftQ:   shortLbl = L10N("L-LOOK", "左看"); break;
-			case touch_hud::ControlId::VehLookRightE:  shortLbl = L10N("R-LOOK", "右看"); break;
+			case touch_hud::ControlId::VehAccel:       shortLbl = L10N("GAS", "油门", "ГАЗ"); break;
+			case touch_hud::ControlId::VehBrake:       shortLbl = L10N("BRK", "刹车", "ТОРМ"); break;
+			case touch_hud::ControlId::VehHandbrake:   shortLbl = L10N("DRIFT", "手刹", "ДРИФТ"); break;
+			case touch_hud::ControlId::VehFire:        shortLbl = L10N("FIRE", "开火", "ОГОНЬ"); break;
+			case touch_hud::ControlId::VehHorn:        shortLbl = L10N("HORN", "喇叭", "СИГН"); break;
+			case touch_hud::ControlId::VehLookLeftQ:   shortLbl = L10N("L-LOOK", "左看", "←ВЗГЛ"); break;
+			case touch_hud::ControlId::VehLookRightE:  shortLbl = L10N("R-LOOK", "右看", "ВЗГЛ→"); break;
 			case touch_hud::ControlId::VehExitF:       shortLbl = "F"; break;
 			case touch_hud::ControlId::VehSubMission2: shortLbl = "2"; break;
 			case touch_hud::ControlId::VehDriveBy:     shortLbl = "DB"; break;
@@ -1210,7 +1212,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 	// 2b. Floating Joystick Zone draggable handle pill (drawn above controls so it stays clearly grabbable)
 	if (g_ed.joyZoneVisible && g_ed.subPanel == SubPanel::None) {
 		char zoneLbl[48];
-		std::snprintf(zoneLbl, sizeof(zoneLbl), L10N("< Joy Zone %.0f%% >", "◀ 摇杆区 %.0f%% ▶"),
+		std::snprintf(zoneLbl, sizeof(zoneLbl), L10N("< Joy Zone %.0f%% >", "◀ 摇杆区 %.0f%% ▶", "< Зона джойстика %.0f%% >"),
 			static_cast<double>(joyZoneFrac * 100.0f));
 		const float pillFont = uiFont * 0.86f;
 		const ImVec2 txtSz = font->CalcTextSizeA(pillFont, FLT_MAX, 0.0f, zoneLbl);
@@ -1252,28 +1254,28 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 
 	// Solid emerald Save, coral-tinted Cancel, surface2 Reset
 	drawButton(dl, font, g_ed.buttons, {W - pad - saveW, btnY, saveW, btnH}, kActSave,
-		L10N("Save", "保存生效"),
+		L10N("Save", "保存生效", "Сохранить"),
 		rgba(LauncherPalette::kGood, 0.94f), rgba(LauncherPalette::kGood, 1.0f),
 		rgba(LauncherPalette::kOnAccentDk, 1.0f), uiFont * 0.94f);
 	drawButton(dl, font, g_ed.buttons, {W - pad - saveW - gap - canW, btnY, canW, btnH}, kActCancel,
-		L10N("Cancel", "取消"),
+		L10N("Cancel", "取消", "Отмена"),
 		rgba(LauncherPalette::kDanger, 0.22f), rgba(LauncherPalette::kDanger, 0.85f),
 		rgba(LauncherPalette::kDanger, 1.0f), uiFont * 0.90f);
 	drawButton(dl, font, g_ed.buttons, {W - pad - saveW - gap * 2.0f - canW - rstW, btnY, rstW, btnH}, kActReset,
-		L10N("Reset", "重置"),
+		L10N("Reset", "重置", "Сброс"),
 		rgba(LauncherPalette::kSurface2, 0.95f), rgba(255, 255, 255, 0.16f),
 		rgba(LauncherPalette::kTextDim, 1.0f), uiFont * 0.90f);
 
 	// Left-aligned tabs & tools (auto-scaled to fit cleanly within rightZoneX)
 	struct TopTabDef { float weight; int actId; const char* lbl; bool active; };
 	const TopTabDef leftTabs[7] = {
-		{1.05f, kActPageFoot,      L10N("On-Foot", "步行布局"),   g_ed.page == EditorPage::OnFoot},
-		{1.05f, kActPageVeh,       L10N("Vehicle", "载具布局"),   g_ed.page == EditorPage::InVehicle},
-		{0.96f, kActPresetRp,      L10N("RP Preset", "RP预设"),   g_ed.draft.activePreset == touch_hud::PresetId::RoleplayHeavy},
-		{1.02f, kActPresetPubg,    L10N("PUBG", "PUBG竞技"),      g_ed.draft.activePreset == touch_hud::PresetId::PubgCompetitive},
-		{0.98f, kActPresetMinimal, L10N("Minimal", "两指极简"),   g_ed.draft.activePreset == touch_hud::PresetId::TwoFingerMinimal},
-		{1.08f, kActTogglePrefs,   L10N("Settings", "手感偏好"),  g_ed.subPanel == SubPanel::Prefs},
-		{1.14f, kActToggleCustom,  L10N("+Custom", "+自定义键"),  g_ed.subPanel == SubPanel::CustomButtons},
+		{1.05f, kActPageFoot,      L10N("On-Foot", "步行布局", "Пешком"),   g_ed.page == EditorPage::OnFoot},
+		{1.05f, kActPageVeh,       L10N("Vehicle", "载具布局", "Транспорт"),   g_ed.page == EditorPage::InVehicle},
+		{0.96f, kActPresetRp,      L10N("RP Preset", "RP预设", "RP-пресет"),   g_ed.draft.activePreset == touch_hud::PresetId::RoleplayHeavy},
+		{1.02f, kActPresetPubg,    L10N("PUBG", "PUBG竞技", "PUBG"),      g_ed.draft.activePreset == touch_hud::PresetId::PubgCompetitive},
+		{0.98f, kActPresetMinimal, L10N("Minimal", "两指极简", "Минимум"),   g_ed.draft.activePreset == touch_hud::PresetId::TwoFingerMinimal},
+		{1.08f, kActTogglePrefs,   L10N("Settings", "手感偏好", "Настройки"),  g_ed.subPanel == SubPanel::Prefs},
+		{1.14f, kActToggleCustom,  L10N("+Custom", "+自定义键", "+Своя"),  g_ed.subPanel == SubPanel::CustomButtons},
 	};
 	const float availLeftW = std::max(320.0f, rightZoneX - pad - gap * 6.0f);
 	constexpr float kTotalWeight = 1.05f + 1.05f + 0.96f + 1.02f + 0.98f + 1.08f + 1.14f;
@@ -1324,13 +1326,13 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 		const float sW = inspW * 0.245f;
 		g_ed.scaleSliderRect   = {inspX + nameW + 14.0f, innerY, sW, innerH};
 		g_ed.opacitySliderRect = {inspX + nameW + 24.0f + sW, innerY, sW, innerH};
-		drawSlider(dl, font, g_ed.scaleSliderRect,   L10N("Size", "大小"), selScale, 0.50f, 2.00f, uiFont * 0.86f, pal);
-		drawSlider(dl, font, g_ed.opacitySliderRect, L10N("Alpha", "透明"), selOpacity, 0.15f, 1.00f, uiFont * 0.86f, pal);
+		drawSlider(dl, font, g_ed.scaleSliderRect,   L10N("Size", "大小", "Размер"), selScale, 0.50f, 2.00f, uiFont * 0.86f, pal);
+		drawSlider(dl, font, g_ed.opacitySliderRect, L10N("Alpha", "透明", "Прозр."), selOpacity, 0.15f, 1.00f, uiFont * 0.86f, pal);
 
 		const float visX = g_ed.opacitySliderRect.x + sW + 12.0f;
 		const float visW = inspW * 0.11f;
 		drawButton(dl, font, g_ed.buttons, {visX, innerY, visW, innerH}, kActSelToggleVis,
-			selVis ? L10N("Shown", "显示") : L10N("Hidden", "隐藏"),
+			selVis ? L10N("Shown", "显示", "Видна") : L10N("Hidden", "隐藏", "Скрыта"),
 			selVis ? rgba(LauncherPalette::kGood, 0.22f) : rgba(LauncherPalette::kDanger, 0.22f),
 			selVis ? rgba(LauncherPalette::kGood, 0.85f) : rgba(LauncherPalette::kDanger, 0.85f),
 			selVis ? rgba(LauncherPalette::kGood, 1.0f) : rgba(LauncherPalette::kDanger, 1.0f),
@@ -1340,7 +1342,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 			const float rX = visX + visW + 8.0f;
 			const float rW = std::max(56.0f, (inspX + inspW - 12.0f) - rX);
 			drawButton(dl, font, g_ed.buttons, {rX, innerY, rW, innerH}, kActSelResetOne,
-				L10N("Def", "复原"),
+				L10N("Def", "复原", "Сброс"),
 				rgba(LauncherPalette::kSurface2, 0.95f), rgba(255, 255, 255, 0.16f),
 				rgba(LauncherPalette::kTextPrimary, 0.92f), uiFont * 0.86f);
 		}
@@ -1355,9 +1357,9 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 		drawGlassCard(dl, ImVec2(px, py), ImVec2(px + pw, py + ph), 14.0f, pal, true);
 
 		drawCenteredText(dl, font, uiFont * 1.15f, ImVec2(px + pw * 0.5f, py + 28.0f),
-			L10N("Control & Gesture Preferences", "操作手感与手势偏好"), rgba(pal.accent, 1.0f));
+			L10N("Control & Gesture Preferences", "操作手感与手势偏好", "Управление и жесты"), rgba(pal.accent, 1.0f));
 		drawButton(dl, font, g_ed.buttons, {px + pw - 90.0f, py + 12.0f, 76.0f, 32.0f}, kActCloseSubPanel,
-			L10N("Done", "完成"),
+			L10N("Done", "完成", "Готово"),
 			rgba(pal.accent, 0.95f), rgba(pal.accentBright, 1.0f),
 			rgba(pal.onAccent, 1.0f), uiFont * 0.90f);
 
@@ -1381,52 +1383,52 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 
 		const auto& pf = g_ed.draft.prefs;
 		prefToggle(0, 0, kActPrefAimMode,
-			pf.aimMode == touch_hud::AimMode::Toggle ? L10N("Aim Mode: Tap Toggle", "瞄准模式：点按切换") : L10N("Aim Mode: Hold", "瞄准模式：长按开镜"),
+			pf.aimMode == touch_hud::AimMode::Toggle ? L10N("Aim Mode: Tap Toggle", "瞄准模式：点按切换", "Прицел: нажатием") : L10N("Aim Mode: Hold", "瞄准模式：长按开镜", "Прицел: удержанием"),
 			true);
 		prefToggle(1, 0, kActPrefVehSteer,
-			pf.vehicleSteering == touch_hud::VehicleSteeringMode::Arrows ? L10N("Vehicle Steer: Arrows", "载具转向：左右箭头") : L10N("Vehicle Steer: Joystick", "载具转向：左侧摇杆"),
+			pf.vehicleSteering == touch_hud::VehicleSteeringMode::Arrows ? L10N("Vehicle Steer: Arrows", "载具转向：左右箭头", "Руль: стрелки") : L10N("Vehicle Steer: Joystick", "载具转向：左侧摇杆", "Руль: джойстик"),
 			true);
 		char joyModeLbl[64];
 		if (pf.joystickMode == touch_hud::JoystickMode::Floating) {
 			std::snprintf(joyModeLbl, sizeof(joyModeLbl),
-				L10N("Joystick: Floating (Zone %.0f%%)", "摇杆模式：动态浮动 (区%.0f%%)"),
+				L10N("Joystick: Floating (Zone %.0f%%)", "摇杆模式：动态浮动 (区%.0f%%)", "Джойстик: плавающий (зона %.0f%%)"),
 				static_cast<double>(joyZoneFrac * 100.0f));
 		} else {
 			std::snprintf(joyModeLbl, sizeof(joyModeLbl), "%s",
-				L10N("Joystick: Fixed", "摇杆模式：固定位置"));
+				L10N("Joystick: Fixed", "摇杆模式：固定位置", "Джойстик: фиксированный"));
 		}
 		prefToggle(0, 1, kActPrefJoyMode, joyModeLbl, pf.joystickMode == touch_hud::JoystickMode::Floating);
 		prefToggle(1, 1, kActPrefAutoSprint,
-			pf.autoSprintLock ? L10N("Up-Drag Sprint Lock: ON", "上推锁定自动疾跑：开") : L10N("Up-Drag Sprint Lock: OFF", "上推锁定自动疾跑：关"),
+			pf.autoSprintLock ? L10N("Up-Drag Sprint Lock: ON", "上推锁定自动疾跑：开", "Автобег свайпом вверх: ВКЛ") : L10N("Up-Drag Sprint Lock: OFF", "上推锁定自动疾跑：关", "Автобег свайпом вверх: ВЫКЛ"),
 			pf.autoSprintLock);
 		const char* lfTxt = (pf.leftFireMode == touch_hud::LeftFireMode::Always)
-			? L10N("Left Fire: Always", "左侧开火键：常显 (三/四指)")
-			: (pf.leftFireMode == touch_hud::LeftFireMode::AimOnly ? L10N("Left Fire: Aim Only", "左侧开火键：仅瞄准显示") : L10N("Left Fire: Hidden", "左侧开火键：隐藏"));
+			? L10N("Left Fire: Always", "左侧开火键：常显 (三/四指)", "Огонь слева: всегда")
+			: (pf.leftFireMode == touch_hud::LeftFireMode::AimOnly ? L10N("Left Fire: Aim Only", "左侧开火键：仅瞄准显示", "Огонь слева: при прицеле") : L10N("Left Fire: Hidden", "左侧开火键：隐藏", "Огонь слева: скрыт"));
 		prefToggle(0, 2, kActPrefLeftFire, lfTxt, pf.leftFireMode != touch_hud::LeftFireMode::Hidden);
 		prefToggle(1, 2, kActPrefFireDragAim,
-			pf.fireRightDragAim ? L10N("Right Fire Drag-Aim: ON", "右开火拖动跟枪：开") : L10N("Right Fire Drag-Aim: OFF", "右开火拖动跟枪：关"),
+			pf.fireRightDragAim ? L10N("Right Fire Drag-Aim: ON", "右开火拖动跟枪：开", "Прицел перетаскиванием огня: ВКЛ") : L10N("Right Fire Drag-Aim: OFF", "右开火拖动跟枪：关", "Прицел перетаскиванием огня: ВЫКЛ"),
 			pf.fireRightDragAim);
 		prefToggle(0, 3, kActPrefAltLatch,
-			pf.altSmartLatch ? L10N("ALT Smart Tap-Latch: ON", "ALT 轻点锁定组合键：开") : L10N("ALT Smart Tap-Latch: OFF", "ALT 轻点锁定组合键：关"),
+			pf.altSmartLatch ? L10N("ALT Smart Tap-Latch: ON", "ALT 轻点锁定组合键：开", "Залипание ALT по нажатию: ВКЛ") : L10N("ALT Smart Tap-Latch: OFF", "ALT 轻点锁定组合键：关", "Залипание ALT по нажатию: ВЫКЛ"),
 			pf.altSmartLatch);
 		prefToggle(1, 3, kActPrefRpExpanded,
-			pf.rpStripExpanded ? L10N("RP Strip Default: Expanded", "RP 按键条默认：展开") : L10N("RP Strip Default: Collapsed", "RP 按键条默认：折叠"),
+			pf.rpStripExpanded ? L10N("RP Strip Default: Expanded", "RP 按键条默认：展开", "Панель RP по умолч.: раскрыта") : L10N("RP Strip Default: Collapsed", "RP 按键条默认：折叠", "Панель RP по умолч.: свёрнута"),
 			pf.rpStripExpanded);
 		prefToggle(0, 4, kActPrefPassAlways,
-			pf.showPassengerAlways ? L10N("Passenger G: Always", "副驾 G 键：常显") : L10N("Passenger G: Near Car", "副驾 G 键：靠近载具显示"),
+			pf.showPassengerAlways ? L10N("Passenger G: Always", "副驾 G 键：常显", "Пассажир G: всегда") : L10N("Passenger G: Near Car", "副驾 G 键：靠近载具显示", "Пассажир G: рядом с машиной"),
 			pf.showPassengerAlways);
 		const char* pitchTxt = (pf.vehiclePitchMode == touch_hud::VehiclePitchMode::Smart)
-			? L10N("Stunt Pitch: Smart (Air/Bike)", "载具特技俯仰：智能(飞机/摩托/腾空)")
+			? L10N("Stunt Pitch: Smart (Air/Bike)", "载具特技俯仰：智能(飞机/摩托/腾空)", "Трюки тангажа: авто (воздух/мото)")
 			: (pf.vehiclePitchMode == touch_hud::VehiclePitchMode::Always
-				? L10N("Stunt Pitch: Always", "载具特技俯仰：载具常显")
-				: L10N("Stunt Pitch: Aircraft Only", "载具特技俯仰：仅飞机/特种车"));
+				? L10N("Stunt Pitch: Always", "载具特技俯仰：载具常显", "Трюки тангажа: всегда")
+				: L10N("Stunt Pitch: Aircraft Only", "载具特技俯仰：仅飞机/特种车", "Трюки тангажа: только авиа"));
 		prefToggle(1, 4, kActPrefVehPitch, pitchTxt, pf.vehiclePitchMode != touch_hud::VehiclePitchMode::AircraftOnly);
 
 		const float sRowY = startY + 5 * (rowH + 8.0f);
 		g_ed.globalOpacityRect = {px + 18.0f,               sRowY, colW, rowH};
 		g_ed.lookSensRect      = {px + 18.0f + colW + colGap, sRowY, colW, rowH};
-		drawSlider(dl, font, g_ed.globalOpacityRect, L10N("Global Alpha", "全局透明"), pf.globalOpacity, 0.20f, 1.00f, uiFont * 0.86f, pal);
-		drawSlider(dl, font, g_ed.lookSensRect,      L10N("Look Sens", "视角灵敏"), pf.lookSensitivity, 0.25f, 3.00f, uiFont * 0.86f, pal);
+		drawSlider(dl, font, g_ed.globalOpacityRect, L10N("Global Alpha", "全局透明", "Общая прозр."), pf.globalOpacity, 0.20f, 1.00f, uiFont * 0.86f, pal);
+		drawSlider(dl, font, g_ed.lookSensRect,      L10N("Look Sens", "视角灵敏", "Чувств. обзора"), pf.lookSensitivity, 0.25f, 3.00f, uiFont * 0.86f, pal);
 	}
 
 	// 6. Custom Combo / Command Buttons Sub-Panel (Clean Two-Column Layout: Left Slot List + Right Detail Pane)
@@ -1440,9 +1442,9 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 		// Top header bar
 		const float headerH = 50.0f;
 		dl->AddText(font, uiFont * 1.12f, ImVec2(px + 22.0f, py + (headerH - uiFont * 1.12f) * 0.5f),
-			rgba(pal.accent, 1.0f), L10N("Custom Shortcuts", "自定义快捷键"));
+			rgba(pal.accent, 1.0f), L10N("Custom Shortcuts", "自定义快捷键", "Свои кнопки"));
 		drawButton(dl, font, g_ed.buttons, {px + pw - 96.0f, py + 9.0f, 78.0f, 32.0f}, kActCloseSubPanel,
-			L10N("Done", "完成"),
+			L10N("Done", "完成", "Готово"),
 			rgba(pal.accent, 0.95f), rgba(pal.accentBright, 1.0f),
 			rgba(pal.onAccent, 1.0f), uiFont * 0.90f);
 		dl->AddLine(ImVec2(px + 18.0f, py + headerH), ImVec2(px + pw - 18.0f, py + headerH), rgba(255, 255, 255, 0.10f), 1.0f);
@@ -1460,7 +1462,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 			const auto& b = g_ed.draft.customButtons[i];
 			const float sy = bodyTopY + i * (slotH + slotGap);
 			char lbl[40];
-			std::snprintf(lbl, sizeof(lbl), "#%d  %s", i + 1, b.enabled ? (b.label[0] ? b.label : "ON") : L10N("Off", "未启用"));
+			std::snprintf(lbl, sizeof(lbl), "#%d  %s", i + 1, b.enabled ? (b.label[0] ? b.label : "ON") : L10N("Off", "未启用", "Выкл"));
 			const bool isSel = (g_ed.selCustomIdx == i);
 			drawButton(dl, font, g_ed.buttons, {leftX, sy, leftW, slotH}, kActCustomSelectBase + i, lbl,
 				isSel ? rgba(pal.accent, 0.94f) : (b.enabled ? rgba(pal.accentDeep, 0.82f) : rgba(LauncherPalette::kSurface2, 0.88f)),
@@ -1493,7 +1495,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 
 		float cxCursor = rightX;
 		drawButton(dl, font, g_ed.buttons, {cxCursor, ctrlY, wEnable, ctrlH}, kActCustomToggleEnable,
-			sb.enabled ? L10N("Enabled", "已启用") : L10N("Disabled", "已关闭"),
+			sb.enabled ? L10N("Enabled", "已启用", "Включено") : L10N("Disabled", "已关闭", "Отключено"),
 			sb.enabled ? rgba(LauncherPalette::kGood, 0.24f) : rgba(LauncherPalette::kDanger, 0.22f),
 			sb.enabled ? rgba(LauncherPalette::kGood, 0.90f) : rgba(LauncherPalette::kDanger, 0.85f),
 			sb.enabled ? rgba(LauncherPalette::kGood, 1.0f) : rgba(LauncherPalette::kDanger, 1.0f),
@@ -1501,7 +1503,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 		cxCursor += wEnable + grpGap;
 
 		drawButton(dl, font, g_ed.buttons, {cxCursor, ctrlY, wCombo, ctrlH}, kActCustomModeCombo,
-			L10N("Key Combo", "组合按键"),
+			L10N("Key Combo", "组合按键", "Сочетание"),
 			!isCmd ? rgba(pal.accent, 0.94f) : rgba(LauncherPalette::kSurface2, 0.92f),
 			!isCmd ? rgba(pal.accentBright, 1.0f) : rgba(255, 255, 255, 0.16f),
 			!isCmd ? rgba(pal.onAccent, 1.0f) : rgba(LauncherPalette::kTextPrimary, 0.86f),
@@ -1509,7 +1511,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 		cxCursor += wCombo + subGap;
 
 		drawButton(dl, font, g_ed.buttons, {cxCursor, ctrlY, wCmd, ctrlH}, kActCustomModeCommand,
-			L10N("Custom Cmd", "自定义指令"),
+			L10N("Custom Cmd", "自定义指令", "Команда"),
 			isCmd ? rgba(pal.accent, 0.94f) : rgba(LauncherPalette::kSurface2, 0.92f),
 			isCmd ? rgba(pal.accentBright, 1.0f) : rgba(255, 255, 255, 0.16f),
 			isCmd ? rgba(pal.onAccent, 1.0f) : rgba(LauncherPalette::kTextPrimary, 0.86f),
@@ -1517,8 +1519,8 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 		cxCursor += wCmd + grpGap;
 
 		const char* ctxTxt = (sb.contextMask == touch_hud::kCtxOnFoot)
-			? L10N("On-Foot", "仅步行")
-			: (sb.contextMask == touch_hud::kCtxInVehicle ? L10N("Vehicle", "仅载具") : L10N("All Scenes", "步行+载具"));
+			? L10N("On-Foot", "仅步行", "Пешком")
+			: (sb.contextMask == touch_hud::kCtxInVehicle ? L10N("Vehicle", "仅载具", "Транспорт") : L10N("All Scenes", "步行+载具", "Везде"));
 		drawButton(dl, font, g_ed.buttons, {cxCursor, ctrlY, wCtx, ctrlH}, kActCustomCycleContext,
 			ctxTxt,
 			rgba(LauncherPalette::kSurface2, 0.92f), rgba(255, 255, 255, 0.16f),
@@ -1526,7 +1528,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 		cxCursor += wCtx + subGap;
 
 		drawButton(dl, font, g_ed.buttons, {cxCursor, ctrlY, wPreset, ctrlH}, kActCustomCycleTemplate,
-			L10N("Preset", "预设 ↻"),
+			L10N("Preset", "预设 ↻", "Пресет"),
 			rgba(LauncherPalette::kSurface2, 0.92f), rgba(pal.accent, 0.50f),
 			rgba(pal.accentBright, 1.0f), uiFont * 0.82f);
 
@@ -1540,11 +1542,11 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 			dl->AddRectFilled(ImVec2(rightX, contentY), ImVec2(rightX + rightW, contentY + banH), rgba(pal.accentDeep, 0.95f), 8.0f);
 			dl->AddRect(ImVec2(rightX, contentY), ImVec2(rightX + rightW, contentY + banH), rgba(pal.accent, 0.95f), 8.0f);
 			const char* waitMsg = (g_ed.textEditTarget == TextEditTarget::CustomCommand)
-				? L10N("Type custom /command on keyboard and tap Send", "请在键盘输入自定义指令后点发送（不会发到聊天栏）")
-				: L10N("Type button name on keyboard and tap Send", "请在键盘输入按钮名称后点发送");
+				? L10N("Type custom /command on keyboard and tap Send", "请在键盘输入自定义指令后点发送（不会发到聊天栏）", "Введите /команду на клавиатуре и нажмите «Отправить»")
+				: L10N("Type button name on keyboard and tap Send", "请在键盘输入按钮名称后点发送", "Введите название кнопки и нажмите «Отправить»");
 			drawCenteredText(dl, font, uiFont * 0.82f, ImVec2(rightX + (rightW - 96.0f) * 0.5f, contentY + banH * 0.5f), waitMsg, rgba(pal.accentBright, 1.0f));
 			drawButton(dl, font, g_ed.buttons, {rightX + rightW - 88.0f, contentY + 4.0f, 82.0f, banH - 8.0f}, kActCustomCancelTextInput,
-				L10N("Cancel", "取消"),
+				L10N("Cancel", "取消", "Отмена"),
 				rgba(LauncherPalette::kDanger, 0.26f), rgba(LauncherPalette::kDanger, 0.85f),
 				rgba(LauncherPalette::kDanger, 1.0f), uiFont * 0.80f);
 			contentY += banH + 10.0f;
@@ -1563,8 +1565,8 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 			const std::string comboDesc = touch_hud::buildComboLabel(sb.keyMask);
 			char summary[96];
 			std::snprintf(summary, sizeof(summary),
-				atLimit ? L10N("Combo: %s  (%u/3 MAX)  |  Name: %s", "当前：%s  (%u/3 已满)  |  键名：%s")
-				        : L10N("Combo: %s  (%u/3)  |  Name: %s",     "当前：%s  (%u/3)  |  键名：%s"),
+				atLimit ? L10N("Combo: %s  (%u/3 MAX)  |  Name: %s", "当前：%s  (%u/3 已满)  |  键名：%s", "Сочет.: %s  (%u/3 МАКС)  |  Имя: %s")
+				        : L10N("Combo: %s  (%u/3)  |  Name: %s", "当前：%s  (%u/3)  |  键名：%s", "Сочет.: %s  (%u/3)  |  Имя: %s"),
 				comboDesc.c_str(), selCount, sb.label[0] ? sb.label : "KEY");
 			dl->AddRectFilled(ImVec2(rightX, contentY), ImVec2(rightX + summaryW, contentY + hdrH), rgba(LauncherPalette::kSurface2, 0.90f), 8.0f);
 			dl->AddRect(ImVec2(rightX, contentY), ImVec2(rightX + summaryW, contentY + hdrH),
@@ -1573,11 +1575,11 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 				summary, atLimit ? rgba(pal.accentBright, 1.0f) : rgba(LauncherPalette::kTextPrimary, 0.96f));
 
 			drawButton(dl, font, g_ed.buttons, {rightX + summaryW + 8.0f, contentY, btnNameW, hdrH}, kActCustomEditLabel,
-				L10N("Rename", "改名"),
+				L10N("Rename", "改名", "Переименовать"),
 				rgba(pal.accentDeep, 0.92f), rgba(pal.accent, 0.88f),
 				rgba(pal.accentBright, 1.0f), uiFont * 0.84f);
 			drawButton(dl, font, g_ed.buttons, {rightX + summaryW + btnNameW + 16.0f, contentY, btnClrW, hdrH}, kActCustomClearKeys,
-				L10N("Clear", "清空"),
+				L10N("Clear", "清空", "Очистить"),
 				rgba(LauncherPalette::kDanger, 0.20f), rgba(LauncherPalette::kDanger, 0.80f),
 				rgba(LauncherPalette::kDanger, 1.0f), uiFont * 0.84f);
 
@@ -1588,13 +1590,13 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 			const float dirGap = 8.0f;
 			const float dirBtnW = (rightW - dirTagW - dirGap * 4.0f) / 4.0f;
 			drawCenteredText(dl, font, uiFont * 0.82f, ImVec2(rightX + dirTagW * 0.5f, dirY + dirH * 0.5f),
-				L10N("Move", "方向键"), rgba(LauncherPalette::kTextDim, 0.96f));
+				L10N("Move", "方向键", "Сдвиг"), rgba(LauncherPalette::kTextDim, 0.96f));
 			for (size_t d = 0; d < kCustomDirKeyCount; ++d) {
 				const float dx = rightX + dirTagW + dirGap + static_cast<float>(d) * (dirBtnW + dirGap);
 				const bool on = (sb.keyMask & kCustomKeyGrid[d].bit) != 0u;
 				const bool disabled = (!on && atLimit);
 				drawButton(dl, font, g_ed.buttons, {dx, dirY, dirBtnW, dirH}, kActCustomToggleKeyBase + static_cast<int>(d),
-					L10N(kCustomKeyGrid[d].enLabel, kCustomKeyGrid[d].zhLabel),
+					L10N(kCustomKeyGrid[d].enLabel, kCustomKeyGrid[d].zhLabel, kCustomKeyGrid[d].ruLabel),
 					on ? rgba(pal.accent, 0.94f) : rgba(LauncherPalette::kSurface2, disabled ? 0.42f : 0.92f),
 					on ? rgba(pal.accentBright, 1.0f) : rgba(255, 255, 255, disabled ? 0.06f : 0.16f),
 					on ? rgba(pal.onAccent, 1.0f) : rgba(LauncherPalette::kTextPrimary, disabled ? 0.36f : 0.92f),
@@ -1605,8 +1607,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 			const float funcCapY = dirY + dirH + 14.0f;
 			dl->AddText(font, uiFont * 0.78f, ImVec2(rightX, funcCapY),
 				rgba(LauncherPalette::kTextDim, 0.92f),
-				L10N("Function Keys (pick up to 3 keys total; tap a selected key again to remove):",
-					 "功能键（方向键+功能键最多共选 3 个，再点一次已选按键即可取消）："));
+				L10N("Function Keys (pick up to 3 keys total; tap a selected key again to remove):", "功能键（方向键+功能键最多共选 3 个，再点一次已选按键即可取消）：", "Функц. клавиши (до 3 всего; повторное нажатие снимает выбор):"));
 
 			const float gridY = funcCapY + uiFont * 0.95f + 6.0f;
 			const float kgap = 8.0f;
@@ -1621,7 +1622,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 				const bool on = (sb.keyMask & kCustomKeyGrid[idx].bit) != 0u;
 				const bool disabled = (!on && atLimit);
 				drawButton(dl, font, g_ed.buttons, {kx, ky, kw, kh}, kActCustomToggleKeyBase + static_cast<int>(idx),
-					L10N(kCustomKeyGrid[idx].enLabel, kCustomKeyGrid[idx].zhLabel),
+					L10N(kCustomKeyGrid[idx].enLabel, kCustomKeyGrid[idx].zhLabel, kCustomKeyGrid[idx].ruLabel),
 					on ? rgba(pal.accent, 0.94f) : rgba(LauncherPalette::kSurface2, disabled ? 0.42f : 0.92f),
 					on ? rgba(pal.accentBright, 1.0f) : rgba(255, 255, 255, disabled ? 0.06f : 0.14f),
 					on ? rgba(pal.onAccent, 1.0f) : rgba(LauncherPalette::kTextPrimary, disabled ? 0.36f : 0.90f),
@@ -1637,12 +1638,12 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 			dl->AddRectFilled(ImVec2(rightX, contentY), ImVec2(rightX + valW, contentY + fieldH), rgba(LauncherPalette::kSurface2, 0.94f), 8.0f);
 			dl->AddRect(ImVec2(rightX, contentY), ImVec2(rightX + valW, contentY + fieldH), rgba(pal.accent, 0.45f), 8.0f);
 			char cmdLine[96];
-			std::snprintf(cmdLine, sizeof(cmdLine), L10N("Command:  %s", "当前指令： %s"),
-				sb.command[0] ? sb.command : L10N("(not set)", "(未设置)"));
+			std::snprintf(cmdLine, sizeof(cmdLine), L10N("Command:  %s", "当前指令： %s", "Команда:  %s"),
+				sb.command[0] ? sb.command : L10N("(not set)", "(未设置)", "(не задана)"));
 			drawCenteredText(dl, font, uiFont * 0.92f, ImVec2(rightX + valW * 0.5f, contentY + fieldH * 0.5f),
 				cmdLine, rgba(LauncherPalette::kTextPrimary, 1.0f));
 			drawButton(dl, font, g_ed.buttons, {rightX + valW + 10.0f, contentY, editBtnW, fieldH}, kActCustomEditCommand,
-				L10N("Type Command", "输入指令"),
+				L10N("Type Command", "输入指令", "Ввести команду"),
 				rgba(pal.accent, 0.94f), rgba(pal.accentBright, 1.0f),
 				rgba(pal.onAccent, 1.0f), uiFont * 0.90f);
 
@@ -1651,12 +1652,12 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 			dl->AddRectFilled(ImVec2(rightX, rowBY), ImVec2(rightX + valW, rowBY + fieldH), rgba(LauncherPalette::kSurface2, 0.94f), 8.0f);
 			dl->AddRect(ImVec2(rightX, rowBY), ImVec2(rightX + valW, rowBY + fieldH), rgba(255, 255, 255, 0.16f), 8.0f);
 			char lblLine[64];
-			std::snprintf(lblLine, sizeof(lblLine), L10N("Button Name:  %s", "按钮显示名： %s"),
-				sb.label[0] ? sb.label : L10N("(auto)", "(自动)"));
+			std::snprintf(lblLine, sizeof(lblLine), L10N("Button Name:  %s", "按钮显示名： %s", "Название кнопки:  %s"),
+				sb.label[0] ? sb.label : L10N("(auto)", "(自动)", "(авто)"));
 			drawCenteredText(dl, font, uiFont * 0.92f, ImVec2(rightX + valW * 0.5f, rowBY + fieldH * 0.5f),
 				lblLine, rgba(LauncherPalette::kTextPrimary, 0.96f));
 			drawButton(dl, font, g_ed.buttons, {rightX + valW + 10.0f, rowBY, editBtnW, fieldH}, kActCustomEditLabel,
-				L10N("Type Name", "输入名称"),
+				L10N("Type Name", "输入名称", "Ввести имя"),
 				rgba(pal.accentDeep, 0.94f), rgba(pal.accent, 0.92f),
 				rgba(pal.accentBright, 1.0f), uiFont * 0.90f);
 
@@ -1664,8 +1665,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 			const float chipLabelY = rowBY + fieldH + 20.0f;
 			dl->AddText(font, uiFont * 0.80f, ImVec2(rightX, chipLabelY),
 				rgba(LauncherPalette::kTextDim, 0.92f),
-				L10N("Quick Templates (or tap 'Type Command' above for any /cmd with args):",
-					 "常用指令模板（支持任意带参数 /指令 或短语，请点上方「输入指令」）："));
+				L10N("Quick Templates (or tap 'Type Command' above for any /cmd with args):", "常用指令模板（支持任意带参数 /指令 或短语，请点上方「输入指令」）：", "Шаблоны (или «Ввести команду» выше для любой /cmd с аргументами):"));
 
 			const float chipY = chipLabelY + uiFont * 0.95f + 10.0f;
 			const float chipGap = 10.0f;
@@ -1679,7 +1679,7 @@ void renderTouchHudEditor(ImGuiRenderer* renderer, float screenW, float screenH)
 				const bool active = (std::strcmp(sb.command, kQuickCmdChips[q].cmd) == 0);
 				char chipTxt[32];
 				std::snprintf(chipTxt, sizeof(chipTxt), "%s  %s",
-					L10N(kQuickCmdChips[q].labelEn, kQuickCmdChips[q].labelZh), kQuickCmdChips[q].cmd);
+					L10N(kQuickCmdChips[q].labelEn, kQuickCmdChips[q].labelZh, kQuickCmdChips[q].labelRu), kQuickCmdChips[q].cmd);
 				drawButton(dl, font, g_ed.buttons, {qx, qy, chipW, chipH}, kActCustomQuickCmdBase + q,
 					chipTxt,
 					active ? rgba(pal.accentDeep, 0.95f) : rgba(LauncherPalette::kSurface2, 0.92f),

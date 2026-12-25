@@ -366,7 +366,7 @@ void Game::DisplayGameText(const char* szStr, int iTime, int iSize)
 
 	if (!szStr || iSize < 0 || iSize > 6) return;
 
-	std::string utf8 = Encoding::cp2utf(szStr);
+	std::string utf8 = Encoding::gameText2utf(szStr);
 
 	if (StringHasNonAscii(utf8.c_str())) {
 		// Clear any lingering engine ASCII big message before showing ImGui GameText.

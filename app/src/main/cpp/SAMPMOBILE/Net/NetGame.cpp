@@ -252,8 +252,8 @@ NetGame::NetGame(const char* host, int port, const char* playerName, const char*
 	SetGameState(GAMESTATE_WAIT_CONNECT);
 
 	if (pUI) {
-		pUI->chat()->addDebugMessage(L10N("{FFFFFF}SA-MP {B9C9BF}%s {FFFFFF}Started", "{FFFFFF}SA-MP {B9C9BF}%s {FFFFFF}已启动"), Client::sampVersion().c_str());
-		pUI->chat()->addInfoMessage(L10N("-> Use /clientcmds for client commands", "-> 输入 /clientcmds 查看客户端命令"));
+		pUI->chat()->addDebugMessage(L10N("{FFFFFF}SA-MP {B9C9BF}%s {FFFFFF}Started", "{FFFFFF}SA-MP {B9C9BF}%s {FFFFFF}已启动", "{FFFFFF}SA-MP {B9C9BF}%s {FFFFFF}запущен"), Client::sampVersion().c_str());
+		pUI->chat()->addInfoMessage(L10N("-> Use /clientcmds for client commands", "-> 输入 /clientcmds 查看客户端命令", "-> Команды клиента: /clientcmds"));
 	}
 }
 
@@ -541,7 +541,7 @@ void NetGame::ShutdownForGameModeRestart(SessionState::ResetReason reason)
 	SessionHooks::NotifyDisconnect();
 
 	if (pUI) {
-		pUI->chat()->addInfoMessage(L10N("The server is restarting..", "服务器正在重启.."));
+		pUI->chat()->addInfoMessage(L10N("The server is restarting..", "服务器正在重启..", "Сервер перезапускается.."));
 	}
 }
 
@@ -593,7 +593,7 @@ void NetGame::ProcessConnecting()
 {
 	if ((GetTickCount() - m_lastConnectAttempt) > 3000) {
 		if (pUI) {
-			pUI->chat()->addDebugMessage(L10N("Connecting to %s:%d...", "正在连接 %s:%d..."), m_host, m_port);
+			pUI->chat()->addDebugMessage(L10N("Connecting to %s:%d...", "正在连接 %s:%d...", "Подключение к %s:%d..."), m_host, m_port);
 		}
 
 		m_rakClient->Connect(m_host, m_port, 0, 0, 2);

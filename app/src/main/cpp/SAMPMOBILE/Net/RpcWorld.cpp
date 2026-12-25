@@ -654,7 +654,7 @@ void RpcHandlers::OnPlayAudioStream(const proto::PlayAudioStream& p)
 	spdlog::debug("ScriptRPC: ScrPlayAudioStream");
 
 	if (Settings::audioMsg() && pUI && pUI->chat()) {
-		pUI->chat()->addInfoMessage(L10N("[Audio Stream]: %s", "[音频流]：%s"), p.url.c_str());
+		pUI->chat()->addInfoMessage(L10N("[Audio Stream]: %s", "[音频流]：%s", "[Аудиопоток]: %s"), p.url.c_str());
 	}
 
 	if (Settings::logUrls() && Client::gameDir()) {

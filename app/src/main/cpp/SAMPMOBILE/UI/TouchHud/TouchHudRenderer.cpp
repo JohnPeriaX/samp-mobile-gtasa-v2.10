@@ -1069,7 +1069,7 @@ void renderTouchHudOverlay(ImGuiRenderer* renderer, const RenderSnapshot& snap)
 			case touch_hud::ControlId::VehLookLeftQ:
 				if (snap.caps.context == touch_hud::HudContext::Aircraft) {
 					drawYawRotateGlyph(bgDl, center, circle.r, fg, fgShadow, true);
-					drawCornerBadge(bgDl, font, center, circle.r, L10N("YAW L", "左旋"), rgba(pal.accentBright, alpha), iconShadow);
+					drawCornerBadge(bgDl, font, center, circle.r, L10N("YAW L", "左旋", "РЫСК L"), rgba(pal.accentBright, alpha), iconShadow);
 				}
 				else {
 					drawSideLookGlyph(bgDl, center, circle.r, fg, fgShadow, true);
@@ -1078,7 +1078,7 @@ void renderTouchHudOverlay(ImGuiRenderer* renderer, const RenderSnapshot& snap)
 			case touch_hud::ControlId::VehLookRightE:
 				if (snap.caps.context == touch_hud::HudContext::Aircraft) {
 					drawYawRotateGlyph(bgDl, center, circle.r, fg, fgShadow, false);
-					drawCornerBadge(bgDl, font, center, circle.r, L10N("YAW R", "右旋"), rgba(pal.accentBright, alpha), iconShadow);
+					drawCornerBadge(bgDl, font, center, circle.r, L10N("YAW R", "右旋", "РЫСК R"), rgba(pal.accentBright, alpha), iconShadow);
 				}
 				else {
 					drawSideLookGlyph(bgDl, center, circle.r, fg, fgShadow, false);
@@ -1109,15 +1109,15 @@ void renderTouchHudOverlay(ImGuiRenderer* renderer, const RenderSnapshot& snap)
 			case touch_hud::ControlId::VehHandbrake:
 				if (snap.caps.isHydra) {
 					drawScopeGlyph(bgDl, ImVec2(center.x, center.y - circle.r * 0.10f), circle.r * 0.88f, fg, fgShadow);
-					drawCornerBadge(bgDl, font, center, circle.r, L10N("LOCK", "锁定"), rgba(pal.accentBright, alpha), iconShadow);
+					drawCornerBadge(bgDl, font, center, circle.r, L10N("LOCK", "锁定", "ЗАМОК"), rgba(pal.accentBright, alpha), iconShadow);
 				}
 				else if (snap.caps.isHunter) {
 					drawBulletGlyph(bgDl, ImVec2(center.x, center.y - circle.r * 0.10f), circle.r * 0.88f, fg, fgShadow, false);
-					drawCornerBadge(bgDl, font, center, circle.r, L10N("GUN", "机枪"), rgba(pal.accentBright, alpha), iconShadow);
+					drawCornerBadge(bgDl, font, center, circle.r, L10N("GUN", "机枪", "ПУЛЕМ"), rgba(pal.accentBright, alpha), iconShadow);
 				}
 				else {
 					drawHandbrakeDriftGlyph(bgDl, center, circle.r, fg, fgShadow);
-					drawCornerBadge(bgDl, font, center, circle.r, L10N("DRIFT", "手刹"), rgba(pal.accentBright, alpha), iconShadow);
+					drawCornerBadge(bgDl, font, center, circle.r, L10N("DRIFT", "手刹", "ДРИФТ"), rgba(pal.accentBright, alpha), iconShadow);
 				}
 				break;
 			case touch_hud::ControlId::VehFire:
@@ -1126,7 +1126,7 @@ void renderTouchHudOverlay(ImGuiRenderer* renderer, const RenderSnapshot& snap)
 				}
 				else if (snap.caps.isHydra || snap.caps.isHunter) {
 					drawMissileGlyph(bgDl, center, circle.r, fg, fgShadow);
-					drawCornerBadge(bgDl, font, center, circle.r, L10N("MSL", "导弹"), fg, fgShadow);
+					drawCornerBadge(bgDl, font, center, circle.r, L10N("MSL", "导弹", "РАКЕТА"), fg, fgShadow);
 				}
 				else {
 					drawVehicleFireGlyph(bgDl, center, circle.r, fg, fgShadow);
@@ -1134,13 +1134,13 @@ void renderTouchHudOverlay(ImGuiRenderer* renderer, const RenderSnapshot& snap)
 				break;
 			case touch_hud::ControlId::VehFlare:
 				drawFlareGlyph(bgDl, center, circle.r, fg, fgShadow);
-				drawCornerBadge(bgDl, font, center, circle.r, L10N("FLARE", "干扰弹"), rgba(pal.accentBright, alpha), iconShadow);
+				drawCornerBadge(bgDl, font, center, circle.r, L10N("FLARE", "干扰弹", "ЛОВУШ"), rgba(pal.accentBright, alpha), iconShadow);
 				break;
 			case touch_hud::ControlId::VehHorn:
 				if (snap.caps.isHydra) {
 					drawHydraThrusterGlyph(bgDl, center, circle.r, fg, fgShadow, snap.caps.hydraJetForward);
 					drawCornerBadge(bgDl, font, center, circle.r,
-						snap.caps.hydraJetForward ? L10N("JET", "前飞") : L10N("VTOL", "悬停"),
+						snap.caps.hydraJetForward ? L10N("JET", "前飞", "ВПЕРЁД") : L10N("VTOL", "悬停", "VTOL"),
 						snap.caps.hydraJetForward ? fg : rgba(pal.accentBright, alpha), fgShadow);
 				}
 				else {
@@ -1154,7 +1154,7 @@ void renderTouchHudOverlay(ImGuiRenderer* renderer, const RenderSnapshot& snap)
 			case touch_hud::ControlId::VehSubMission2:
 				if (snap.caps.isAircraftWithGear) {
 					drawCenteredLabel(bgDl, font, fontSz * 0.82f, ImVec2(center.x, center.y - circle.r * 0.14f), "2", fg, fgShadow);
-					drawCornerBadge(bgDl, font, center, circle.r, L10N("GEAR", "起落架"), rgba(pal.accentBright, alpha), iconShadow);
+					drawCornerBadge(bgDl, font, center, circle.r, L10N("GEAR", "起落架", "ШАССИ"), rgba(pal.accentBright, alpha), iconShadow);
 				}
 				else {
 					drawCenteredLabel(bgDl, font, fontSz * 0.98f, center, "2", fg, fgShadow);

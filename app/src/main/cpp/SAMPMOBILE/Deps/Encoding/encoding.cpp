@@ -154,3 +154,80 @@ std::string Encoding::utf2cp(const std::string& s)
 	thread_local CachedIconv s_utf2cpCache;
 	return iconv_convert(s, cs.c_str(), "UTF-8", s_utf2cpCache);
 }
+
+namespace {
+// RusToGame byte -> CP1251 Cyrillic byte (0 = keep as is). Ambiguous source pairs
+// (И/Й, Ш/Щ, ш/щ, Ф/ф) decode to the more frequent letter.
+unsigned char RusGameToCp1251(unsigned char c)
+{
+	switch (c) {
+		case 0x80: return 0xC1; // Б
+		case 0x81: return 0xF4; // ф
+		case 0x82: return 0xC3; // Г
+		case 0x83: return 0xC4; // Д
+		case 0x84: return 0xC6; // Ж
+		case 0x85: return 0xC8; // И
+		case 0x87: return 0xCB; // Л
+		case 0x88: return 0xC7; // З
+		case 0x89: return 0xD6; // Ц
+		case 0x8B: return 0xC2; // В
+		case 0x8C: return 0xCF; // П
+		case 0x8D: return 0xD7; // Ч
+		case 0x8E: return 0xD8; // Ш
+		case 0x8F: return 0xD2; // Т
+		case 0x90: return 0xFA; // ъ
+		case 0x91: return 0xDB; // Ы
+		case 0x92: return 0xDC; // Ь
+		case 0x93: return 0xDD; // Э
+		case 0x94: return 0xDE; // Ю
+		case 0x95: return 0xDF; // Я
+		case 0x97: return 0xE1; // б
+		case 0x99: return 0xE3; // г
+		case 0x9A: return 0xE4; // д
+		case 0x9B: return 0xE6; // ж
+		case 0x9C: return 0xE8; // и
+		case 0x9D: return 0xE9; // й
+		case 0x9E: return 0xEB; // л
+		case 0x9F: return 0xE7; // з
+		case 0xA1: return 0xFB; // ы
+		case 0xA2: return 0xE2; // в
+		case 0xA3: return 0xEF; // п
+		case 0xA4: return 0xF7; // ч
+		case 0xA5: return 0xF8; // ш
+		case 0xA6: return 0xF2; // т
+		case 0xA7: return 0xDA; // Ъ
+		case 0xA9: return 0xFC; // ь
+		case 0xAA: return 0xFD; // э
+		case 0xAB: return 0xFE; // ю
+		case 0xAC: return 0xFF; // я
+		case 0xAE: return 0xED; // н
+		case 0xAF: return 0xEC; // м
+		default: return 0;
+	}
+}
+
+bool IsLetterByte(unsigned char c)
+{
+	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c >= 0x80;
+}
+} // namespace
+
+std::string Encoding::gameText2utf(const std::string& s)
+{
+	if (s.empty() || is_pure_ascii(s) || charset() != "CP1251" || is_valid_utf8(s)) return cp2utf(s);
+
+	std::string decoded(s);
+	for (size_t i = 0; i < decoded.size(); ++i) {
+		unsigned char c = static_cast<unsigned char>(decoded[i]);
+		if (unsigned char mapped = RusGameToCp1251(c)) {
+			decoded[i] = static_cast<char>(mapped);
+		}
+		// RusToGame writes "ц" as '$': only inside a Cyrillic word, so "$100" stays money.
+		else if (c == '$' && i > 0 && i + 1 < decoded.size()
+				 && static_cast<unsigned char>(decoded[i - 1]) >= 0xC0
+				 && IsLetterByte(static_cast<unsigned char>(decoded[i + 1]))) {
+			decoded[i] = static_cast<char>(0xF6);
+		}
+	}
+	return cp2utf(decoded);
+}

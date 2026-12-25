@@ -23,6 +23,7 @@ public final class LocaleManager {
     public static final String LANG_ZH = "zh";
     public static final String LANG_EN = "en";
     public static final String LANG_TH = "th";
+    public static final String LANG_RU = "ru";
 
     private LocaleManager() {}
 
@@ -111,6 +112,7 @@ public final class LocaleManager {
         for (int i = 0; i < locales.size(); i++) {
             Locale locale = locales.get(i);
             if (locale == null) continue;
+            if (LANG_RU.equalsIgnoreCase(locale.getLanguage())) return LANG_RU;
             if (LANG_TH.equalsIgnoreCase(locale.getLanguage())) return LANG_TH;
             if (LANG_ZH.equalsIgnoreCase(locale.getLanguage())) return LANG_ZH;
             if (LANG_EN.equalsIgnoreCase(locale.getLanguage())) return LANG_EN;
@@ -123,7 +125,8 @@ public final class LocaleManager {
     }
 
     public static String normalize(String language) {
-        if (LANG_ZH.equalsIgnoreCase(language) || LANG_EN.equalsIgnoreCase(language) || LANG_TH.equalsIgnoreCase(language)) {
+        if (LANG_ZH.equalsIgnoreCase(language) || LANG_EN.equalsIgnoreCase(language) || LANG_TH.equalsIgnoreCase(language)
+                || LANG_RU.equalsIgnoreCase(language)) {
             return language.toLowerCase(Locale.US);
         }
         return LANG_AUTO;

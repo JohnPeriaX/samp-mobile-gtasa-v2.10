@@ -24,10 +24,18 @@ public final class I18n {
         return LocaleManager.LANG_TH.equals(language);
     }
 
+    public static boolean isRussian() {
+        return LocaleManager.LANG_RU.equals(language);
+    }
+
     public static String language() { return language; }
 
     public static String tr(String zh) {
         if (LocaleManager.LANG_ZH.equals(language) || zh == null) return zh;
+        if (isRussian()) {
+            String russian = I18nZhRu.lookup(zh);
+            if (russian != null) return russian;
+        }
         if (isThai()) {
             String thai = I18nZhTh.lookup(zh);
             if (thai != null) return thai;
