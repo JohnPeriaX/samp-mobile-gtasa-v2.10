@@ -91,12 +91,14 @@ TouchCombatState g_touchCombat{};
 bool IsLocalMeleeComboActive()
 {
 	return GetBlockableLocalPed() != nullptr
+		&& g_touchCombat.meleeComboUntilMs != 0 // never set; past 24.8 days of uptime "0 - now" is positive
 		&& static_cast<int32_t>(g_touchCombat.meleeComboUntilMs - GetTickCount()) > 0;
 }
 
 bool IsLocalMeleeFireActive()
 {
 	return GetBlockableLocalPed() != nullptr
+		&& g_touchCombat.meleeFireUntilMs != 0 // never set; past 24.8 days of uptime "0 - now" is positive
 		&& static_cast<int32_t>(g_touchCombat.meleeFireUntilMs - GetTickCount()) > 0;
 }
 
