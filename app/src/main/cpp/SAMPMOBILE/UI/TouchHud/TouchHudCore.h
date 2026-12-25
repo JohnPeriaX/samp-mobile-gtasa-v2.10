@@ -91,6 +91,7 @@ enum class RpStripItem : uint8_t {
 	KeyEsc,
 	ScreenshotF8,
 	OpenHudEditor,
+	KeyEnter,
 	Count
 };
 
@@ -477,6 +478,7 @@ public:
 			place(RpStripItem::KeyTab, 1.10f);
 			place(RpStripItem::Key2, 0.85f);
 			place(RpStripItem::NumDrawerToggle, 1.10f);
+			place(RpStripItem::KeyEnter, 1.25f);
 			place(RpStripItem::KeyEsc, 1.05f);
 			place(RpStripItem::ScreenshotF8, 0.92f);
 			place(RpStripItem::OpenHudEditor, 0.88f);
@@ -1342,6 +1344,10 @@ private:
 			case RpStripItem::Num2: latchPulse(SampKey::AnalogDown, nowMs); break;
 			case RpStripItem::KeyEsc:
 				m_edgeEsc = true;
+				break;
+			case RpStripItem::KeyEnter:
+				latchPulse(SampKey::SecondaryAttack, nowMs);
+				m_edgeInteractF = true;
 				break;
 			case RpStripItem::ScreenshotF8:
 				m_edgeScreenshot = true;

@@ -927,6 +927,7 @@ const char* rpItemLabel(touch_hud::RpStripItem it, bool expanded)
 		case touch_hud::RpStripItem::Num6:            return "6";
 		case touch_hud::RpStripItem::Num2:            return "2";
 		case touch_hud::RpStripItem::KeyEsc:          return "ESC";
+		case touch_hud::RpStripItem::KeyEnter:        return "ENTER";
 		case touch_hud::RpStripItem::ScreenshotF8:    return "F8";
 		case touch_hud::RpStripItem::OpenHudEditor:   return "HUD";
 		default: return "";
