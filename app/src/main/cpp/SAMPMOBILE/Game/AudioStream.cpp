@@ -14,6 +14,7 @@
 #include "Util.h"
 #include "../Client.h"
 #include <bass.h>
+#include "Engine/Symbols.h"
 #include <spdlog/spdlog.h>
 
 
@@ -169,6 +170,11 @@ void AudioStream::Process()
 		// Control only our own AudioStream channel volume instead of global
 		// BASS_CONFIG_GVOL_STREAM so Voice streams are unaffected.
 		BASS_ChannelSetAttribute(g_bassStream, BASS_ATTRIB_VOL, computeStreamVolumeLocked(true));
+		// As on PC SA-MP: the vehicle radio stays off while a server audio stream plays.
+		void* audioEngine = reinterpret_cast<void*>(eng::addr(eng::Sym::AudioEngine));
+		if (audioEngine && eng::fn::CAudioEngine_IsRadioOn(audioEngine)) {
+			eng::fn::CAudioEngine_StopRadio(audioEngine, static_cast<void*>(nullptr), static_cast<uint8_t>(0));
+		}
 	}
 }
 

@@ -127,6 +127,9 @@ SYM_FN(CAnimManager_GetAnimAssociation, "_ZN12CAnimManager18GetAnimAssociationE1
 SYM_FN(CAnimManager_GetAnimationBlock, "_ZN12CAnimManager17GetAnimationBlockEPKc", void, Required) // CAnimManager::GetAnimationBlock(char const*)
 SYM_FN(CAudioEngine_ReportFrontendAudioEvent, "_ZN12CAudioEngine24ReportFrontendAudioEventEiff", uintptr_t, Required) // CAudioEngine::ReportFrontendAudioEvent(int, float, float)
 SYM_FN(CAudioEngine_Service, "_ZN12CAudioEngine7ServiceEv", uintptr_t, Required) // CAudioEngine::Service()
+SYM_FN(CAudioEngine_IsRadioOn, "_ZN12CAudioEngine9IsRadioOnEv", bool, Required) // CAudioEngine::IsRadioOn()
+SYM_FN(CAudioEngine_StopRadio, "_ZN12CAudioEngine9StopRadioEP21tVehicleAudioSettingsh", void, Required) // CAudioEngine::StopRadio(tVehicleAudioSettings*, unsigned char)
+SYM_DATA(AudioEngine, "AudioEngine", void, Required) // CAudioEngine AudioEngine
 SYM_FN(CAutomobile_Fix, "_ZN11CAutomobile3FixEv", void, Required) // CAutomobile::Fix()
 SYM_FN(CAutomobile_ProcessControl, "_ZN11CAutomobile14ProcessControlEv", void, Required) // CAutomobile::ProcessControl()
 SYM_FN(CAutomobile_ProcessEntityCollision, "_ZN11CAutomobile22ProcessEntityCollisionEP7CEntityP9CColPoint", void, Required) // CAutomobile::ProcessEntityCollision(CEntity*, CColPoint*)
