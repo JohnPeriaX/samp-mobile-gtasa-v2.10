@@ -45,12 +45,17 @@ public class UI implements Dialog.Listener, Keyboard.Listener, HeightProvider.Li
     public UI(SAMP samp, ClientSettings settings) {
         this.samp = samp;
         this.charset = settings != null ? settings.getCharset() : "GBK";
+        this.loginScope = settings != null
+                ? settings.getServerHost() + ":" + settings.getServerPort() + "|" + settings.getString("nick_name") : "";
     }
+
+    private final String loginScope;
 
     public void initializeUI() {
         heightProvider = new HeightProvider(samp).init(samp.GetMainView()).setHeightListener(this);
         loadingScreen = new LoadingScreen(samp);
         dialog = new Dialog(samp, this, charset);
+        dialog.setLoginScope(loginScope);
         keyboard = new Keyboard(samp, this);
         wantedLevel = new WantedLevel(samp);
 
