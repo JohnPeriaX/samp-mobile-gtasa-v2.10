@@ -90,6 +90,11 @@ public class UI implements Dialog.Listener, Keyboard.Listener, HeightProvider.Li
         _onKeyboardVisibilityChanged(false);
     }
 
+    /** Gamepad press while a server dialog is open; true if the dialog took it. */
+    public boolean onDialogPadButton(int button) {
+        return isDialogVisible() && dialog.onPadButton(button);
+    }
+
     public boolean isDialogVisible() {
         return dialog != null && dialog.isShow && dialog.mMainLayout != null && dialog.mMainLayout.getVisibility() == android.view.View.VISIBLE;
     }
@@ -201,6 +206,15 @@ public class UI implements Dialog.Listener, Keyboard.Listener, HeightProvider.Li
     private void setWantedLevel(int level) {
         Log.i(TAG, "**** setWantedLevel " + level);
         samp.runOnUiThread(() -> wantedLevel.setLevel(level));
+    }
+
+    /** Short Options on the gamepad = ESC, like on a PC. */
+    public void gamepadEscape() {
+        samp.performBack();
+    }
+
+    public void showGamepadEditor(int tab, String server) {
+        samp.openGamepadEditor(tab, server);
     }
 
     public void showKeyboard(boolean z) {

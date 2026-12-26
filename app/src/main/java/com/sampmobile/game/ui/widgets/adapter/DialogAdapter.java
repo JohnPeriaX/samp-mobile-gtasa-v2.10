@@ -209,6 +209,20 @@ public class DialogAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         });
     }
 
+    /** Gamepad D-pad: move the highlighted row; returns the new position. */
+    public int moveSelection(int delta) {
+        int count = mRowsList.size();
+        if (count == 0) return -1;
+        int old = mCurrentSelectedPosition;
+        int next = Math.max(0, Math.min(count - 1, old + delta));
+        if (next == old) return old;
+        mCurrentSelectedPosition = next;
+        mCurrentSelectedView = null;
+        notifyItemChanged(old);
+        notifyItemChanged(next);
+        return next;
+    }
+
     public int getItemCount() {
         return this.mRowsList.size();
     }

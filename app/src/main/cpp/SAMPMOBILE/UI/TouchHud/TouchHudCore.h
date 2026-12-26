@@ -30,6 +30,7 @@ enum class HudContext : uint8_t {
 struct ContextCapabilities {
 	HudContext context = HudContext::Hidden;
 	bool rpStripOnly = false; // Scoreboard / SelectTextDraw / ServerMenu / ObjectSelect: keep RP strip active, hide gameplay controls
+	bool gamepadOnly = false; // physical gamepad in use: hide touch gameplay controls, keep the RP strip (a screen touch brings them back)
 	bool nearVehicle = false;
 	bool canPassengerEnter = false;
 	bool canPassengerDriveBy = false;
@@ -354,8 +355,8 @@ public:
 		if (id == ControlId::RpStrip) {
 			return true; // Available on foot, in vehicle, and during Scoreboard/TextDraw/Menu overlays (for TAB/ESC)
 		}
-		if (m_caps.rpStripOnly) {
-			return false; // Keep screen unobstructed while Scoreboard/TextDraw/Menu is open
+		if (m_caps.rpStripOnly || m_caps.gamepadOnly) {
+			return false; // Keep screen unobstructed while Scoreboard/TextDraw/Menu is open or a gamepad is used
 		}
 
 		if (m_caps.context == HudContext::Spectating) {

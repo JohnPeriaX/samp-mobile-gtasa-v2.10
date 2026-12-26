@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel_gamepad"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:scrollbarSize="3dp"
+    android:scrollbarThumbVertical="@drawable/ui_scroll_thumb"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/_12sdp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/launcher_card"
+            android:orientation="vertical"
+            android:padding="@dimen/_12sdp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_4sdp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:tag="theme_accent_text"
+                    android:text="@string/settings_gamepad_light_title"
+                    android:textColor="@color/launcher_accent"
+                    android:textSize="@dimen/_9ssp"
+                    android:textStyle="bold" />
+
+                <View
+                    android:id="@+id/view_gamepad_light_preview"
+                    android:layout_width="@dimen/_34sdp"
+                    android:layout_height="@dimen/_14sdp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="@dimen/_5sdp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_gamepad_light_red"
+                    android:textColor="@color/launcher_text"
+                    android:textSize="@dimen/_9ssp"
+                    android:textStyle="bold" />
+
+                <com.sampmobile.launcher.ui.widget.GtaSaSliderView
+                    android:id="@+id/slider_gamepad_light_r"
+                    android:layout_width="@dimen/_125sdp"
+                    android:layout_height="@dimen/_24sdp"
+                    android:stepSize="1"
+                    android:valueFrom="0"
+                    android:valueTo="255" />
+
+                <TextView
+                    android:id="@+id/tv_gamepad_light_r_val"
+                    android:layout_width="@dimen/_34sdp"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:tag="theme_accent_text"
+                    android:textColor="@color/launcher_accent"
+                    android:textSize="@dimen/_8ssp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="@dimen/_5sdp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_gamepad_light_green"
+                    android:textColor="@color/launcher_text"
+                    android:textSize="@dimen/_9ssp"
+                    android:textStyle="bold" />
+
+                <com.sampmobile.launcher.ui.widget.GtaSaSliderView
+                    android:id="@+id/slider_gamepad_light_g"
+                    android:layout_width="@dimen/_125sdp"
+                    android:layout_height="@dimen/_24sdp"
+                    android:stepSize="1"
+                    android:valueFrom="0"
+                    android:valueTo="255" />
+
+                <TextView
+                    android:id="@+id/tv_gamepad_light_g_val"
+                    android:layout_width="@dimen/_34sdp"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:tag="theme_accent_text"
+                    android:textColor="@color/launcher_accent"
+                    android:textSize="@dimen/_8ssp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="@dimen/_5sdp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_gamepad_light_blue"
+                    android:textColor="@color/launcher_text"
+                    android:textSize="@dimen/_9ssp"
+                    android:textStyle="bold" />
+
+                <com.sampmobile.launcher.ui.widget.GtaSaSliderView
+                    android:id="@+id/slider_gamepad_light_b"
+                    android:layout_width="@dimen/_125sdp"
+                    android:layout_height="@dimen/_24sdp"
+                    android:stepSize="1"
+                    android:valueFrom="0"
+                    android:valueTo="255" />
+
+                <TextView
+                    android:id="@+id/tv_gamepad_light_b_val"
+                    android:layout_width="@dimen/_34sdp"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:tag="theme_accent_text"
+                    android:textColor="@color/launcher_accent"
+                    android:textSize="@dimen/_8ssp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingVertical="@dimen/_5sdp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/settings_gamepad_light_brightness"
+                    android:textColor="@color/launcher_text"
+                    android:textSize="@dimen/_9ssp"
+                    android:textStyle="bold" />
+
+                <com.sampmobile.launcher.ui.widget.GtaSaSliderView
+                    android:id="@+id/slider_gamepad_light_brightness"
+                    android:layout_width="@dimen/_125sdp"
+                    android:layout_height="@dimen/_24sdp"
+                    android:stepSize="1"
+                    android:valueFrom="0"
+                    android:valueTo="100" />
+
+                <TextView
+                    android:id="@+id/tv_gamepad_light_brightness_val"
+                    android:layout_width="@dimen/_34sdp"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:tag="theme_accent_text"
+                    android:textColor="@color/launcher_accent"
+                    android:textSize="@dimen/_8ssp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_10sdp"
+            android:background="@drawable/launcher_card"
+            android:orientation="vertical"
+            android:padding="@dimen/_12sdp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:tag="theme_accent_text"
+                android:text="@string/settings_gamepad_editor_title"
+                android:textColor="@color/launcher_accent"
+                android:textSize="@dimen/_9ssp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:text="@string/settings_gamepad_editor_hint"
+                android:textColor="@color/launcher_text_dim"
+                android:textSize="@dimen/_8ssp" />
+
+            <TextView
+                android:id="@+id/btn_gamepad_editor"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_28sdp"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/launcher_btn_primary"
+                android:gravity="center"
+                android:letterSpacing="0.12"
+                android:text="@string/settings_gamepad_editor_open"
+                android:textAllCaps="true"
+                android:textColor="@color/launcher_on_accent"
+                android:textSize="@dimen/_9ssp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

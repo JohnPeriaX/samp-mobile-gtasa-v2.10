@@ -4,6 +4,7 @@
 #include "../../InputArbiter.h"
 #include "../../Settings.h"
 #include "../../Game/Game.h"
+#include "../../Game/GamepadInput.h"
 #include "../../Game/Hooks.h"
 #include "../../Game/Pad.h"
 #include "../../Game/PadInternal.h"
@@ -32,6 +33,8 @@
 #include "../SAMPWidgets/Spawn.h"
 #include "../SAMPWidgets/SplashScreen.h"
 #include "../SAMPWidgets/VoiceButton.h"
+#include "../UISettings.h"
+#include "../../L10n.h"
 #include <encoding.h>
 
 #include <spdlog/spdlog.h>
@@ -383,6 +386,7 @@ void setScreenSize(float screenW, float screenH)
 
 bool loadLayout()
 {
+	GamepadInput::loadLayout();
 	const std::string path = layoutFilePath();
 	if (path.empty()) return false;
 	FILE* fp = std::fopen(path.c_str(), "rb");
@@ -464,6 +468,7 @@ bool handleTouch(int type, int pointerId, float x, float y)
 	if (g_editorOpen.load(std::memory_order_acquire)) {
 		return handleEditorTouch(type, pointerId, x, y);
 	}
+	GamepadInput::onScreenTouched();
 
 	touch_hud::TouchAction act;
 	if (type == 2) act = touch_hud::TouchAction::Down;
@@ -511,6 +516,11 @@ void handleHardwareKey(int androidKeyCode, bool isDown)
 		if (!isDown) clearHardwareKeys();
 		return;
 	}
+	applyVirtualKey(androidKeyCode, isDown);
+}
+
+void applyVirtualKey(int androidKeyCode, bool isDown)
+{
 	if (!pUI || !pGame) return;
 
 	if (isDown && pUI->keyboard() && pUI->keyboard()->visible()) {
@@ -749,7 +759,10 @@ void stepGameFrame()
 	}
 
 	const uint64_t nowMs = nowSteadyMs();
-	const touch_hud::ContextCapabilities caps = computeLiveCapabilities();
+	touch_hud::ContextCapabilities caps = computeLiveCapabilities();
+	static bool s_gamepadWasActive = false;
+	const bool gamepadActive = GamepadInput::isActive();
+	caps.gamepadOnly = gamepadActive;
 
 	touch_hud::TouchHudCore::FrameOutput frame{};
 	touch_hud::ScreenRect rpBounds{};
@@ -760,6 +773,10 @@ void stepGameFrame()
 		std::lock_guard<std::mutex> lock(g_coreMutex);
 		if (!g_initialized) return;
 		g_core.setCapabilities(caps, nowMs);
+		if (gamepadActive && !s_gamepadWasActive) {
+			g_core.setRpExpanded(false); // gamepad picked up: extra keys collapse to the >> toggle
+		}
+		s_gamepadWasActive = gamepadActive;
 		frame = g_core.stepFrame(nowMs);
 		screenH = g_core.screenH();
 		aimMode = g_core.layout().prefs.aimMode;
@@ -767,6 +784,7 @@ void stepGameFrame()
 		std::array<touch_hud::RpStripLayoutItem, static_cast<size_t>(touch_hud::RpStripItem::Count)> items{};
 		g_core.computeRpStripItems(items, &rpBounds);
 	}
+	GamepadInput::apply(frame, caps, screenH);
 
 	{
 		std::lock_guard<std::mutex> lock(g_snapMutex);
@@ -935,7 +953,7 @@ void stepGameFrame()
 			g_touchCombat.lastAimWeapon = curWep;
 		}
 
-		if (aimMode == touch_hud::AimMode::Hold) {
+		if (aimMode == touch_hud::AimMode::Hold || GamepadInput::isActive()) {
 			g_touchCombat.aimLatch = g_frame.aimHeld;
 		}
 		else if (g_frame.aimJustPressed) {
@@ -1300,6 +1318,108 @@ RenderSnapshot captureRenderSnapshot()
 	return snap;
 }
 
+namespace {
+
+std::mutex g_padHudMutex;
+float g_radarOriginal[4] = {}; // widget screen rect as the game laid it out: x, y, x, y
+float g_radarMoved[4] = {};
+bool g_radarIsMoved = false;
+int g_tabletBattery = -1;
+int g_gamepadBattery = -1;
+
+// The chat takes the radar's old top-left place while the radar sits bottom right.
+void placeChatForGamepad()
+{
+	static bool s_chatMoved = false;
+	bool radarMoved = false;
+	ImVec2 corner;
+	{
+		std::lock_guard<std::mutex> lock(g_padHudMutex);
+		radarMoved = g_radarIsMoved;
+		corner = ImVec2(std::min(g_radarOriginal[0], g_radarOriginal[2]), std::min(g_radarOriginal[1], g_radarOriginal[3]));
+	}
+	Chat* chat = pUI ? pUI->chat() : nullptr;
+	if (!chat || radarMoved == s_chatMoved) return;
+	chat->setPosition(radarMoved ? corner : UISettings::chatPos());
+	s_chatMoved = radarMoved;
+}
+
+void drawBatteryAboveRadar(float screenW, float screenH)
+{
+	float rect[4];
+	int tablet = -1;
+	int gamepad = -1;
+	{
+		std::lock_guard<std::mutex> lock(g_padHudMutex);
+		if (!g_radarIsMoved) return;
+		std::memcpy(rect, g_radarMoved, sizeof(rect));
+		tablet = g_tabletBattery;
+		gamepad = g_gamepadBattery;
+	}
+	if (tablet < 0 && gamepad < 0) return;
+	std::string text;
+	if (tablet >= 0) text += std::string(L10N("Tablet ", "平板 ", "Планшет ")) + std::to_string(tablet) + "%";
+	if (gamepad >= 0) text += std::string(text.empty() ? "" : "   ") + L10N("Gamepad ", "手柄 ", "Геймпад ") + std::to_string(gamepad) + "%";
+	ImDrawList* dl = ImGui::GetForegroundDrawList();
+	ImFont* font = ImGui::GetFont();
+	if (!dl || !font) return;
+	const float size = std::max(14.0f, screenH * 0.022f);
+	const ImVec2 textSize = font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str());
+	const float centerX = (rect[0] + rect[2]) * 0.5f;
+	const float x = std::max(8.0f, std::min(screenW - textSize.x - 8.0f, centerX - textSize.x * 0.5f));
+	const float y = std::min(rect[1], rect[3]) - textSize.y - size * 0.35f;
+	dl->AddText(font, size, ImVec2(x + 1.5f, y + 1.5f), IM_COL32(0, 0, 0, 200), text.c_str());
+	dl->AddText(font, size, ImVec2(x, y), IM_COL32(255, 255, 255, 235), text.c_str());
+}
+
+} // namespace
+
+void placeRadar(uintptr_t radarWidget)
+{
+	if (!radarWidget || !sa::RsGlobal) return;
+	float* rect = reinterpret_cast<float*>(radarWidget + (VER_x32 ? 32 : 44));
+	std::lock_guard<std::mutex> lock(g_padHudMutex);
+	// A rect that is not the one written last frame is the game's own (fresh) layout.
+	if (!g_radarIsMoved || std::memcmp(rect, g_radarMoved, sizeof(g_radarMoved)) != 0) {
+		std::memcpy(g_radarOriginal, rect, sizeof(g_radarOriginal));
+	}
+	if (!GamepadInput::isActive() || !Settings::showRadar()) {
+		if (g_radarIsMoved) std::memcpy(rect, g_radarOriginal, sizeof(g_radarOriginal));
+		g_radarIsMoved = false;
+		return;
+	}
+	// Bottom left like on a PC: shift down so the bottom margin equals the top one (shift, not mirror: keeps the rect's orientation).
+	const float H = static_cast<float>(sa::RsGlobal->screenHeight);
+	const float shiftY = H - g_radarOriginal[1] - g_radarOriginal[3];
+	g_radarMoved[0] = g_radarOriginal[0];
+	g_radarMoved[1] = g_radarOriginal[1] + shiftY;
+	g_radarMoved[2] = g_radarOriginal[2];
+	g_radarMoved[3] = g_radarOriginal[3] + shiftY;
+	std::memcpy(rect, g_radarMoved, sizeof(g_radarMoved));
+	g_radarIsMoved = true;
+#if !VER_x32
+	// Its touch square (CWidgetRadar::Update derives it from the rect) follows the radar.
+	if (uintptr_t touch = *reinterpret_cast<uintptr_t*>(radarWidget + 152)) {
+		float* square = reinterpret_cast<float*>(touch + 24);
+		const float halfW = (square[2] - square[0]) * 0.5f;
+		const float halfH = (square[1] - square[3]) * 0.5f;
+		const float centerX = (g_radarMoved[0] + g_radarMoved[2]) * 0.5f;
+		const float centerY = (g_radarMoved[1] + g_radarMoved[3]) * 0.5f;
+		square[0] = centerX - halfW;
+		square[1] = centerY + halfH;
+		square[2] = centerX + halfW;
+		square[3] = centerY - halfH;
+	}
+#endif
+}
+
+void setBatteryLevels(int tabletPercent, int gamepadPercent)
+{
+	std::lock_guard<std::mutex> lock(g_padHudMutex);
+	g_tabletBattery = tabletPercent;
+	g_gamepadBattery = gamepadPercent;
+}
+
 void render(ImGuiRenderer* renderer)
 {
 	if (!renderer) return;
@@ -1308,6 +1428,8 @@ void render(ImGuiRenderer* renderer)
 	if (snap.editorOpen || (snap.visible && (snap.layout.ctrl(touch_hud::ControlId::PerfFps).visible || snap.layout.ctrl(touch_hud::ControlId::PerfMem).visible))) {
 		samplePerformanceFrame();
 	}
+	placeChatForGamepad();
+	if (!snap.editorOpen) drawBatteryAboveRadar(snap.screenW, snap.screenH);
 	if (snap.editorOpen) {
 		renderTouchHudEditor(renderer, snap.screenW, snap.screenH);
 	}

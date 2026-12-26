@@ -1,6 +1,7 @@
 //
 // Created by ALYN on 2024/8/25.
 //
+#include "../Game/GamepadInput.h"
 #include "Java.h"
 #include "../Client.h"
 #include "../InputArbiter.h"
@@ -113,6 +114,10 @@ Java::Java(JNIEnv* env, jobject sampObj, jobject uiObj)
 	clearJniException(env, "GetMethodID(showLoadingScreen)");
 	m_showKeyboard = env->GetMethodID(uiClass, "showKeyboard", "(Z)V");
 	clearJniException(env, "GetMethodID(showKeyboard)");
+	m_showGamepadEditor = env->GetMethodID(uiClass, "showGamepadEditor", "(ILjava/lang/String;)V");
+	clearJniException(env, "GetMethodID(showGamepadEditor)");
+	m_gamepadEscape = env->GetMethodID(uiClass, "gamepadEscape", "()V");
+	clearJniException(env, "GetMethodID(gamepadEscape)");
 	m_showDialog = env->GetMethodID(uiClass, "showDialog", "(IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
 	clearJniException(env, "GetMethodID(showDialog)");
 	m_hideDialog = env->GetMethodID(uiClass, "hideDialog", "()V");
@@ -240,6 +245,28 @@ void Java::showKeyboard(bool show)
 	}
 	env->CallVoidMethod(m_uiActivity, m_showKeyboard, static_cast<jboolean>(show));
 	clearJniException(env, "showKeyboard");
+}
+
+void Java::gamepadEscape()
+{
+	JNIEnv* env = getEnv();
+	if (!env || !m_uiActivity || !m_gamepadEscape) {
+		return;
+	}
+	env->CallVoidMethod(m_uiActivity, m_gamepadEscape);
+	clearJniException(env, "gamepadEscape");
+}
+
+void Java::showGamepadEditor(int tab, const std::string& server)
+{
+	JNIEnv* env = getEnv();
+	if (!env || !m_uiActivity || !m_showGamepadEditor) {
+		return;
+	}
+	jstring jserver = env->NewStringUTF(server.c_str());
+	env->CallVoidMethod(m_uiActivity, m_showGamepadEditor, static_cast<jint>(tab), jserver);
+	clearJniException(env, "showGamepadEditor");
+	if (jserver) env->DeleteLocalRef(jserver);
 }
 
 void Java::showDialog(int dialog_id, int dialog_style, char* title, char* message, char* button1, char* button2)
@@ -435,6 +462,35 @@ extern "C" JNIEXPORT void JNICALL Java_com_sampmobile_game_SAMP_onHardwareKeyEve
 	if (g_pendingHardwareKeys.size() < 64) {
 		g_pendingHardwareKeys.push_back({static_cast<int>(keyCode), isDown == JNI_TRUE});
 	}
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_sampmobile_game_SAMP_onGamepadButton(JNIEnv* env, jobject obj, jint button, jboolean isDown)
+{
+	(void) env;
+	(void) obj;
+	GamepadInput::onButton(static_cast<int>(button), isDown == JNI_TRUE);
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_sampmobile_game_SAMP_onBatteryLevels(JNIEnv* env, jobject obj, jint tablet, jint gamepad)
+{
+	(void) env;
+	(void) obj;
+	TouchHud::setBatteryLevels(static_cast<int>(tablet), static_cast<int>(gamepad));
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_sampmobile_game_SAMP_onGamepadConfigChanged(JNIEnv* env, jobject obj)
+{
+	(void) env;
+	(void) obj;
+	GamepadInput::loadLayout();
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_sampmobile_game_SAMP_onGamepadAxes(JNIEnv* env, jobject obj,
+	jfloat leftX, jfloat leftY, jfloat rightX, jfloat rightY, jfloat l2, jfloat r2)
+{
+	(void) env;
+	(void) obj;
+	GamepadInput::onAxes(leftX, leftY, rightX, rightY, l2, r2);
 }
 
 extern "C" JNIEXPORT jboolean JNICALL Java_com_sampmobile_game_ui_UI_handleNativeBackPressed(JNIEnv* env, jobject obj)

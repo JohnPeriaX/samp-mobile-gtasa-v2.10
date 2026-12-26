@@ -85,6 +85,102 @@ public class SAMP extends GTASA {
 
     private native void onHardwareKeyEvent(int keyCode, boolean isDown);
 
+    private native void onGamepadButton(int button, boolean isDown);
+
+    private native void onGamepadAxes(float leftX, float leftY, float rightX, float rightY, float l2, float r2);
+
+    private native void onGamepadConfigChanged();
+
+    private native void onBatteryLevels(int tablet, int gamepad);
+
+    private final android.os.Handler batteryHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    /** Tablet and gamepad charge for the HUD above the radar, every 30 s; -1 = unknown. */
+    private final Runnable batteryTicker = new Runnable() {
+        @Override
+        public void run() {
+            int tablet = -1;
+            android.os.BatteryManager manager = (android.os.BatteryManager) getSystemService(BATTERY_SERVICE);
+            if (manager != null) tablet = manager.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+            int pad = -1;
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                for (int id : android.view.InputDevice.getDeviceIds()) {
+                    android.view.InputDevice device = android.view.InputDevice.getDevice(id);
+                    if (device == null || (device.getSources() & android.view.InputDevice.SOURCE_GAMEPAD) != android.view.InputDevice.SOURCE_GAMEPAD) continue;
+                    android.hardware.BatteryState state = device.getBatteryState();
+                    if (state.isPresent() && !Float.isNaN(state.getCapacity())) {
+                        pad = Math.round(state.getCapacity() * 100f);
+                        break;
+                    }
+                }
+            }
+            try {
+                onBatteryLevels(tablet <= 0 ? -1 : tablet, pad);
+            } catch (UnsatisfiedLinkError ignored) {
+            }
+            batteryHandler.postDelayed(this, 30_000);
+        }
+    };
+
+    /** Gamepad window over the game (hold Options / PS alone); the game reloads gamepad.json when it closes. */
+    public void openGamepadEditor(int tab, String server) {
+        runOnUiThread(() -> {
+            if (com.sampmobile.game.ui.gamepad.GamepadEditor.isShown()) {
+                com.sampmobile.game.ui.gamepad.GamepadEditor.closeShown();
+                return;
+            }
+            gamepad.releaseAll();
+            java.io.File file = new java.io.File(com.sampmobile.launcher.utils.ModManager.getGameFilesDir(this), "SAMP/gamepad.json");
+            com.sampmobile.game.ui.gamepad.GamepadEditor.show(this, file, tab, server, () -> {
+                try {
+                    onGamepadConfigChanged();
+                } catch (UnsatisfiedLinkError ignored) {
+                }
+            });
+        });
+    }
+
+    private final GamepadBridge gamepad = new GamepadBridge(new GamepadBridge.Sink() {
+        @Override
+        public void button(int button, boolean isDown) {
+            try {
+                onGamepadButton(button, isDown);
+            } catch (UnsatisfiedLinkError ignored) {
+            }
+        }
+
+        @Override
+        public void axes(float leftX, float leftY, float rightX, float rightY, float l2, float r2) {
+            try {
+                onGamepadAxes(leftX, leftY, rightX, rightY, l2, r2);
+            } catch (UnsatisfiedLinkError ignored) {
+            }
+        }
+    });
+
+    private boolean isUiInputFocused() {
+        return ui != null && ui.isInputFocused();
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(android.view.MotionEvent event) {
+        if (com.sampmobile.game.ui.gamepad.GamepadEditor.isShown()) {
+            return super.dispatchGenericMotionEvent(event);
+        }
+        if (gamepad.onMotion(event, isUiInputFocused())) {
+            return true;
+        }
+        return super.dispatchGenericMotionEvent(event);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        if (gamepad.onTouch(event)) {
+            return true;
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
     private void loadLibraries() {
         Log.i(TAG, "**** Loading libraries");
 
@@ -157,6 +253,7 @@ public class SAMP extends GTASA {
     public void onCreate(Bundle savedInstanceState) {
         Log.i(TAG, "**** onCreate");
         installJavaCrashHandler();
+        batteryHandler.postDelayed(batteryTicker, 10_000);
 
         android.content.Intent launchIntent = getIntent();
         if (launchIntent == null || !Objects.equals(launchIntent.getStringExtra("extra_check"), "sampmobile1337")) {
@@ -171,6 +268,7 @@ public class SAMP extends GTASA {
 
         super.onCreate(savedInstanceState);
         Toast.makeText(this, I18n.tr("SAMP 已启动"), Toast.LENGTH_LONG).show();
+        com.sampmobile.launcher.utils.GamepadLight.start(this);
 
         File extDir = getExternalFilesDir(null);
         if (extDir == null) {
@@ -240,20 +338,25 @@ public class SAMP extends GTASA {
         installBackInvokedCallback();
     }
 
+    /** Back / ESC: closes the top client or server window (dialog = Cancel), else the game's pause menu. */
+    public void performBack() {
+        runOnUiThread(() -> {
+            if (inputArbiter.onBackPressed()) {
+                return;
+            }
+            KeyEvent down = new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK);
+            KeyEvent up = new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK);
+            super.onKeyDown(KeyEvent.KEYCODE_BACK, down);
+            super.onKeyUp(KeyEvent.KEYCODE_BACK, up);
+        });
+    }
+
     private void installBackInvokedCallback() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
         try {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                     OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-                    () -> {
-                        if (inputArbiter.onBackPressed()) {
-                            return;
-                        }
-                        KeyEvent down = new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK);
-                        KeyEvent up = new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK);
-                        super.onKeyDown(KeyEvent.KEYCODE_BACK, down);
-                        super.onKeyUp(KeyEvent.KEYCODE_BACK, up);
-                    });
+                    this::performBack);
         } catch (Throwable ignored) {
         }
     }
@@ -343,6 +446,9 @@ public class SAMP extends GTASA {
         }
     }
 
+    private final com.sampmobile.launcher.utils.GamepadDisconnectShortcut disconnectShortcut =
+            new com.sampmobile.launcher.utils.GamepadDisconnectShortcut(this);
+
     private final GameInputArbiter inputArbiter = new GameInputArbiter(new GameInputArbiter.Host() {
         @Override
         public UI getUi() {
@@ -372,7 +478,28 @@ public class SAMP extends GTASA {
     }
 
     @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        disconnectShortcut.onUserLeaveHint();
+    }
+
+    @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        disconnectShortcut.onKeyEvent(event);
+        if (com.sampmobile.game.ui.gamepad.GamepadEditor.dispatchKey(event)) {
+            return true;
+        }
+        // Releases always reach the game: a button pressed before the dialog opened (PS of a PS+button bind) must not stay held.
+        if (ui != null && ui.isDialogVisible() && GamepadBridge.isPadKey(event) && event.getAction() == KeyEvent.ACTION_DOWN) {
+            int button = com.sampmobile.game.ui.gamepad.GamepadEditor.buttonFor(event);
+            if (button >= 0) {
+                if (event.getRepeatCount() == 0) ui.onDialogPadButton(button);
+                return true;
+            }
+        }
+        if (gamepad.onKey(event, isUiInputFocused())) {
+            return true;
+        }
         if (inputArbiter.onDispatchKeyEvent(event)) {
             return true;
         }
@@ -513,6 +640,7 @@ public class SAMP extends GTASA {
             refreshRateHolder.removeCallback(refreshRateCallback);
             refreshRateHolder = null;
         }
+        batteryHandler.removeCallbacks(batteryTicker);
         if (ui != null) {
             ui.destroy();
         }

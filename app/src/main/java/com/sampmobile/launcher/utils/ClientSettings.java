@@ -259,6 +259,10 @@ public final class ClientSettings {
         d.put("joypad_invert_x", false);
         d.put("joypad_invert_y", false);
         d.put("km_enabled", true);
+        d.put("gamepad_light_r", 255);
+        d.put("gamepad_light_g", 64);
+        d.put("gamepad_light_b", 0);
+        d.put("gamepad_light_brightness", 6);
         d.put("open_hud_edit_on_start", false);
 
         // Audio, radio & voice chat

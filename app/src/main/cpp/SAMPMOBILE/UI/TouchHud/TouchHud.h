@@ -31,6 +31,8 @@ void injectExternalLookDelta(float dx, float dy);
 
 // Physical Android keyboard / emulator key input (GameMain thread, from Java.cpp)
 void handleHardwareKey(int androidKeyCode, bool isDown);
+// Same actions as a keyboard key, without the keyboard-and-mouse setting gate (used by the gamepad).
+void applyVirtualKey(int androidKeyCode, bool isDown);
 void clearHardwareKeys();
 
 // In-game live HUD editor control (GameMain / any thread via openEditor)
@@ -68,6 +70,10 @@ bool queryWidgetHeldDown(sa::WidgetIDs id, uint32_t& outResult);
 
 // Render PUBG-style Touch HUD and (when open) the live HUD Editor (GameMain thread, ImGui pass)
 void render(ImGuiRenderer* renderer);
+
+// PC-style HUD while a gamepad is in use: radar bottom left, chat in the radar's old place, battery above the radar
+void placeRadar(uintptr_t radarWidget); // after CWidgetRadar::Update (GameMain thread)
+void setBatteryLevels(int tabletPercent, int gamepadPercent); // -1 = unknown (JNI thread)
 
 // Internal shared accessors for TouchHudRenderer.cpp and TouchHudEditor.cpp
 struct RenderSnapshot {

@@ -19,6 +19,8 @@
 #include "../Addr.h"
 #include "../UI/UI.h"
 #include "../UI/TouchHud/TouchHud.h"
+#include "GamepadInput.h"
+#include <chrono>
 #include "../Net/NetGame.h"
 #include "../Net/LocalPlayer.h"
 #include "../Net/RemotePlayer.h"
@@ -751,7 +753,12 @@ DECL_HOOK(uint32_t, CPad_SwimJumpJustDown, uintptr_t _this)
 		return RemotePlayerKeys[byteCurPlayer].bKeys[ePadKeys::KEY_JUMP];
 	}
 	else {
-		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = CPad_SwimJumpJustDown(_this);
+		// Gamepad/touch jump climbs out of water: own press edge, since this is polled outside the HUD frame.
+		static bool s_jumpWasHeld = false;
+		const bool jumpHeld = TouchHud::currentFrame().jumpHeld;
+		const bool jumpPressed = jumpHeld && !s_jumpWasHeld;
+		s_jumpWasHeld = jumpHeld;
+		LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP] = (jumpPressed || CPad_SwimJumpJustDown(_this) != 0) ? 1 : 0;
 		return LocalPlayerKeys.bKeys[ePadKeys::KEY_JUMP];
 	}
 }
@@ -767,6 +774,16 @@ DECL_HOOK(void, CTaskSimplePlayerOnFoot_PlayerControlFighter, uintptr_t _this, s
 		if (slot == 0) {
 			if (pPed == GamePool_FindPlayerPed() && g_touchCombat.blockDown) {
 				*reinterpret_cast<uint32_t*>(_this + kTaskPlayerOnFootTimerOffset) = 0;
+			}
+			// With a gamepad the game never runs this idle timer itself, so the fight stance stuck
+			// after a punch (and blocked jumping). Leave it after 2 s without attacking or aiming, like on PC.
+			static std::chrono::steady_clock::time_point s_lastFightInput{};
+			const auto& frame = TouchHud::currentFrame();
+			const auto now = std::chrono::steady_clock::now();
+			if (frame.fireHeld || frame.aimHeld || g_touchCombat.blockDown) s_lastFightInput = now;
+			if (pPed == GamePool_FindPlayerPed() && GamepadInput::isActive()
+					&& now - s_lastFightInput > std::chrono::milliseconds(2000)) {
+				*reinterpret_cast<uint32_t*>(_this + kTaskPlayerOnFootTimerOffset) = 2000;
 			}
 		}
 		else if (slot < PLAYER_PED_SLOTS
