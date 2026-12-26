@@ -224,6 +224,20 @@
                 android:textColor="@color/launcher_on_accent"
                 android:textSize="@dimen/_9ssp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_gamepad_wizard"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_28sdp"
+                android:layout_marginTop="@dimen/_6sdp"
+                android:background="@drawable/launcher_btn_primary"
+                android:gravity="center"
+                android:letterSpacing="0.12"
+                android:text="@string/settings_gamepad_wizard_open"
+                android:textAllCaps="true"
+                android:textColor="@color/launcher_on_accent"
+                android:textSize="@dimen/_9ssp"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

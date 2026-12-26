@@ -341,4 +341,5 @@
     <string name="settings_gamepad_editor_title">ปุ่มและปุ่มลัด</string>
     <string name="settings_gamepad_editor_hint">หน้าต่างเดียวกับในเกม: การทำงานของปุ่มในแต่ละสถานะ และปุ่มลัด (PS + ปุ่ม)</string>
     <string name="settings_gamepad_editor_open">เปิด</string>
+    <string name="settings_gamepad_wizard_open">ตั้งค่าปุ่มจอยอื่น</string>
 </resources>

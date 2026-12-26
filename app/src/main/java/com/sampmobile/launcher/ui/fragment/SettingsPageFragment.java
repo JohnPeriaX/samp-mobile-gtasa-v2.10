@@ -1194,6 +1194,11 @@ public class SettingsPageFragment extends Fragment implements ClassicLauncherThe
             GamepadEditor.show(requireActivity(), new java.io.File(ModManager.getGameFilesDir(ctx), "SAMP/gamepad.json"),
                     0, server, null);
         });
+        View wizard = rootView.findViewById(R.id.btn_gamepad_wizard);
+        if (wizard != null) {
+            wizard.setOnClickListener(v -> GamepadEditor.show(requireActivity(),
+                    new java.io.File(ModManager.getGameFilesDir(requireContext()), "SAMP/gamepad.json"), GamepadEditor.TAB_WIZARD, "", null));
+        }
     }
 
     private void bindGamepadLightSliders() {

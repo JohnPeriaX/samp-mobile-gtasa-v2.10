@@ -13,7 +13,10 @@ import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.util.SparseIntArray;
+import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -36,6 +39,14 @@ import java.util.List;
  */
 public final class GamepadEditor {
     public static final int TAB_BINDS = GamepadConfig.STATE_COUNT;
+    /** Mapping wizard for a pad that is neither DualShock nor Xbox (opened on its own, without the other tabs). */
+    public static final int TAB_WIZARD = GamepadConfig.STATE_COUNT + 1;
+    private static final int[] WIZARD_BUTTONS = {GamepadConfig.CROSS, GamepadConfig.CIRCLE, GamepadConfig.SQUARE, GamepadConfig.TRIANGLE,
+            GamepadConfig.L1, GamepadConfig.R1, GamepadConfig.L2, GamepadConfig.R2, GamepadConfig.L3, GamepadConfig.R3,
+            GamepadConfig.SHARE, GamepadConfig.OPTIONS, GamepadConfig.PS};
+    private static final int[] WIZARD_AXIS_CANDIDATES = {MotionEvent.AXIS_Z, MotionEvent.AXIS_RZ, MotionEvent.AXIS_RX, MotionEvent.AXIS_RY,
+            MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_BRAKE, MotionEvent.AXIS_GAS, MotionEvent.AXIS_THROTTLE};
+    private static final int WIZARD_STEPS = WIZARD_BUTTONS.length + 4;
     private static final long OPTIONS_HOLD_MS = 700;
     private static final String PREFS = "gamepad_editor";
     private static final String PREF_BINDS_ON_PAD = "binds_on_pad";
@@ -63,6 +74,15 @@ public final class GamepadEditor {
     private PadView padView;
     private boolean optionsDown;
     private long optionsDownAt;
+    private final TextView closeHint;
+    // Wizard: step -1 = waiting for a press that picks the pad, then buttons, then the four axes.
+    private InputDevice wizardDevice;
+    private int wizardStep = -1;
+    private final SparseIntArray wizardKeys = new SparseIntArray();
+    private final int[] wizardAxes = {-1, -1, -1, -1};
+    private boolean wizardInvertX, wizardInvertY;
+    private float[] wizardBase;
+    private int wizardHeldAxis = -1;
 
     private GamepadEditor(Activity activity, File configFile, int tab, String server, Runnable onClosed) {
         this.activity = activity;
@@ -100,9 +120,9 @@ public final class GamepadEditor {
         close.setOnClickListener(v -> close());
         header.addView(close);
         page.addView(header);
-        TextView closeHint = label(GamepadText.t("Close: PS, Circle or hold Options", "关闭：PS、圆圈键或长按 Options",
-                "ปิด: PS, วงกลม หรือกด Options ค้างไว้",
-                "Закрыть: PS, кружок или удержать Options"), 11, Color.rgb(110, 106, 100));
+        closeHint = label(GamepadText.t("Close: {HOME}, {BACK} or hold {MENU}", "关闭：{HOME}、{BACK}或长按 {MENU}",
+                "ปิด: {HOME}, {BACK} หรือกด {MENU} ค้างไว้",
+                "Закрыть: {HOME}, {BACK} или удержать {MENU}"), 11, Color.rgb(110, 106, 100));
         closeHint.setGravity(Gravity.END);
         page.addView(closeHint);
 
@@ -111,7 +131,7 @@ public final class GamepadEditor {
         render();
     }
 
-    /** Opens the window over the activity; tab is a player state or TAB_BINDS. */
+    /** Opens the window over the activity; tab is a player state, TAB_BINDS or TAB_WIZARD. */
     public static void show(Activity activity, File configFile, int tab, String server, Runnable onClosed) {
         if (shown != null) shown.close();
         shown = new GamepadEditor(activity, configFile, tab, server, onClosed);
@@ -143,6 +163,7 @@ public final class GamepadEditor {
     }
 
     private void handlePad(int button, boolean isDown) {
+        if (tab == TAB_WIZARD) return; // the wizard reads raw key codes in wizardKey()
         if (button == GamepadConfig.OPTIONS) {
             if (isDown) {
                 optionsDown = true;
@@ -190,6 +211,13 @@ public final class GamepadEditor {
 
     private void render() {
         tabs.removeAllViews();
+        content.removeAllViews();
+        padView = null;
+        if (tab == TAB_WIZARD) {
+            closeHint.setVisibility(View.GONE);
+            renderWizard();
+            return;
+        }
         for (int i = 0; i <= GamepadConfig.STATE_COUNT; i++) {
             final int index = i;
             TextView view = button(i == TAB_BINDS ? GamepadText.t("Binds", "绑定", "ปุ่มลัด", "Бинды") : GamepadText.state(i), tab == i);
@@ -203,8 +231,6 @@ public final class GamepadEditor {
             params.rightMargin = dp(6);
             tabs.addView(view, params);
         }
-        content.removeAllViews();
-        padView = null;
         if (tab == TAB_BINDS) renderBinds();
         else renderLayout();
     }
@@ -235,10 +261,10 @@ public final class GamepadEditor {
         padParams.topMargin = dp(6);
         column.addView(padView, padParams);
 
-        TextView sticks = label(GamepadText.t("Left stick: move / steer  ·  Right stick: camera  ·  PS + button: bind",
-                "左摇杆：移动/转向  ·  右摇杆：视角  ·  PS + 按键：绑定",
-                "อนาล็อกซ้าย: เดิน / บังคับ  ·  อนาล็อกขวา: กล้อง  ·  PS + ปุ่ม: ปุ่มลัด",
-                "Левый стик — ходьба / руль  ·  Правый — камера  ·  PS + кнопка — бинд"), 12, Color.rgb(160, 156, 150));
+        TextView sticks = label(GamepadText.t("Left stick: move / steer  ·  Right stick: camera  ·  {HOME} + button: bind",
+                "左摇杆：移动/转向  ·  右摇杆：视角  ·  {HOME} + 按键：绑定",
+                "อนาล็อกซ้าย: เดิน / บังคับ  ·  อนาล็อกขวา: กล้อง  ·  {HOME} + ปุ่ม: ปุ่มลัด",
+                "Левый стик — ходьба / руль  ·  Правый — камера  ·  {HOME} + кнопка — бинд"), 12, Color.rgb(160, 156, 150));
         sticks.setGravity(Gravity.CENTER);
         column.addView(sticks);
 
@@ -323,10 +349,10 @@ public final class GamepadEditor {
     }
 
     private void renderBindsList(LinearLayout left) {
-        left.addView(label(GamepadText.t("In game: hold PS + button.  \"?\" = no button yet, tap it to assign",
-                "游戏中：按住 PS + 按键。“?” = 未分配按键，点击即可分配",
-                "ในเกม: กด PS ค้าง + ปุ่ม  “?” = ยังไม่มีปุ่ม แตะเพื่อกำหนด",
-                "В игре: зажать PS + кнопку.  «?» — кнопка не назначена, коснитесь, чтобы назначить"), 12, Color.rgb(160, 156, 150)));
+        left.addView(label(GamepadText.t("In game: hold {HOME} + button.  \"?\" = no button yet, tap it to assign",
+                "游戏中：按住 {HOME} + 按键。“?” = 未分配按键，点击即可分配",
+                "ในเกม: กด {HOME} ค้าง + ปุ่ม  “?” = ยังไม่มีปุ่ม แตะเพื่อกำหนด",
+                "В игре: зажать {HOME} + кнопку.  «?» — кнопка не назначена, коснитесь, чтобы назначить"), 12, Color.rgb(160, 156, 150)));
         ScrollView scroll = new ScrollView(activity);
         LinearLayout list = new LinearLayout(activity);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -471,7 +497,7 @@ public final class GamepadEditor {
     }
 
     private void renderBindEditor(LinearLayout editor) {
-        editor.addView(heading(GamepadText.t("Button (with PS held)", "按键（按住 PS 时）", "ปุ่ม (กด PS ค้างไว้)", "Кнопка (вместе с PS)")));
+        editor.addView(heading(GamepadText.t("Button (with {HOME} held)", "按键（按住 {HOME} 时）", "ปุ่ม (กด {HOME} ค้างไว้)", "Кнопка (вместе с {HOME})")));
         LinearLayout buttonField = new LinearLayout(activity);
         buttonField.setGravity(Gravity.CENTER);
         buttonField.setPadding(dp(8), dp(6), dp(8), dp(6));
@@ -661,6 +687,150 @@ public final class GamepadEditor {
         editor.addView(actions);
     }
 
+    // ---- Mapping wizard ----
+
+    private void renderWizard() {
+        LinearLayout row = new LinearLayout(activity);
+        padView = new PadView(activity, accent);
+        final int current = wizardStep >= 0 && wizardStep < WIZARD_BUTTONS.length ? WIZARD_BUTTONS[wizardStep]
+                : wizardStep == WIZARD_BUTTONS.length || wizardStep == WIZARD_BUTTONS.length + 1 ? GamepadConfig.R3
+                : wizardStep == WIZARD_BUTTONS.length + 2 ? GamepadConfig.L2 : wizardStep == WIZARD_BUTTONS.length + 3 ? GamepadConfig.R2 : -1;
+        padView.setSelected(current);
+        padView.setLabels(new PadView.Labels() {
+            @Override
+            public String text(int button) {
+                if (button == current) return "←";
+                return wizardKeys.indexOfValue(button) >= 0 ? "✓" : "";
+            }
+
+            @Override
+            public boolean dim(int button) {
+                return wizardKeys.indexOfValue(button) < 0;
+            }
+        });
+        row.addView(padView, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.4f));
+
+        LinearLayout panel = new LinearLayout(activity);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(14), dp(8), 0, 0);
+        panel.addView(heading(GamepadText.t("Set up the gamepad", "设置手柄", "ตั้งค่าจอย", "Настройка геймпада")));
+        if (wizardDevice != null) panel.addView(label(wizardDevice.getName(), 12, Color.rgb(160, 156, 150)));
+        TextView step = label(wizardStepText(), 16, Color.rgb(244, 242, 238));
+        step.setPadding(0, dp(10), 0, dp(10));
+        panel.addView(step);
+        if (!notice.isEmpty()) panel.addView(label(notice, 13, Color.rgb(240, 150, 90)));
+        if (wizardStep >= 0) {
+            TextView skip = button(GamepadText.t("Skip", "跳过", "ข้าม", "Пропустить"), false);
+            skip.setOnClickListener(v -> wizardNext());
+            panel.addView(skip, fullWidth(8));
+        }
+        TextView standard = button(GamepadText.t("Use the standard layout", "使用标准布局", "ใช้รูปแบบมาตรฐาน", "Стандартная раскладка"), false);
+        standard.setOnClickListener(v -> {
+            InputDevice device = wizardDevice != null ? wizardDevice : GamepadMapping.connected();
+            if (device != null) GamepadMapping.saveStandard(device);
+            close();
+        });
+        panel.addView(standard, fullWidth(8));
+        TextView cancel = button(GamepadText.t("Cancel", "取消", "ยกเลิก", "Отмена"), false);
+        cancel.setOnClickListener(v -> close());
+        panel.addView(cancel, fullWidth(8));
+        row.addView(panel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        content.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private String wizardStepText() {
+        if (wizardStep < 0) {
+            return GamepadText.t("Press any button on the gamepad you want to set up.", "请按下要设置的手柄上的任意按键。",
+                    "กดปุ่มใดก็ได้บนจอยที่ต้องการตั้งค่า", "Нажмите любую кнопку на геймпаде, который хотите настроить.");
+        }
+        String counter = (wizardStep + 1) + " / " + WIZARD_STEPS + "\n";
+        if (wizardStep < WIZARD_BUTTONS.length) {
+            return counter + GamepadText.t("Press the button that sits at the marked place", "请按下图中标记位置的按键",
+                    "กดปุ่มที่อยู่ตรงตำแหน่งที่ทำเครื่องหมายไว้", "Нажмите кнопку, которая стоит в отмеченном месте")
+                    + " (" + PadView.shortName(WIZARD_BUTTONS[wizardStep]) + ")";
+        }
+        switch (wizardStep - WIZARD_BUTTONS.length) {
+            case GamepadMapping.RIGHT_X:
+                return counter + GamepadText.t("Push the right stick to the right and let it go.", "将右摇杆推向右侧后松开。",
+                        "ดันอนาล็อกขวาไปทางขวาแล้วปล่อย", "Отклоните правый стик вправо и отпустите.");
+            case GamepadMapping.RIGHT_Y:
+                return counter + GamepadText.t("Push the right stick down and let it go.", "将右摇杆向下推后松开。",
+                        "ดันอนาล็อกขวาลงแล้วปล่อย", "Отклоните правый стик вниз и отпустите.");
+            case GamepadMapping.L2:
+                return counter + GamepadText.t("Press the left trigger all the way and let it go (Skip if it is not analog).",
+                        "将左扳机按到底后松开（不是模拟扳机请跳过）。", "กดทริกเกอร์ซ้ายจนสุดแล้วปล่อย (ข้ามได้หากไม่ใช่แบบอนาล็อก)",
+                        "Нажмите левый курок до конца и отпустите (если он не аналоговый — «Пропустить»).");
+            default:
+                return counter + GamepadText.t("Press the right trigger all the way and let it go (Skip if it is not analog).",
+                        "将右扳机按到底后松开（不是模拟扳机请跳过）。", "กดทริกเกอร์ขวาจนสุดแล้วปล่อย (ข้ามได้หากไม่ใช่แบบอนาล็อก)",
+                        "Нажмите правый курок до конца и отпустите (если он не аналоговый — «Пропустить»).");
+        }
+    }
+
+    private void wizardNext() {
+        wizardStep++;
+        wizardBase = null;
+        wizardHeldAxis = -1;
+        notice = "";
+        if (wizardStep >= WIZARD_STEPS) {
+            GamepadMapping.save(wizardDevice, wizardKeys, wizardAxes, wizardInvertX, wizardInvertY);
+            close();
+            return;
+        }
+        render();
+    }
+
+    private void wizardKey(KeyEvent event) {
+        if (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() > 0) return;
+        InputDevice device = event.getDevice();
+        if (wizardStep < 0) {
+            if (!GamepadMapping.isGamepad(device)) return;
+            wizardDevice = device;
+            GamepadText.style = GamepadMapping.styleOf(device);
+            wizardNext();
+            return;
+        }
+        if (device == null || device.getId() != wizardDevice.getId() || wizardStep >= WIZARD_BUTTONS.length) return;
+        int keyCode = event.getKeyCode();
+        if (keyCode >= KeyEvent.KEYCODE_DPAD_UP && keyCode <= KeyEvent.KEYCODE_DPAD_RIGHT) return; // the D-pad stays standard
+        if (wizardKeys.indexOfKey(keyCode) >= 0) {
+            notice = GamepadText.t("This button is already set, press another one.", "此按键已设置，请按其他按键。",
+                    "ปุ่มนี้ตั้งค่าแล้ว กดปุ่มอื่น", "Эта кнопка уже назначена, нажмите другую.");
+            render();
+            return;
+        }
+        wizardKeys.put(keyCode, WIZARD_BUTTONS[wizardStep]);
+        wizardNext();
+    }
+
+    private void wizardMotion(MotionEvent event) {
+        int slot = wizardStep - WIZARD_BUTTONS.length;
+        if (wizardDevice == null || event.getDeviceId() != wizardDevice.getId() || slot < 0 || slot > GamepadMapping.R2) return;
+        float[] values = new float[WIZARD_AXIS_CANDIDATES.length];
+        for (int i = 0; i < values.length; i++) values[i] = event.getAxisValue(WIZARD_AXIS_CANDIDATES[i]);
+        if (wizardBase == null) {
+            wizardBase = values; // the first event of the step is the resting position
+            return;
+        }
+        if (wizardHeldAxis >= 0) {
+            if (Math.abs(values[wizardHeldAxis] - wizardBase[wizardHeldAxis]) < 0.25f) wizardNext(); // let go
+            return;
+        }
+        int best = -1;
+        for (int i = 0; i < values.length; i++) {
+            boolean taken = false;
+            for (int axis : wizardAxes) taken |= axis == WIZARD_AXIS_CANDIDATES[i];
+            if (taken || Math.abs(values[i] - wizardBase[i]) < 0.6f) continue;
+            if (best < 0 || Math.abs(values[i] - wizardBase[i]) > Math.abs(values[best] - wizardBase[best])) best = i;
+        }
+        if (best < 0) return;
+        wizardAxes[slot] = WIZARD_AXIS_CANDIDATES[best];
+        boolean negative = values[best] < wizardBase[best];
+        if (slot == GamepadMapping.RIGHT_X) wizardInvertX = negative;
+        if (slot == GamepadMapping.RIGHT_Y) wizardInvertY = negative;
+        wizardHeldAxis = best;
+    }
+
     // ---- Small view helpers ----
 
     private int dp(float value) {
@@ -760,28 +930,16 @@ public final class GamepadEditor {
         }
     }
 
-    /** Gamepad key from KeyEvent; returns a GamepadConfig index or -1. */
+    /** Gamepad key from KeyEvent (with the pad's saved mapping); returns a GamepadConfig index or -1. */
     public static int buttonFor(KeyEvent event) {
-        switch (event.getKeyCode()) {
-            case KeyEvent.KEYCODE_BUTTON_A: return GamepadConfig.CROSS;
-            case KeyEvent.KEYCODE_BUTTON_B: return GamepadConfig.CIRCLE;
-            case KeyEvent.KEYCODE_BUTTON_X: return GamepadConfig.SQUARE;
-            case KeyEvent.KEYCODE_BUTTON_Y: return GamepadConfig.TRIANGLE;
-            case KeyEvent.KEYCODE_BUTTON_L1: return GamepadConfig.L1;
-            case KeyEvent.KEYCODE_BUTTON_R1: return GamepadConfig.R1;
-            case KeyEvent.KEYCODE_BUTTON_L2: return GamepadConfig.L2;
-            case KeyEvent.KEYCODE_BUTTON_R2: return GamepadConfig.R2;
-            case KeyEvent.KEYCODE_BUTTON_THUMBL: return GamepadConfig.L3;
-            case KeyEvent.KEYCODE_BUTTON_THUMBR: return GamepadConfig.R3;
-            case KeyEvent.KEYCODE_BUTTON_SELECT: return GamepadConfig.SHARE;
-            case KeyEvent.KEYCODE_BUTTON_START: return GamepadConfig.OPTIONS;
-            case KeyEvent.KEYCODE_BUTTON_MODE: return GamepadConfig.PS;
-            case KeyEvent.KEYCODE_DPAD_UP: return GamepadConfig.DPAD_UP;
-            case KeyEvent.KEYCODE_DPAD_DOWN: return GamepadConfig.DPAD_DOWN;
-            case KeyEvent.KEYCODE_DPAD_LEFT: return GamepadConfig.DPAD_LEFT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: return GamepadConfig.DPAD_RIGHT;
-            default: return -1;
-        }
+        return GamepadMapping.button(event.getDevice(), event.getKeyCode());
+    }
+
+    /** Activity motion hook: the wizard reads stick and trigger axes; true if it took the event. */
+    public static boolean dispatchMotion(MotionEvent event) {
+        if (shown == null || shown.tab != TAB_WIZARD) return false;
+        shown.wizardMotion(event);
+        return true;
     }
 
     /** Activity key hook while the window is open: gamepad keys go to the window, nothing else is taken. */
@@ -793,6 +951,10 @@ public final class GamepadEditor {
                 || (source & android.view.InputDevice.SOURCE_DPAD) == android.view.InputDevice.SOURCE_DPAD
                     && event.getDevice() != null && (event.getDevice().getSources() & android.view.InputDevice.SOURCE_GAMEPAD) != 0;
         if (!fromPad) return false;
+        if (shown.tab == TAB_WIZARD) {
+            shown.wizardKey(event);
+            return true;
+        }
         int button = buttonFor(event);
         if (button < 0) return false;
         if (event.getRepeatCount() == 0) onPadButton(button, event.getAction() == KeyEvent.ACTION_DOWN);
