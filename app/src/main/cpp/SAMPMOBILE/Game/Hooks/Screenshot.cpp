@@ -105,7 +105,7 @@ void CaptureCurrentFramebufferToPng(int mode)
 	std::string fileLabel(filename);
 
 	if (pUI && pUI->chat()) {
-		pUI->chat()->addInfoMessage(L10N("-> Screenshot Taken (%s): %s", "-> 截图已保存（%s）：%s"),
+		pUI->chat()->addInfoMessage(L10N("-> Screenshot Taken (%s): %s", "-> 截图已保存（%s）：%s", "-> Скриншот сохранён (%s): %s"),
 			mode == 1 ? "Game Only" : "HUD+Chat", filename);
 	}
 

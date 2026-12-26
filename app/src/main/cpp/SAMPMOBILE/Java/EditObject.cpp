@@ -164,25 +164,25 @@ const char* axisShortName(EditAxis a)
 const char* boneDisplayName(int boneId)
 {
 	switch (boneId) {
-		case 1:  return L10N("Spine", "脊柱");
-		case 2:  return L10N("Head", "头部");
-		case 3:  return L10N("L.Arm", "左上臂");
-		case 4:  return L10N("R.Arm", "右上臂");
-		case 5:  return L10N("L.Hand", "左手");
-		case 6:  return L10N("R.Hand", "右手");
-		case 7:  return L10N("L.Thigh", "左大腿");
-		case 8:  return L10N("R.Thigh", "右大腿");
-		case 9:  return L10N("L.Foot", "左脚");
-		case 10: return L10N("R.Foot", "右脚");
-		case 11: return L10N("R.Calf", "右小腿");
-		case 12: return L10N("L.Calf", "左小腿");
-		case 13: return L10N("L.Forearm", "左前臂");
-		case 14: return L10N("R.Forearm", "右前臂");
-		case 15: return L10N("L.Shoulder", "左肩");
-		case 16: return L10N("R.Shoulder", "右肩");
-		case 17: return L10N("Neck", "颈部");
-		case 18: return L10N("Jaw", "下颌");
-		default: return L10N("Bone", "骨骼");
+		case 1:  return L10N("Spine", "脊柱", "Спина");
+		case 2:  return L10N("Head", "头部", "Голова");
+		case 3:  return L10N("L.Arm", "左上臂", "Л.рука");
+		case 4:  return L10N("R.Arm", "右上臂", "П.рука");
+		case 5:  return L10N("L.Hand", "左手", "Л.кисть");
+		case 6:  return L10N("R.Hand", "右手", "П.кисть");
+		case 7:  return L10N("L.Thigh", "左大腿", "Л.бедро");
+		case 8:  return L10N("R.Thigh", "右大腿", "П.бедро");
+		case 9:  return L10N("L.Foot", "左脚", "Л.стопа");
+		case 10: return L10N("R.Foot", "右脚", "П.стопа");
+		case 11: return L10N("R.Calf", "右小腿", "П.голень");
+		case 12: return L10N("L.Calf", "左小腿", "Л.голень");
+		case 13: return L10N("L.Forearm", "左前臂", "Л.предпл.");
+		case 14: return L10N("R.Forearm", "右前臂", "П.предпл.");
+		case 15: return L10N("L.Shoulder", "左肩", "Л.плечо");
+		case 16: return L10N("R.Shoulder", "右肩", "П.плечо");
+		case 17: return L10N("Neck", "颈部", "Шея");
+		case 18: return L10N("Jaw", "下颌", "Челюсть");
+		default: return L10N("Bone", "骨骼", "Кость");
 	}
 }
 
@@ -1050,7 +1050,7 @@ void EditObject::render(ImGuiRenderer* renderer)
 			else {
 				displayVals = g_editObjRot;
 			}
-			std::snprintf(targetBadge, sizeof(targetBadge), L10N("Obj #%d (%d)", "物体 #%d (%d)"),
+			std::snprintf(targetBadge, sizeof(targetBadge), L10N("Obj #%d (%d)", "物体 #%d (%d)", "Объект #%d (%d)"),
 				m_id, pObj->GetServerModelIndex());
 		}
 	}
@@ -1110,7 +1110,7 @@ void EditObject::render(ImGuiRenderer* renderer)
 			else {
 				displayVals = {pAttach->vecScale.x, pAttach->vecScale.y, pAttach->vecScale.z};
 			}
-			std::snprintf(targetBadge, sizeof(targetBadge), L10N("Slot #%d · %s", "挂件 #%d · %s"),
+			std::snprintf(targetBadge, sizeof(targetBadge), L10N("Slot #%d · %s", "挂件 #%d · %s", "Слот #%d · %s"),
 				m_id, boneDisplayName(pAttach->iBoneID));
 		}
 	}
@@ -1284,33 +1284,33 @@ void EditObject::render(ImGuiRenderer* renderer)
 	const char* spaceLbl = "";
 	bool spaceHighlighted = false;
 	if (m_type == TYPE_OBJECT && mode == EditMode::Move) {
-		spaceLbl = localSpace ? L10N("Local", "本地轴") : L10N("World", "世界轴");
+		spaceLbl = localSpace ? L10N("Local", "本地轴", "Локал.") : L10N("World", "世界轴", "Мир");
 		spaceHighlighted = localSpace;
 	}
 	else if (m_type == TYPE_ATTACHED_OBJECT && mode == EditMode::Scale) {
-		spaceLbl = uniformScale ? L10N("Uniform", "等比") : L10N("Single", "单轴");
+		spaceLbl = uniformScale ? L10N("Uniform", "等比", "Равном.") : L10N("Single", "单轴", "По оси");
 		spaceHighlighted = uniformScale;
 	}
 
 	std::vector<TopChipSpec> chips;
-	chips.push_back({L10N("Move", "移动"), kActModeMove,
+	chips.push_back({L10N("Move", "移动", "Сдвиг"), kActModeMove,
 		(!walkNow && mode == EditMode::Move) ? PillStyle::SelectedAccent : PillStyle::Normal, 1.0f});
-	chips.push_back({L10N("Rotate", "旋转"), kActModeRotate,
+	chips.push_back({L10N("Rotate", "旋转", "Поворот"), kActModeRotate,
 		(!walkNow && mode == EditMode::Rotate) ? PillStyle::SelectedAccent : PillStyle::Normal, 1.0f});
 	if (canScale) {
-		chips.push_back({L10N("Scale", "缩放"), kActModeScale,
+		chips.push_back({L10N("Scale", "缩放", "Масштаб"), kActModeScale,
 			(!walkNow && mode == EditMode::Scale) ? PillStyle::SelectedAccent : PillStyle::Normal, 1.0f});
 	}
 	if (showSpaceToggle && !walkNow) {
 		chips.push_back({spaceLbl, kActToggleSpaceOrUniform,
 			spaceHighlighted ? PillStyle::SelectedTinted : PillStyle::Normal, 1.10f});
 	}
-	chips.push_back({L10N("Zoom", "镜头"), kActCycleZoom, PillStyle::Normal, 0.96f});
-	chips.push_back({walkNow ? L10N("Edit", "回编辑") : L10N("Walk", "走动"), kActToggleWalk,
+	chips.push_back({L10N("Zoom", "镜头", "Камера"), kActCycleZoom, PillStyle::Normal, 0.96f});
+	chips.push_back({walkNow ? L10N("Edit", "回编辑", "Правка") : L10N("Walk", "走动", "Ходьба"), kActToggleWalk,
 		walkNow ? PillStyle::SelectedAccent : PillStyle::Normal, 1.08f});
-	chips.push_back({L10N("Reset", "重置"), kActReset, PillStyle::Normal, 0.96f});
-	chips.push_back({L10N("Cancel", "取消"), kActCancel, PillStyle::DangerOutline, 0.98f});
-	chips.push_back({L10N("Save", "保存"), kActSave, PillStyle::PrimarySave, 1.08f});
+	chips.push_back({L10N("Reset", "重置", "Сброс"), kActReset, PillStyle::Normal, 0.96f});
+	chips.push_back({L10N("Cancel", "取消", "Отмена"), kActCancel, PillStyle::DangerOutline, 0.98f});
+	chips.push_back({L10N("Save", "保存", "Сохранить"), kActSave, PillStyle::PrimarySave, 1.08f});
 
 	const ImVec2 badgeTextSz = font->CalcTextSizeA(fontTiny, FLT_MAX, 0.0f, targetBadge);
 	const float badgeW = badgeTextSz.x + pad * 2.4f;
@@ -1426,9 +1426,9 @@ void EditObject::render(ImGuiRenderer* renderer)
 		const float gearGroupW = innerW * 0.36f;
 		const float gearW = (gearGroupW - gap * 2.0f) / 3.0f;
 		const struct { const char* lbl; SpeedGear g; int act; } gears[3] = {
-			{L10N("Fine", "微调"),   SpeedGear::Fine,   kActGearFine},
-			{L10N("1x",   "标准"),   SpeedGear::Normal, kActGearNormal},
-			{L10N("Fast", "快速"),   SpeedGear::Fast,   kActGearFast},
+			{L10N("Fine", "微调", "Точно"),   SpeedGear::Fine,   kActGearFine},
+			{L10N("1x", "标准", "1x"),   SpeedGear::Normal, kActGearNormal},
+			{L10N("Fast", "快速", "Быстро"),   SpeedGear::Fast,   kActGearFast},
 		};
 		for (int i = 0; i < 3; ++i) {
 			const Rect gr{gearGroupX + i * (gearW + gap), r1Y, gearW, row1H};
@@ -1479,9 +1479,8 @@ void EditObject::render(ImGuiRenderer* renderer)
 			sRad, ImDrawCornerFlags_All, draggingScrub ? 2.0f : 1.3f);
 
 		const char* scrubHint = draggingScrub
-			? L10N("<< Sliding Fine Adjustment >>", "<< 正在滑动精细调节 >>")
-			: L10N("<< Slide Track or Drag 3D Axis · Drag Screen to Orbit >>",
-			       "<< 左右滑动微调 · 拖动物体 3D 轴 · 空白处滑屏转视角 >>");
+			? L10N("<< Sliding Fine Adjustment >>", "<< 正在滑动精细调节 >>", "<< Точная настройка >>")
+			: L10N("<< Slide Track or Drag 3D Axis · Drag Screen to Orbit >>", "<< 左右滑动微调 · 拖动物体 3D 轴 · 空白处滑屏转视角 >>", "<< Ведите по шкале или тяните 3D-ось · Ведите по экрану для обзора >>");
 		drawCenteredText(fgDl, font, fontTiny,
 			ImVec2(scrubRect.x + scrubRect.w * 0.5f, scrubRect.y + scrubRect.h * 0.44f),
 			scrubHint,

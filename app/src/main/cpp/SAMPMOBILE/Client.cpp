@@ -565,9 +565,9 @@ void Client::process(bool canRender2d)
 		if (offline_mode) {
 			if (pUI) {
 				if (pUI->chat()) {
-					pUI->chat()->addInfoMessage(L10N("-> GTA: SA %s started", "-> GTA: SA %s 已启动"), VER_x32 ? "v2.10 (armeabi-v7a)" : "v2.10 (arm64-v8a)");
-					pUI->chat()->addInfoMessage(L10N("-> Type /j to start jetpack", "-> 输入 /j 开启喷气背包"));
-					pUI->chat()->addInfoMessage(L10N("-> Click on map to teleport anywhere", "-> 点击地图可传送到任意位置"));
+					pUI->chat()->addInfoMessage(L10N("-> GTA: SA %s started", "-> GTA: SA %s 已启动", "-> GTA: SA %s запущена"), VER_x32 ? "v2.10 (armeabi-v7a)" : "v2.10 (arm64-v8a)");
+					pUI->chat()->addInfoMessage(L10N("-> Type /j to start jetpack", "-> 输入 /j 开启喷气背包", "-> Введите /j, чтобы включить джетпак"));
+					pUI->chat()->addInfoMessage(L10N("-> Click on map to teleport anywhere", "-> 点击地图可传送到任意位置", "-> Нажмите на карту для телепорта"));
 				}
 			}
 

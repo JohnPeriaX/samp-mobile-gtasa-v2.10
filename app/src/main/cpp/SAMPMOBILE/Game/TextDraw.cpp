@@ -423,7 +423,7 @@ void CTextDraw::DrawUnicode()
 	char resetHex[9];
 	snprintf(resetHex, sizeof(resetHex), "{%02X%02X%02X}", letterColor.R, letterColor.G, letterColor.B);
 
-	std::string text = Encoding::cp2utf(ReplaceKey(m_szText));
+	std::string text = Encoding::gameText2utf(ReplaceKey(m_szText));
 	text = GxtToImGuiColors(text, resetHex);
 	if (text.empty()) return;
 

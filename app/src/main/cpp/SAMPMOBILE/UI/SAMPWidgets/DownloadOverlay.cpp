@@ -84,7 +84,7 @@ void DrawDownloadOverlay(ImGuiRenderer* renderer, float displayW, float displayH
 		ImVec2(x0 + 1.0f + (winW - 2.0f) * fraction, y0 + captionH),
 		ImColor(TouchHud::rgba(pal.accent, 1.0f)), true);
 	char caption[160];
-	std::snprintf(caption, sizeof(caption), L10N("Updating models.. [%u/%u] (%.2f KB/s)", "正在更新模型.. [%u/%u]（%.2f KB/s）"),
+	std::snprintf(caption, sizeof(caption), L10N("Updating models.. [%u/%u] (%.2f KB/s)", "正在更新模型.. [%u/%u]（%.2f KB/s）", "Обновление моделей.. [%u/%u] (%.2f KB/s)"),
 		doneCount, snap.totalFiles, s_speedKBps);
 	const float captionWidth = renderer->calculateTextSizeRange(caption, caption + std::strlen(caption), fontSize).x;
 	const float captionSize = captionWidth > winW - 24.0f ? fontSize * (winW - 24.0f) / captionWidth : fontSize;
@@ -147,7 +147,7 @@ void DrawDownloadOverlay(ImGuiRenderer* renderer, float displayW, float displayH
 				true);
 		}
 
-		const char* typeStr = (item.type == FileType::Dff) ? l10n::tr("Model", "模型") : l10n::tr("Texture", "贴图");
+		const char* typeStr = (item.type == FileType::Dff) ? l10n::tr("Model", "模型", "Модель") : l10n::tr("Texture", "贴图", "Текстура");
 		char idStr[24];
 		std::snprintf(idStr, sizeof(idStr), "0x%X", item.crc);
 
@@ -156,7 +156,7 @@ void DrawDownloadOverlay(ImGuiRenderer* renderer, float displayW, float displayH
 		if (item.state == ResourceState::UrlRequested || item.state == ResourceState::Missing) {
 			if (item.retryCount > 0) {
 				std::snprintf(progStr, sizeof(progStr),
-					L10N("Retry %u/%u (Timeout)", "连接超时 重试 %u/%u"),
+					L10N("Retry %u/%u (Timeout)", "连接超时 重试 %u/%u", "Повтор %u/%u (тайм-аут)"),
 					static_cast<unsigned>(item.retryCount),
 					static_cast<unsigned>(kMaxDownloadRetries));
 				progCol = ImColor(255, 169, 77, 255);
@@ -167,7 +167,7 @@ void DrawDownloadOverlay(ImGuiRenderer* renderer, float displayW, float displayH
 		} else if (item.state == ResourceState::Downloading) {
 			if (item.downloadedBytes == 0 && item.retryCount > 0) {
 				std::snprintf(progStr, sizeof(progStr),
-					L10N("Retry %u/%u...", "重试连接 %u/%u..."),
+					L10N("Retry %u/%u...", "重试连接 %u/%u...", "Повтор %u/%u..."),
 					static_cast<unsigned>(item.retryCount),
 					static_cast<unsigned>(kMaxDownloadRetries));
 				progCol = ImColor(255, 169, 77, 255);
@@ -184,9 +184,9 @@ void DrawDownloadOverlay(ImGuiRenderer* renderer, float displayW, float displayH
 			progCol = ImColor(76, 208, 128, 255); // classic SA-MP {77AA77}
 		} else {
 			if (!item.error.empty()) {
-				std::snprintf(progStr, sizeof(progStr), L10N("Error: %.20s", "错误：%.20s"), item.error.c_str());
+				std::snprintf(progStr, sizeof(progStr), L10N("Error: %.20s", "错误：%.20s", "Ошибка: %.20s"), item.error.c_str());
 			} else {
-				std::snprintf(progStr, sizeof(progStr), "%s", l10n::tr("Error", "错误"));
+				std::snprintf(progStr, sizeof(progStr), "%s", l10n::tr("Error", "错误", "Ошибка"));
 			}
 			progCol = ImColor(240, 85, 90, 255); // classic SA-MP {CC8888}
 		}

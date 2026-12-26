@@ -1018,12 +1018,12 @@ public class SettingsPageFragment extends Fragment implements ClassicLauncherThe
 
     private void setupLanguageDropdown() {
         if (dropdown_app_language == null) return;
-        final String[] labels = {"中文", "English", "ภาษาไทย"};
-        final String[] ids = {LocaleManager.LANG_ZH, LocaleManager.LANG_EN, LocaleManager.LANG_TH};
+        final String[] labels = {"Русский", "中文", "English", "ภาษาไทย"};
+        final String[] ids = {LocaleManager.LANG_RU, LocaleManager.LANG_ZH, LocaleManager.LANG_EN, LocaleManager.LANG_TH};
         dropdown_app_language.setAdapter(createDropdownAdapter(labels));
         dropdown_app_language.setThreshold(0);
         String current = LocaleManager.currentLanguage(requireContext());
-        dropdown_app_language.setText(LocaleManager.LANG_ZH.equals(current) ? labels[0] : LocaleManager.LANG_TH.equals(current) ? labels[2] : labels[1], false);
+        dropdown_app_language.setText(labels[Math.max(0, Arrays.asList(ids).indexOf(current))], false);
         dropdown_app_language.setOnClickListener(v -> dropdown_app_language.showDropDown());
         dropdown_app_language.setOnItemClickListener((av, v, i, l) -> {
             if (i < 0 || i >= ids.length || ids[i].equals(current)) return;

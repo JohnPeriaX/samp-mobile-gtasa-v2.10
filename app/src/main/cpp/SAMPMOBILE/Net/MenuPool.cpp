@@ -23,7 +23,7 @@ std::string CMenuPool::formatMenuText(const std::string& raw, const char* resetH
 	// Convert to UTF-8 before truncating so multi-byte characters (GBK/UTF-8) are not split mid-sequence.
 	constexpr size_t kMaxUsableMenuChars = 31;
 	constexpr int kMaxMenuColorCodes = 8;
-	std::string utf8 = Encoding::cp2utf(raw);
+	std::string utf8 = Encoding::gameText2utf(raw);
 	size_t byteIdx = 0;
 	size_t cpCount = 0;
 	while (byteIdx < utf8.size() && cpCount < kMaxUsableMenuChars) {

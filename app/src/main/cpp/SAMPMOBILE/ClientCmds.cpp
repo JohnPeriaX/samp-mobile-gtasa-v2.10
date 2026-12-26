@@ -47,7 +47,7 @@ void cmdQuit(const std::string& params)
 {
 	(void) params;
 	if (pUI) {
-		pUI->chat()->addInfoMessage(L10N("-> Exiting game...", "-> 退出游戏..."));
+		pUI->chat()->addInfoMessage(L10N("-> Exiting game...", "-> 退出游戏...", "-> Выход из игры..."));
 	}
 	Hooks::requestGracefulExit("/q");
 }
@@ -79,7 +79,7 @@ void cmdSave(const std::string& params)
 
 	if (!fileOut) {
 		if (pUI) {
-			pUI->chat()->addInfoMessage(L10N("Save failed", "保存失败"));
+			pUI->chat()->addInfoMessage(L10N("Save failed", "保存失败", "Не удалось сохранить"));
 		}
 
 		return;
@@ -106,7 +106,7 @@ void cmdSave(const std::string& params)
 		fclose(fileOut);
 
 		if (pUI) {
-			pUI->chat()->addInfoMessage(L10N("-> Successfully saved vehicle position", "-> 成功保存车辆位置"));
+			pUI->chat()->addInfoMessage(L10N("-> Successfully saved vehicle position", "-> 成功保存车辆位置", "-> Позиция транспорта сохранена"));
 		}
 
 		return;
@@ -126,7 +126,7 @@ void cmdSave(const std::string& params)
 			params.c_str());
 
 	if (pUI) {
-		pUI->chat()->addInfoMessage(L10N("-> Successfully saved onfoot position", "-> 成功保存步行位置"));
+		pUI->chat()->addInfoMessage(L10N("-> Successfully saved onfoot position", "-> 成功保存步行位置", "-> Пешая позиция сохранена"));
 	}
 
 	fclose(fileOut);
@@ -169,7 +169,7 @@ void cmdSaveRaw(const std::string& params)
 				pVehicle->m_nSecondaryColor,
 				params.c_str());
 		fclose(fileOut);
-		if (pUI) pUI->chat()->addDebugMessage(L10N("-> InCar pos saved", "-> InCar pos 已保存"));
+		if (pUI) pUI->chat()->addDebugMessage(L10N("-> InCar pos saved", "-> InCar pos 已保存", "-> InCar pos сохранена"));
 		return;
 	}
 
@@ -188,49 +188,49 @@ void cmdSaveRaw(const std::string& params)
 			fZAngle,
 			params.c_str());
 	fclose(fileOut);
-	if (pUI) pUI->chat()->addDebugMessage(L10N("-> OnFoot pos saved", "-> OnFoot 位置已保存"));
+	if (pUI) pUI->chat()->addDebugMessage(L10N("-> OnFoot pos saved", "-> OnFoot 位置已保存", "-> OnFoot pos сохранена"));
 }
 
 void cmdFontSize(const std::string& params)
 {
 	if (!pUI) return;
 	if (params.empty()) {
-		pUI->chat()->addDebugMessage(L10N("Valid fontsize: -3 to 5 (Current: %d)", "有效字体大小：-3 到 5（当前：%d）"), Settings::fontSizeOffset());
+		pUI->chat()->addDebugMessage(L10N("Valid fontsize: -3 to 5 (Current: %d)", "有效字体大小：-3 到 5（当前：%d）", "Размер шрифта: от -3 до 5 (сейчас: %d)"), Settings::fontSizeOffset());
 		return;
 	}
 	char* endPtr = nullptr;
 	long size = std::strtol(params.c_str(), &endPtr, 10);
 	if (endPtr == params.c_str() || size < -3 || size > 5) {
-		pUI->chat()->addDebugMessage(L10N("Valid fontsize: -3 to 5", "有效字体大小：-3 到 5"));
+		pUI->chat()->addDebugMessage(L10N("Valid fontsize: -3 to 5", "有效字体大小：-3 到 5", "Размер шрифта: от -3 до 5"));
 		return;
 	}
 	UISettings::setFontSizeOffset(static_cast<int>(size));
 	pUI->chat()->setItemSize(UISettings::chatItemSize());
 	pUI->chat()->setFixedSize(UISettings::chatSize());
 	pUI->chat()->performLayout();
-	pUI->chat()->addInfoMessage(L10N("-> Chat FontSize set to %ld", "-> 聊天字体大小设置为 %ld"), size);
+	pUI->chat()->addInfoMessage(L10N("-> Chat FontSize set to %ld", "-> 聊天字体大小设置为 %ld", "-> Размер шрифта чата: %ld"), size);
 }
 
 void cmdFpsLimit(const std::string& params)
 {
 	if (!pUI) return;
 	if (params.empty()) {
-		pUI->chat()->addInfoMessage(L10N("-> Frame Limiter: %d (valid amounts are 20-120, 0 = unlimited)", "-> 帧限制器：%d（有效数量为 20-120，0 = 无限制）"), Settings::fpslimit());
+		pUI->chat()->addInfoMessage(L10N("-> Frame Limiter: %d (valid amounts are 20-120, 0 = unlimited)", "-> 帧限制器：%d（有效数量为 20-120，0 = 无限制）", "-> Лимит кадров: %d (допустимо 20-120, 0 = без лимита)"), Settings::fpslimit());
 		return;
 	}
 	char* endPtr = nullptr;
 	long value = std::strtol(params.c_str(), &endPtr, 10);
 	if (endPtr == params.c_str() || (value != 0 && (value < 20 || value > 120))) {
-		pUI->chat()->addInfoMessage(L10N("-> Frame Limiter: valid amounts are 20-120 (0 = unlimited)", "-> 帧限制器：有效数量为 20-120（0 = 无限制）"));
+		pUI->chat()->addInfoMessage(L10N("-> Frame Limiter: valid amounts are 20-120 (0 = unlimited)", "-> 帧限制器：有效数量为 20-120（0 = 无限制）", "-> Лимит кадров: допустимо 20-120 (0 = без лимита)"));
 		return;
 	}
 	Settings::setFpsLimit(static_cast<int>(value));
 	Settings::applyFpsLimitPatch();
 	if (value == 0) {
-		pUI->chat()->addInfoMessage(L10N("-> Frame Limiter: Unlimited", "-> 帧限制器：无限制"));
+		pUI->chat()->addInfoMessage(L10N("-> Frame Limiter: Unlimited", "-> 帧限制器：无限制", "-> Лимит кадров: без лимита"));
 	}
 	else {
-		pUI->chat()->addInfoMessage(L10N("-> Frame Limiter: %ld", "-> 帧限制器：%ld"), value);
+		pUI->chat()->addInfoMessage(L10N("-> Frame Limiter: %ld", "-> 帧限制器：%ld", "-> Лимит кадров: %ld"), value);
 	}
 }
 
@@ -239,7 +239,7 @@ void cmdInterior(const std::string& params)
 	if (!pUI) return;
 	uint32_t interior = 0;
 	ScriptCommand(&get_active_interior, &interior);
-	pUI->chat()->addDebugMessage(L10N("Current Interior: %u", "当前内饰：%u"), interior);
+	pUI->chat()->addDebugMessage(L10N("Current Interior: %u", "当前内饰：%u", "Текущий интерьер: %u"), interior);
 }
 
 void cmdNameTagStatus(const std::string& params)
@@ -256,7 +256,7 @@ void cmdAudioMsg(const std::string& params)
 	const bool next = !Settings::audioMsg();
 	Settings::setAudioMsg(next);
 	if (pUI) {
-		pUI->chat()->addInfoMessage(L10N("Audio messages: %s", "音频消息：%s"), l10n::onOffTitle(next));
+		pUI->chat()->addInfoMessage(L10N("Audio messages: %s", "音频消息：%s", "Сообщения аудио: %s"), l10n::onOffTitle(next));
 	}
 }
 
@@ -265,7 +265,7 @@ void cmdLogUrls(const std::string& params)
 	const bool next = !Settings::logUrls();
 	Settings::setLogUrls(next);
 	if (pUI) {
-		pUI->chat()->addInfoMessage(L10N("URL messages: %s", "URL消息：%s"), l10n::onOffTitle(next));
+		pUI->chat()->addInfoMessage(L10N("URL messages: %s", "URL消息：%s", "Сообщения URL: %s"), l10n::onOffTitle(next));
 	}
 }
 
@@ -281,7 +281,7 @@ void cmdMem(const std::string& params)
 				static_cast<double>(*pAvail) / (1024.0 * 1024.0));
 	}
 	else {
-		pUI->chat()->addDebugMessage(L10N("Memory: unavailable", "内存：不可用"));
+		pUI->chat()->addDebugMessage(L10N("Memory: unavailable", "内存：不可用", "Память: недоступно"));
 	}
 }
 
@@ -484,7 +484,7 @@ void cmdFreeCam(const std::string& params)
 	Settings::setFreeCam(!Settings::freeCam());
 	Settings::applyDynamicCameraAndFreeCam();
 	if (pUI) {
-		pUI->chat()->addInfoMessage(L10N("-> FreeCamera: %s", "-> 自由镜头：%s"), l10n::onOff(Settings::freeCam()));
+		pUI->chat()->addInfoMessage(L10N("-> FreeCamera: %s", "-> 自由镜头：%s", "-> Свободная камера: %s"), l10n::onOff(Settings::freeCam()));
 	}
 }
 
@@ -498,18 +498,18 @@ void cmdPageSize(const std::string& params)
 {
 	if (!pUI) return;
 	if (params.empty()) {
-		pUI->chat()->addInfoMessage(L10N("-> Usage: /pagesize [5-20] (Current: %d)", "-> 用法：/pagesize [5-20]（当前：%d）"), Settings::chatstrings());
+		pUI->chat()->addInfoMessage(L10N("-> Usage: /pagesize [5-20] (Current: %d)", "-> 用法：/pagesize [5-20]（当前：%d）", "-> Использование: /pagesize [5-20] (сейчас: %d)"), Settings::chatstrings());
 		return;
 	}
 	int lines = std::atoi(params.c_str());
 	if (lines < 5 || lines > 20) {
-		pUI->chat()->addInfoMessage(L10N("-> PageSize must be between 5 and 20 lines", "-> PageSize 必须在 5 到 20 行之间"));
+		pUI->chat()->addInfoMessage(L10N("-> PageSize must be between 5 and 20 lines", "-> PageSize 必须在 5 到 20 行之间", "-> PageSize должен быть от 5 до 20 строк"));
 		return;
 	}
 	UISettings::setChatStrings(lines);
 	pUI->chat()->setFixedSize(UISettings::chatSize());
 	pUI->chat()->performLayout();
-	pUI->chat()->addInfoMessage(L10N("-> Chat PageSize set to %d lines", "-> 聊天页面大小设置为 %d 行"), lines);
+	pUI->chat()->addInfoMessage(L10N("-> Chat PageSize set to %d lines", "-> 聊天页面大小设置为 %d 行", "-> Строк в чате: %d"), lines);
 }
 
 void cmdScreenshot(const std::string& params)
@@ -528,23 +528,23 @@ void cmdCmds(const std::string& params)
 {
 	if (pUI) {
 		pUI->chat()->addInfoMessage(" ");
-		pUI->chat()->addInfoMessage(L10N("Client Commands:", "客户端命令："));
-		pUI->chat()->addInfoMessage(L10N("/quit (/q) -> Exit Game", "/quit (/q) -> 退出游戏"));
-		pUI->chat()->addInfoMessage(L10N("/ss (/screenshot) [hud|game] -> Take Screenshot (or F8 key)", "/ss (/screenshot) [hud|game] -> 截屏（或 F8 键）"));
-		pUI->chat()->addInfoMessage(L10N("/hudedit -> Open Touch Button Position Editor", "/hudedit -> 打开触摸按钮位置编辑器"));
-		pUI->chat()->addInfoMessage(L10N("/freecam -> Toggle Free Camera (No Auto-Center)", "/freecam -> 切换自由相机（无自动居中）"));
-		pUI->chat()->addInfoMessage(L10N("/headmove -> Toggle Character Head Rotation", "/headmove -> 切换角色头部旋转"));
-		pUI->chat()->addInfoMessage(L10N("/pagesize [5-20] -> Change Chat Line Count", "/pagesize [5-20] -> 更改聊天行数"));
-		pUI->chat()->addInfoMessage(L10N("/fontsize [-3..5] -> Change Chat Font Size", "/fontsize [-3..5] -> 更改聊天字体大小"));
-		pUI->chat()->addInfoMessage(L10N("/fpslimit [20-120|0] -> Set Frame Rate Limit", "/fpslimit [20-120|0] -> 设置帧速率限制"));
-		pUI->chat()->addInfoMessage(L10N("/timestamp -> Toggle Chat Timestamp", "/timestamp -> 切换聊天时间戳"));
-		pUI->chat()->addInfoMessage(L10N("/nametagstatus -> Toggle AFK Hourglass Icon", "/nametagstatus -> 切换 AFK 沙漏图标"));
-		pUI->chat()->addInfoMessage(L10N("/audiomsg -> Toggle Audio Stream Chat Messages", "/audiomsg -> 切换音频流聊天消息"));
-		pUI->chat()->addInfoMessage(L10N("/logurls -> Toggle Logging Audio Stream URLs", "/logurls -> 切换记录音频流 URL"));
-		pUI->chat()->addInfoMessage(L10N("/interior -> Show Current Interior ID", "/interior -> 显示当前内部 ID"));
-		pUI->chat()->addInfoMessage(L10N("/mem -> Show GTA Streaming Memory Usage", "/mem -> 显示 GTA 流内存使用情况"));
-		pUI->chat()->addInfoMessage(L10N("/clearmychat -> Clear Local Chat Window", "/clearmychat -> 清除本地聊天窗口"));
-		pUI->chat()->addInfoMessage(L10N("/save [note] / /rs [note] -> Save Position (Script / Raw)", "/save [note] / /rs [note] -> 保存位置（脚本/原始）"));
+		pUI->chat()->addInfoMessage(L10N("Client Commands:", "客户端命令：", "Команды клиента:"));
+		pUI->chat()->addInfoMessage(L10N("/quit (/q) -> Exit Game", "/quit (/q) -> 退出游戏", "/quit (/q) -> Выйти из игры"));
+		pUI->chat()->addInfoMessage(L10N("/ss (/screenshot) [hud|game] -> Take Screenshot (or F8 key)", "/ss (/screenshot) [hud|game] -> 截屏（或 F8 键）", "/ss (/screenshot) [hud|game] -> Скриншот (или F8)"));
+		pUI->chat()->addInfoMessage(L10N("/hudedit -> Open Touch Button Position Editor", "/hudedit -> 打开触摸按钮位置编辑器", "/hudedit -> Редактор сенсорных кнопок"));
+		pUI->chat()->addInfoMessage(L10N("/freecam -> Toggle Free Camera (No Auto-Center)", "/freecam -> 切换自由相机（无自动居中）", "/freecam -> Свободная камера (без автоцентровки)"));
+		pUI->chat()->addInfoMessage(L10N("/headmove -> Toggle Character Head Rotation", "/headmove -> 切换角色头部旋转", "/headmove -> Поворот головы персонажа вкл/выкл"));
+		pUI->chat()->addInfoMessage(L10N("/pagesize [5-20] -> Change Chat Line Count", "/pagesize [5-20] -> 更改聊天行数", "/pagesize [5-20] -> Число строк чата"));
+		pUI->chat()->addInfoMessage(L10N("/fontsize [-3..5] -> Change Chat Font Size", "/fontsize [-3..5] -> 更改聊天字体大小", "/fontsize [-3..5] -> Размер шрифта чата"));
+		pUI->chat()->addInfoMessage(L10N("/fpslimit [20-120|0] -> Set Frame Rate Limit", "/fpslimit [20-120|0] -> 设置帧速率限制", "/fpslimit [20-120|0] -> Лимит кадров"));
+		pUI->chat()->addInfoMessage(L10N("/timestamp -> Toggle Chat Timestamp", "/timestamp -> 切换聊天时间戳", "/timestamp -> Время в чате вкл/выкл"));
+		pUI->chat()->addInfoMessage(L10N("/nametagstatus -> Toggle AFK Hourglass Icon", "/nametagstatus -> 切换 AFK 沙漏图标", "/nametagstatus -> Значок AFK (песочные часы) вкл/выкл"));
+		pUI->chat()->addInfoMessage(L10N("/audiomsg -> Toggle Audio Stream Chat Messages", "/audiomsg -> 切换音频流聊天消息", "/audiomsg -> Сообщения аудиопотока в чате вкл/выкл"));
+		pUI->chat()->addInfoMessage(L10N("/logurls -> Toggle Logging Audio Stream URLs", "/logurls -> 切换记录音频流 URL", "/logurls -> Запись URL аудиопотока вкл/выкл"));
+		pUI->chat()->addInfoMessage(L10N("/interior -> Show Current Interior ID", "/interior -> 显示当前内部 ID", "/interior -> Показать ID интерьера"));
+		pUI->chat()->addInfoMessage(L10N("/mem -> Show GTA Streaming Memory Usage", "/mem -> 显示 GTA 流内存使用情况", "/mem -> Память стриминга GTA"));
+		pUI->chat()->addInfoMessage(L10N("/clearmychat -> Clear Local Chat Window", "/clearmychat -> 清除本地聊天窗口", "/clearmychat -> Очистить окно чата"));
+		pUI->chat()->addInfoMessage(L10N("/save [note] / /rs [note] -> Save Position (Script / Raw)", "/save [note] / /rs [note] -> 保存位置（脚本/原始）", "/save [note] / /rs [note] -> Сохранить позицию (скрипт / сырая)"));
 		pUI->chat()->addInfoMessage("/dl / /ctd -> Toggle Vehicle / CameraTarget Debug Labels");
 		pUI->chat()->addInfoMessage("/matdiag [ID|rainbow] -> Inspect object materials (local log)");
 		pUI->chat()->addInfoMessage("/rainbowtest normal|unlit|rgba|both|diffuse|rgba-diffuse -> Local A/B test");
@@ -563,18 +563,18 @@ void cmdCmds(const std::string& params)
 void cmdJetpack(const std::string& params)
 {
 	if (pGame->FindPlayerPed()->IsInVehicle()) {
-		pUI->chat()->addInfoMessage(L10N("-> You can't use jetpack while in vehicle", "-> 你不能在车内使用喷气背包"));
+		pUI->chat()->addInfoMessage(L10N("-> You can't use jetpack while in vehicle", "-> 你不能在车内使用喷气背包", "-> Нельзя использовать джетпак в транспорте"));
 		return;
 	}
 
 	pGame->FindPlayerPed()->StartJetpack();
-	pUI->chat()->addInfoMessage(L10N("-> Jetpack started", "-> 喷气背包启动"));
+	pUI->chat()->addInfoMessage(L10N("-> Jetpack started", "-> 喷气背包启动", "-> Джетпак включён"));
 }
 
 void cmdCleo(const std::string& params)
 {
 	if (!CleoEngine::isEnabled()) {
-		if (pUI) pUI->chat()->addInfoMessage(L10N("-> CLEO is disabled (enable it in Launcher Settings / Mod Manager)", "-> CLEO 未开启（请在启动器设置/模组管理中启用 CLEO）"));
+		if (pUI) pUI->chat()->addInfoMessage(L10N("-> CLEO is disabled (enable it in Launcher Settings / Mod Manager)", "-> CLEO 未开启（请在启动器设置/模组管理中启用 CLEO）", "-> CLEO выключен (включите в настройках лаунчера / менеджере модов)"));
 		return;
 	}
 	CleoEngine::toggleMenu();
@@ -682,7 +682,7 @@ void cmdClassSelection(const std::string& params)
 	if (!pLocal->WantsAnotherClass()) {
 		pLocal->ReturnToClassSelection();
 		if (pUI && pUI->chat()) {
-			pUI->chat()->addInfoMessage(L10N("Returning to class selection after next death", "下次死亡后返回职业选择"));
+			pUI->chat()->addInfoMessage(L10N("Returning to class selection after next death", "下次死亡后返回职业选择", "Возврат к выбору класса после следующей смерти"));
 		}
 	}
 }

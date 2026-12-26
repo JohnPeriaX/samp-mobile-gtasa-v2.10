@@ -37,6 +37,7 @@ public:
 	static char* charset() { return m_charset; }
 	static const char* language() { return m_language; }
 	static bool chineseLanguage() { return m_language[0] == 'z' && m_language[1] == 'h'; }
+	static bool russianLanguage() { return m_language[0] == 'r' && m_language[1] == 'u'; }
 	static bool modloader() { return m_modloader; }
 	static bool aml() { return m_aml; }
 	static bool jpatch() { return m_jpatch; }

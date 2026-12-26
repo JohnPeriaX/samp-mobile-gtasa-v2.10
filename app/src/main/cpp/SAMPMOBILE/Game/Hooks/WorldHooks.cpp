@@ -158,7 +158,7 @@ DECL_HOOK(int, CRadar_SetCoordBlip, uint32_t BlpType, sa::CVector vecPosition, u
 
 				if (pUI && pUI->chat())
 				{
-					pUI->chat()->addInfoMessage(L10N("-> Teleported to: %.2f %.2f %.2f", "-> 传送至：%.2f %.2f %.2f"), vecPosition.x, vecPosition.y, vecPosition.z);
+					pUI->chat()->addInfoMessage(L10N("-> Teleported to: %.2f %.2f %.2f", "-> 传送至：%.2f %.2f %.2f", "-> Телепорт в: %.2f %.2f %.2f"), vecPosition.x, vecPosition.y, vecPosition.z);
 				}
 			}
 		}
