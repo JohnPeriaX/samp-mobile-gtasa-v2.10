@@ -342,4 +342,5 @@
     <string name="settings_gamepad_editor_title">Layout and binds</string>
     <string name="settings_gamepad_editor_hint">The same window as in game: button actions per state and binds (PS + button).</string>
     <string name="settings_gamepad_editor_open">Open</string>
+    <string name="settings_gamepad_wizard_open">Set up another gamepad</string>
 </resources>

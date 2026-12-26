@@ -132,6 +132,7 @@ public class SAMP extends GTASA {
             gamepad.releaseAll();
             java.io.File file = new java.io.File(com.sampmobile.launcher.utils.ModManager.getGameFilesDir(this), "SAMP/gamepad.json");
             com.sampmobile.game.ui.gamepad.GamepadEditor.show(this, file, tab, server, () -> {
+                gamepad.mappingChanged();
                 try {
                     onGamepadConfigChanged();
                 } catch (UnsatisfiedLinkError ignored) {
@@ -156,6 +157,13 @@ public class SAMP extends GTASA {
             } catch (UnsatisfiedLinkError ignored) {
             }
         }
+
+        @Override
+        public void unknownGamepad() {
+            if (!com.sampmobile.game.ui.gamepad.GamepadEditor.isShown()) {
+                openGamepadEditor(com.sampmobile.game.ui.gamepad.GamepadEditor.TAB_WIZARD, null);
+            }
+        }
     });
 
     private boolean isUiInputFocused() {
@@ -165,7 +173,7 @@ public class SAMP extends GTASA {
     @Override
     public boolean dispatchGenericMotionEvent(android.view.MotionEvent event) {
         if (com.sampmobile.game.ui.gamepad.GamepadEditor.isShown()) {
-            return super.dispatchGenericMotionEvent(event);
+            return com.sampmobile.game.ui.gamepad.GamepadEditor.dispatchMotion(event) || super.dispatchGenericMotionEvent(event);
         }
         if (gamepad.onMotion(event, isUiInputFocused())) {
             return true;
@@ -254,6 +262,7 @@ public class SAMP extends GTASA {
         Log.i(TAG, "**** onCreate");
         installJavaCrashHandler();
         batteryHandler.postDelayed(batteryTicker, 10_000);
+        com.sampmobile.game.ui.gamepad.GamepadMapping.init(this);
 
         android.content.Intent launchIntent = getIntent();
         if (launchIntent == null || !Objects.equals(launchIntent.getStringExtra("extra_check"), "sampmobile1337")) {

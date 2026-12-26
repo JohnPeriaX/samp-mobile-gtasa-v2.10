@@ -342,4 +342,5 @@
     <string name="settings_gamepad_editor_title">Раскладка и бинды</string>
     <string name="settings_gamepad_editor_hint">То же окно, что в игре: действия кнопок по состояниям и бинды (PS + кнопка).</string>
     <string name="settings_gamepad_editor_open">Открыть</string>
+    <string name="settings_gamepad_wizard_open">Настроить другой геймпад</string>
 </resources>

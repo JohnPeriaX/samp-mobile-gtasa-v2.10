@@ -268,6 +268,11 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
+    public boolean dispatchGenericMotionEvent(android.view.MotionEvent event) {
+        return GamepadEditor.dispatchMotion(event) || super.dispatchGenericMotionEvent(event);
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
         super.onCreate(savedInstanceState);

@@ -7,6 +7,10 @@ import com.sampmobile.launcher.utils.LocaleManager;
 /** Texts of the gamepad window in the client language (English / Chinese / Thai / Russian, like the launcher). */
 final class GamepadText {
     private static String language = LocaleManager.LANG_EN;
+    /** Look of the connected pad: GamepadMapping.STYLE_*; kept from the last pad seen when none is connected. */
+    static int style = GamepadMapping.STYLE_PS;
+    private static final String PREFS = "gamepad_editor";
+    private static final String PREF_STYLE = "style";
 
     static final String[] ACTIONS = {
             "none", "sprint", "jump", "enter_vehicle", "action", "aim", "fire", "weapon_prev", "weapon_next", "crouch",
@@ -26,13 +30,41 @@ final class GamepadText {
 
     static void init(Context context) {
         language = LocaleManager.currentLanguage(context);
+        GamepadMapping.init(context);
+        android.content.SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        android.view.InputDevice pad = GamepadMapping.connected();
+        style = pad != null ? GamepadMapping.styleOf(pad) : prefs.getInt(PREF_STYLE, GamepadMapping.STYLE_PS);
+        prefs.edit().putInt(PREF_STYLE, style).apply();
     }
 
+    /** Text in the client language; {HOME}, {MENU} and {BACK} become the connected pad's button names. */
     static String t(String en, String zh, String th, String ru) {
-        if (LocaleManager.LANG_RU.equals(language)) return ru;
-        if (LocaleManager.LANG_ZH.equals(language)) return zh;
-        if (LocaleManager.LANG_TH.equals(language)) return th;
-        return en;
+        String text = LocaleManager.LANG_RU.equals(language) ? ru : LocaleManager.LANG_ZH.equals(language) ? zh
+                : LocaleManager.LANG_TH.equals(language) ? th : en;
+        if (text.indexOf('{') < 0) return text;
+        return text.replace("{HOME}", homeName()).replace("{MENU}", menuName()).replace("{BACK}", backName());
+    }
+
+    static boolean isXboxLike() {
+        return style != GamepadMapping.STYLE_PS;
+    }
+
+    static String homeName() {
+        return style == GamepadMapping.STYLE_PS ? "PS" : style == GamepadMapping.STYLE_XBOX ? "Xbox" : "Home";
+    }
+
+    static String menuName() {
+        return style == GamepadMapping.STYLE_PS ? "Options" : style == GamepadMapping.STYLE_XBOX ? "Menu" : "Start";
+    }
+
+    static String viewName() {
+        return style == GamepadMapping.STYLE_PS ? "Share" : style == GamepadMapping.STYLE_XBOX ? "View" : "Select";
+    }
+
+    private static String backName() {
+        if (isXboxLike()) return "B";
+        return LocaleManager.LANG_RU.equals(language) ? "кружок" : LocaleManager.LANG_ZH.equals(language) ? "圆圈键"
+                : LocaleManager.LANG_TH.equals(language) ? "วงกลม" : "Circle";
     }
 
     static boolean isKnownAction(String action) {
