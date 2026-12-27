@@ -93,6 +93,8 @@ public class SAMP extends GTASA {
 
     private native void onBatteryLevels(int tablet, int gamepad);
 
+    private native void sendQuickCommand(String text);
+
     private final android.os.Handler batteryHandler = new android.os.Handler(android.os.Looper.getMainLooper());
 
     /** Tablet and gamepad charge for the HUD above the radar, every 30 s; -1 = unknown. */
@@ -132,6 +134,7 @@ public class SAMP extends GTASA {
             gamepad.releaseAll();
             java.io.File file = new java.io.File(com.sampmobile.launcher.utils.ModManager.getGameFilesDir(this), "SAMP/gamepad.json");
             com.sampmobile.game.ui.gamepad.GamepadEditor.show(this, file, tab, server, () -> {
+                gamepad.mappingChanged();
                 try {
                     onGamepadConfigChanged();
                 } catch (UnsatisfiedLinkError ignored) {
@@ -140,9 +143,41 @@ public class SAMP extends GTASA {
         });
     }
 
+    private String serverAddress = ""; // "host:port", for quick commands limited to one server
+
+    public void openQuickCommands(int playerId, String nick) {
+        runOnUiThread(() -> {
+            gamepad.releaseAll();
+            cancelAllNativeTouches();
+            java.io.File file = new java.io.File(ModManager.getGameFilesDir(this), "SAMP/quick_commands.json");
+            com.sampmobile.game.ui.gamepad.QuickCommands.toggle(this, file, serverAddress, playerId, nick,
+                    new com.sampmobile.game.ui.gamepad.QuickCommands.Host() {
+                        @Override
+                        public void send(String text) {
+                            try {
+                                sendQuickCommand(text);
+                            } catch (UnsatisfiedLinkError ignored) {
+                            }
+                        }
+
+                        @Override
+                        public void openChat(String text) {
+                            if (ui != null) ui.openChatWithText(text);
+                        }
+                    });
+        });
+    }
+
     private final GamepadBridge gamepad = new GamepadBridge(new GamepadBridge.Sink() {
         @Override
         public void button(int button, boolean isDown) {
+            if (isDown && com.sampmobile.game.ui.gamepad.QuickCommands.padButton(button, true)) return;
+            if (com.sampmobile.game.ui.gamepad.GamepadGuide.isShown()) return;
+            if (isDown && !com.sampmobile.game.ui.gamepad.GamepadEditor.isShown()) {
+                // First gamepad press in game: explain where the layout, binds and quick commands are (once).
+                runOnUiThread(() -> com.sampmobile.game.ui.gamepad.GamepadGuide.showOnce(SAMP.this,
+                        () -> openGamepadEditor(0, serverAddress)));
+            }
             try {
                 onGamepadButton(button, isDown);
             } catch (UnsatisfiedLinkError ignored) {
@@ -156,6 +191,13 @@ public class SAMP extends GTASA {
             } catch (UnsatisfiedLinkError ignored) {
             }
         }
+
+        @Override
+        public void unknownGamepad() {
+            if (!com.sampmobile.game.ui.gamepad.GamepadEditor.isShown()) {
+                openGamepadEditor(com.sampmobile.game.ui.gamepad.GamepadEditor.TAB_WIZARD, null);
+            }
+        }
     });
 
     private boolean isUiInputFocused() {
@@ -165,7 +207,7 @@ public class SAMP extends GTASA {
     @Override
     public boolean dispatchGenericMotionEvent(android.view.MotionEvent event) {
         if (com.sampmobile.game.ui.gamepad.GamepadEditor.isShown()) {
-            return super.dispatchGenericMotionEvent(event);
+            return com.sampmobile.game.ui.gamepad.GamepadEditor.dispatchMotion(event) || super.dispatchGenericMotionEvent(event);
         }
         if (gamepad.onMotion(event, isUiInputFocused())) {
             return true;
@@ -254,6 +296,7 @@ public class SAMP extends GTASA {
         Log.i(TAG, "**** onCreate");
         installJavaCrashHandler();
         batteryHandler.postDelayed(batteryTicker, 10_000);
+        com.sampmobile.game.ui.gamepad.GamepadMapping.init(this);
 
         android.content.Intent launchIntent = getIntent();
         if (launchIntent == null || !Objects.equals(launchIntent.getStringExtra("extra_check"), "sampmobile1337")) {
@@ -299,6 +342,8 @@ public class SAMP extends GTASA {
 
         // Single cross-process source of truth: read SAMP/settings.json only (zero SharedPreferences in :game).
         ClientSettings settings = ClientSettings.readGameSnapshot(this);
+        String host = settings.getServerHost();
+        serverAddress = host == null || host.isEmpty() ? "" : host + ":" + settings.getServerPort();
 
         ui = new UI(this, settings);
         ui.initializeUI();
@@ -486,7 +531,9 @@ public class SAMP extends GTASA {
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent event) {
         disconnectShortcut.onKeyEvent(event);
-        if (com.sampmobile.game.ui.gamepad.GamepadEditor.dispatchKey(event)) {
+        if (com.sampmobile.game.ui.gamepad.GamepadEditor.dispatchKey(event)
+                || com.sampmobile.game.ui.gamepad.QuickCommands.dispatchKey(event)
+                || com.sampmobile.game.ui.gamepad.GamepadGuide.dispatchKey(event)) {
             return true;
         }
         // Releases always reach the game: a button pressed before the dialog opened (PS of a PS+button bind) must not stay held.

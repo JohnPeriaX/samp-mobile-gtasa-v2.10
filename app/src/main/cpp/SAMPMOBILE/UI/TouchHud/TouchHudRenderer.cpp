@@ -924,6 +924,7 @@ const char* rpItemLabel(touch_hud::RpStripItem it, bool expanded)
 		case touch_hud::RpStripItem::KeyEnter:        return "ENTER";
 		case touch_hud::RpStripItem::ScreenshotF8:    return "F8";
 		case touch_hud::RpStripItem::OpenHudEditor:   return "HUD";
+		case touch_hud::RpStripItem::QuickCommands:   return "CMD";
 		default: return "";
 	}
 }

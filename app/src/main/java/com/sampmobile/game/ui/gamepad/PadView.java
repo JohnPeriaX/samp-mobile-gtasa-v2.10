@@ -13,7 +13,7 @@ import android.text.TextUtils;
 import android.view.MotionEvent;
 import android.view.View;
 
-/** DualShock 4 drawing with a callout label per button; tapping a label (or the button itself) picks it. */
+/** DualShock 4 or Xbox-style drawing with a callout label per button; tapping a label (or the button itself) picks it. */
 @SuppressLint("ViewConstructor")
 final class PadView extends View {
     interface Labels {
@@ -34,6 +34,9 @@ final class PadView extends View {
 
     private static final int[] LEFT = {GamepadConfig.L2, GamepadConfig.L1, GamepadConfig.DPAD_UP, GamepadConfig.DPAD_LEFT,
             GamepadConfig.DPAD_RIGHT, GamepadConfig.DPAD_DOWN, GamepadConfig.SHARE, GamepadConfig.L3};
+    // Xbox: left stick above the D-pad.
+    private static final int[] LEFT_XBOX = {GamepadConfig.L2, GamepadConfig.L1, GamepadConfig.SHARE, GamepadConfig.L3,
+            GamepadConfig.DPAD_UP, GamepadConfig.DPAD_LEFT, GamepadConfig.DPAD_RIGHT, GamepadConfig.DPAD_DOWN};
     private static final int[] RIGHT = {GamepadConfig.R2, GamepadConfig.R1, GamepadConfig.TRIANGLE, GamepadConfig.CIRCLE,
             GamepadConfig.SQUARE, GamepadConfig.CROSS, GamepadConfig.OPTIONS, GamepadConfig.R3};
     // Art is drawn in a 1000 x 650 box.
@@ -42,6 +45,7 @@ final class PadView extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final Path body = new Path();
+    private final Path xboxBody = new Path();
     private final RectF rect = new RectF();
     private final RectF[] labelRects = new RectF[GamepadConfig.BUTTON_COUNT];
     private final int accent;
@@ -58,6 +62,7 @@ final class PadView extends View {
         super(context);
         this.accent = accent;
         buildBody();
+        buildXboxBody();
     }
 
     void setLabels(Labels labels) {
@@ -98,7 +103,42 @@ final class PadView extends View {
         body.close();
     }
 
+    private void buildXboxBody() {
+        xboxBody.moveTo(170, 150);
+        xboxBody.cubicTo(200, 110, 260, 100, 330, 105);
+        xboxBody.lineTo(670, 105);
+        xboxBody.cubicTo(740, 100, 800, 110, 830, 150);
+        xboxBody.cubicTo(900, 250, 960, 420, 965, 530);
+        xboxBody.cubicTo(970, 620, 900, 650, 850, 615);
+        xboxBody.cubicTo(800, 580, 760, 520, 720, 480);
+        xboxBody.cubicTo(690, 455, 650, 450, 610, 450);
+        xboxBody.lineTo(390, 450);
+        xboxBody.cubicTo(350, 450, 310, 455, 280, 480);
+        xboxBody.cubicTo(240, 520, 200, 580, 150, 615);
+        xboxBody.cubicTo(100, 650, 30, 620, 35, 530);
+        xboxBody.cubicTo(40, 420, 100, 250, 170, 150);
+        xboxBody.close();
+    }
+
     private static PointF anchor(int button) {
+        if (GamepadText.isXboxLike()) {
+            switch (button) {
+                case GamepadConfig.SHARE: return new PointF(430, 205);
+                case GamepadConfig.OPTIONS: return new PointF(570, 205);
+                case GamepadConfig.PS: return new PointF(500, 150);
+                case GamepadConfig.L3: return new PointF(285, 240);
+                case GamepadConfig.R3: return new PointF(615, 375);
+                case GamepadConfig.DPAD_UP: return new PointF(390, 330);
+                case GamepadConfig.DPAD_DOWN: return new PointF(390, 420);
+                case GamepadConfig.DPAD_LEFT: return new PointF(345, 375);
+                case GamepadConfig.DPAD_RIGHT: return new PointF(435, 375);
+                case GamepadConfig.TRIANGLE: return new PointF(720, 180);
+                case GamepadConfig.CROSS: return new PointF(720, 300);
+                case GamepadConfig.SQUARE: return new PointF(660, 240);
+                case GamepadConfig.CIRCLE: return new PointF(780, 240);
+                default: break; // shoulders as on the DualShock
+            }
+        }
         switch (button) {
             case GamepadConfig.L2: return new PointF(248, 36);
             case GamepadConfig.R2: return new PointF(752, 36);
@@ -153,13 +193,18 @@ final class PadView extends View {
         for (int button = 0; labels != null && button < GamepadConfig.PS; button++) anyFree |= labels.free(button);
         if (anyFree) postInvalidateOnAnimation();
 
+        int[] left = GamepadText.isXboxLike() ? LEFT_XBOX : LEFT;
         for (int i = 0; i < 8; i++) {
             float y = top + (height - top) / 8f * i + ((height - top) / 8f - labelH) / 2f;
-            drawLabel(canvas, LEFT[i], new RectF(0, y, columnW, y + labelH), true, flashing);
+            drawLabel(canvas, left[i], new RectF(0, y, columnW, y + labelH), true, flashing);
             drawLabel(canvas, RIGHT[i], new RectF(width - columnW, y, width, y + labelH), false, flashing);
         }
-        float touchW = 500 * artScale;
-        drawLabel(canvas, GamepadConfig.TOUCHPAD, new RectF(width / 2 - touchW / 2, 0, width / 2 + touchW / 2, labelH), false, flashing);
+        if (GamepadText.isXboxLike()) {
+            labelRects[GamepadConfig.TOUCHPAD] = null; // no touchpad on these pads
+        } else {
+            float touchW = 500 * artScale;
+            drawLabel(canvas, GamepadConfig.TOUCHPAD, new RectF(width / 2 - touchW / 2, 0, width / 2 + touchW / 2, labelH), false, flashing);
+        }
     }
 
     private void drawLabel(Canvas canvas, int button, RectF box, boolean lineFromRight, boolean flashing) {
@@ -244,6 +289,20 @@ final class PadView extends View {
     }
 
     static String shortName(int button) {
+        if (GamepadText.isXboxLike()) {
+            switch (button) {
+                case GamepadConfig.L1: return "LB";
+                case GamepadConfig.R1: return "RB";
+                case GamepadConfig.L2: return "LT";
+                case GamepadConfig.R2: return "RT";
+                case GamepadConfig.L3: return "LS";
+                case GamepadConfig.R3: return "RS";
+                case GamepadConfig.SHARE: return GamepadText.viewName();
+                case GamepadConfig.OPTIONS: return GamepadText.menuName();
+                case GamepadConfig.PS: return GamepadText.homeName();
+                default: break;
+            }
+        }
         switch (button) {
             case GamepadConfig.L1: return "L1";
             case GamepadConfig.R1: return "R1";
@@ -260,6 +319,19 @@ final class PadView extends View {
     }
 
     private static void drawFace(Canvas canvas, Paint paint, int button, float cx, float cy, float s, float stroke) {
+        if (GamepadText.isXboxLike()) {
+            String letter = button == GamepadConfig.CROSS ? "A" : button == GamepadConfig.CIRCLE ? "B" : button == GamepadConfig.SQUARE ? "X" : "Y";
+            int color = button == GamepadConfig.CROSS ? Color.rgb(110, 200, 90) : button == GamepadConfig.CIRCLE ? Color.rgb(235, 85, 80)
+                    : button == GamepadConfig.SQUARE ? Color.rgb(80, 145, 235) : Color.rgb(235, 200, 60);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(color);
+            paint.setTextSize(s * 2.1f);
+            paint.setFakeBoldText(true);
+            Paint.FontMetrics metrics = paint.getFontMetrics();
+            canvas.drawText(letter, cx - paint.measureText(letter) / 2f, cy - (metrics.ascent + metrics.descent) / 2f, paint);
+            paint.setFakeBoldText(false);
+            return;
+        }
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(stroke);
         paint.setStrokeCap(Paint.Cap.ROUND);
@@ -329,13 +401,63 @@ final class PadView extends View {
         stroke(canvas, partEdge, 160, 62, 338, 104, 18);
         stroke(canvas, partEdge, 662, 62, 840, 104, 18);
 
+        boolean xbox = GamepadText.isXboxLike();
         paint.setStyle(Paint.Style.FILL);
         paint.setColor(shell);
-        canvas.drawPath(body, paint);
+        canvas.drawPath(xbox ? xboxBody : body, paint);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(3f);
         paint.setColor(shellEdge);
-        canvas.drawPath(body, paint);
+        canvas.drawPath(xbox ? xboxBody : body, paint);
+        if (xbox) {
+            drawXboxParts(canvas, part, partEdge);
+        } else {
+            drawDualShockParts(canvas, part, partEdge);
+        }
+        drawFreeAndHighlight(canvas, highlight);
+        canvas.restore();
+    }
+
+    private void drawXboxParts(Canvas canvas, int part, int partEdge) {
+        // Guide button with the accent ring, View / Menu
+        PointF home = anchor(GamepadConfig.PS);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(part);
+        canvas.drawCircle(home.x, home.y, 26, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(4f);
+        paint.setColor(withAlpha(accent, 200));
+        canvas.drawCircle(home.x, home.y, 26, paint);
+        for (int button : new int[]{GamepadConfig.SHARE, GamepadConfig.OPTIONS}) {
+            PointF c = anchor(button);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(part);
+            canvas.drawCircle(c.x, c.y, 14, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(2f);
+            paint.setColor(partEdge);
+            canvas.drawCircle(c.x, c.y, 14, paint);
+        }
+        // D-pad as one cross
+        PointF up = anchor(GamepadConfig.DPAD_UP);
+        PointF left = anchor(GamepadConfig.DPAD_LEFT);
+        float cx = up.x;
+        float cy = left.y;
+        fill(canvas, part, cx - 22, cy - 66, cx + 22, cy + 66, 8);
+        fill(canvas, part, cx - 66, cy - 22, cx + 66, cy + 22, 8);
+        stroke(canvas, partEdge, cx - 22, cy - 66, cx + 22, cy + 66, 8);
+        stroke(canvas, partEdge, cx - 66, cy - 22, cx + 66, cy + 22, 8);
+        for (int button = GamepadConfig.DPAD_UP; button <= GamepadConfig.DPAD_RIGHT; button++) {
+            PointF c = anchor(button);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.rgb(150, 154, 166));
+            canvas.drawPath(arrow(button, c.x, c.y, 10), paint);
+        }
+        drawFaceButtons(canvas, part, partEdge);
+        drawSticks(canvas, part, partEdge);
+    }
+
+    private void drawDualShockParts(Canvas canvas, int part, int partEdge) {
 
         // Touchpad with the light bar along its top edge
         Path touchpad = new Path();
@@ -377,7 +499,18 @@ final class PadView extends View {
         paint.setColor(Color.rgb(32, 34, 42));
         canvas.drawCircle(225, 255, 24, paint);
 
-        // Face buttons
+        drawFaceButtons(canvas, part, partEdge);
+        drawSticks(canvas, part, partEdge);
+        PointF ps = anchor(GamepadConfig.PS);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(part);
+        canvas.drawCircle(ps.x, ps.y, 17, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setColor(partEdge);
+        canvas.drawCircle(ps.x, ps.y, 17, paint);
+    }
+
+    private void drawFaceButtons(Canvas canvas, int part, int partEdge) {
         for (int button = GamepadConfig.CROSS; button <= GamepadConfig.TRIANGLE; button++) {
             PointF c = anchor(button);
             paint.setStyle(Paint.Style.FILL);
@@ -389,8 +522,9 @@ final class PadView extends View {
             canvas.drawCircle(c.x, c.y, 28, paint);
             drawFace(canvas, paint, button, c.x, c.y, 11, 4.5f);
         }
+    }
 
-        // Sticks and the PS button
+    private void drawSticks(Canvas canvas, int part, int partEdge) {
         for (int button : new int[]{GamepadConfig.L3, GamepadConfig.R3}) {
             PointF c = anchor(button);
             paint.setStyle(Paint.Style.FILL);
@@ -404,16 +538,11 @@ final class PadView extends View {
             canvas.drawCircle(c.x, c.y, 44, paint);
             canvas.drawCircle(c.x, c.y, 34, paint);
         }
-        PointF ps = anchor(GamepadConfig.PS);
-        paint.setStyle(Paint.Style.FILL);
-        paint.setColor(part);
-        canvas.drawCircle(ps.x, ps.y, 17, paint);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setColor(partEdge);
-        canvas.drawCircle(ps.x, ps.y, 17, paint);
+    }
 
+    private void drawFreeAndHighlight(Canvas canvas, int highlight) {
         for (int button = 0; labels != null && button < GamepadConfig.PS; button++) {
-            if (!labels.free(button) || button == highlight) continue;
+            if (!labels.free(button) || button == highlight || button == GamepadConfig.TOUCHPAD && GamepadText.isXboxLike()) continue;
             PointF c = anchor(button);
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(withAlpha(FREE_GREEN, Math.round(6 + 26 * pulse)));
@@ -426,7 +555,6 @@ final class PadView extends View {
             paint.setColor(accent);
             canvas.drawCircle(c.x, c.y, highlight == GamepadConfig.TOUCHPAD ? 95 : 46, paint);
         }
-        canvas.restore();
     }
 
     private void fill(Canvas canvas, int color, float l, float t, float r, float b, float radius) {
@@ -464,6 +592,7 @@ final class PadView extends View {
         int nearest = -1;
         float best = 60f * artScale * 60f * artScale;
         for (int button = 0; button < GamepadConfig.PS; button++) {
+            if (button == GamepadConfig.TOUCHPAD && GamepadText.isXboxLike()) continue;
             PointF c = anchor(button);
             float dx = sx(c.x) - x;
             float dy = sy(c.y) - y;

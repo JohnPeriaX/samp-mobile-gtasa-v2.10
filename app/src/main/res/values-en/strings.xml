@@ -342,4 +342,9 @@
     <string name="settings_gamepad_editor_title">Layout and binds</string>
     <string name="settings_gamepad_editor_hint">The same window as in game: button actions per state and binds (PS + button).</string>
     <string name="settings_gamepad_editor_open">Open</string>
+    <string name="settings_gamepad_wizard_open">Set up another gamepad</string>
+    <string name="settings_cat_quick_commands">Commands</string>
+    <string name="settings_quick_commands_title">Quick commands (CMD)</string>
+    <string name="settings_quick_commands_hint">Saved chat commands or text, sent in one tap from the CMD button of the >> strip in game (or a gamepad bind). Set them up here without joining a server.</string>
+    <string name="settings_quick_commands_open">Open quick commands</string>
 </resources>

@@ -341,4 +341,9 @@
     <string name="settings_gamepad_editor_title">ปุ่มและปุ่มลัด</string>
     <string name="settings_gamepad_editor_hint">หน้าต่างเดียวกับในเกม: การทำงานของปุ่มในแต่ละสถานะ และปุ่มลัด (PS + ปุ่ม)</string>
     <string name="settings_gamepad_editor_open">เปิด</string>
+    <string name="settings_gamepad_wizard_open">ตั้งค่าปุ่มจอยอื่น</string>
+    <string name="settings_cat_quick_commands">คำสั่งด่วน</string>
+    <string name="settings_quick_commands_title">คำสั่งด่วน (CMD)</string>
+    <string name="settings_quick_commands_hint">คำสั่งหรือข้อความแชทที่บันทึกไว้ ส่งได้ในแตะเดียวจากปุ่ม CMD ในแถบ >> ระหว่างเล่น (หรือการผูกปุ่มจอย) ตั้งค่าได้ที่นี่โดยไม่ต้องเข้าเซิร์ฟเวอร์</string>
+    <string name="settings_quick_commands_open">เปิดคำสั่งด่วน</string>
 </resources>

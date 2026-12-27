@@ -116,6 +116,8 @@ Java::Java(JNIEnv* env, jobject sampObj, jobject uiObj)
 	clearJniException(env, "GetMethodID(showKeyboard)");
 	m_showGamepadEditor = env->GetMethodID(uiClass, "showGamepadEditor", "(ILjava/lang/String;)V");
 	clearJniException(env, "GetMethodID(showGamepadEditor)");
+	m_showQuickCommands = env->GetMethodID(uiClass, "showQuickCommands", "(ILjava/lang/String;)V");
+	clearJniException(env, "GetMethodID(showQuickCommands)");
 	m_gamepadEscape = env->GetMethodID(uiClass, "gamepadEscape", "()V");
 	clearJniException(env, "GetMethodID(gamepadEscape)");
 	m_showDialog = env->GetMethodID(uiClass, "showDialog", "(IILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
@@ -255,6 +257,26 @@ void Java::gamepadEscape()
 	}
 	env->CallVoidMethod(m_uiActivity, m_gamepadEscape);
 	clearJniException(env, "gamepadEscape");
+}
+
+void Java::showQuickCommands()
+{
+	JNIEnv* env = getEnv();
+	if (!env || !m_uiActivity || !m_showQuickCommands) {
+		return;
+	}
+	// For {myid} / {nick} in the saved lines
+	int playerId = -1;
+	std::string nick;
+	if (pNetGame && pNetGame->GetPlayerPool()) {
+		playerId = static_cast<int>(pNetGame->GetPlayerPool()->GetLocalPlayerID());
+		const char* name = pNetGame->GetPlayerPool()->GetLocalPlayerName();
+		if (name) nick = Encoding::cp2utf(name);
+	}
+	jstring jnick = env->NewStringUTF(nick.c_str());
+	env->CallVoidMethod(m_uiActivity, m_showQuickCommands, static_cast<jint>(playerId), jnick);
+	env->DeleteLocalRef(jnick);
+	clearJniException(env, "showQuickCommands");
 }
 
 void Java::showGamepadEditor(int tab, const std::string& server)
@@ -469,6 +491,16 @@ extern "C" JNIEXPORT void JNICALL Java_com_sampmobile_game_SAMP_onGamepadButton(
 	(void) env;
 	(void) obj;
 	GamepadInput::onButton(static_cast<int>(button), isDown == JNI_TRUE);
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_sampmobile_game_SAMP_sendQuickCommand(JNIEnv* env, jobject obj, jstring command)
+{
+	(void) obj;
+	if (!command) return;
+	const char* utf = env->GetStringUTFChars(command, nullptr);
+	if (!utf) return;
+	TouchHud::queueChatCommand(utf);
+	env->ReleaseStringUTFChars(command, utf);
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_sampmobile_game_SAMP_onBatteryLevels(JNIEnv* env, jobject obj, jint tablet, jint gamepad)

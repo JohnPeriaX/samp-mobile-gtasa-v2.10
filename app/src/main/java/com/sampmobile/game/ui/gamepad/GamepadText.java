@@ -7,6 +7,10 @@ import com.sampmobile.launcher.utils.LocaleManager;
 /** Texts of the gamepad window in the client language (English / Chinese / Thai / Russian, like the launcher). */
 final class GamepadText {
     private static String language = LocaleManager.LANG_EN;
+    /** Look of the connected pad: GamepadMapping.STYLE_*; kept from the last pad seen when none is connected. */
+    static int style = GamepadMapping.STYLE_PS;
+    private static final String PREFS = "gamepad_editor";
+    private static final String PREF_STYLE = "style";
 
     static final String[] ACTIONS = {
             "none", "sprint", "jump", "enter_vehicle", "action", "aim", "fire", "weapon_prev", "weapon_next", "crouch",
@@ -26,13 +30,41 @@ final class GamepadText {
 
     static void init(Context context) {
         language = LocaleManager.currentLanguage(context);
+        GamepadMapping.init(context);
+        android.content.SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        android.view.InputDevice pad = GamepadMapping.connected();
+        style = pad != null ? GamepadMapping.styleOf(pad) : prefs.getInt(PREF_STYLE, GamepadMapping.STYLE_PS);
+        prefs.edit().putInt(PREF_STYLE, style).apply();
     }
 
+    /** Text in the client language; {HOME}, {MENU} and {BACK} become the connected pad's button names. */
     static String t(String en, String zh, String th, String ru) {
-        if (LocaleManager.LANG_RU.equals(language)) return ru;
-        if (LocaleManager.LANG_ZH.equals(language)) return zh;
-        if (LocaleManager.LANG_TH.equals(language)) return th;
-        return en;
+        String text = LocaleManager.LANG_RU.equals(language) ? ru : LocaleManager.LANG_ZH.equals(language) ? zh
+                : LocaleManager.LANG_TH.equals(language) ? th : en;
+        if (text.indexOf('{') < 0) return text;
+        return text.replace("{HOME}", homeName()).replace("{MENU}", menuName()).replace("{BACK}", backName());
+    }
+
+    static boolean isXboxLike() {
+        return style != GamepadMapping.STYLE_PS;
+    }
+
+    static String homeName() {
+        return style == GamepadMapping.STYLE_PS ? "PS" : style == GamepadMapping.STYLE_XBOX ? "Xbox" : "Home";
+    }
+
+    static String menuName() {
+        return style == GamepadMapping.STYLE_PS ? "Options" : style == GamepadMapping.STYLE_XBOX ? "Menu" : "Start";
+    }
+
+    static String viewName() {
+        return style == GamepadMapping.STYLE_PS ? "Share" : style == GamepadMapping.STYLE_XBOX ? "View" : "Select";
+    }
+
+    private static String backName() {
+        if (isXboxLike()) return "B";
+        return LocaleManager.LANG_RU.equals(language) ? "кружок" : LocaleManager.LANG_ZH.equals(language) ? "圆圈键"
+                : LocaleManager.LANG_TH.equals(language) ? "วงกลม" : "Circle";
     }
 
     static boolean isKnownAction(String action) {
@@ -77,8 +109,8 @@ final class GamepadText {
             case "vehicle_fire": return t("Vehicle weapon / nitro", "载具武器/氮气", "อาวุธยานพาหนะ / ไนตรัส", "Оружие / нитро");
             case "vehicle_action": return t("Secondary fire", "副武器", "ยิงรอง", "Доп. огонь");
             case "submission": return state == 3 ? t("Landing gear (2)", "起落架 (2)", "ล้อลงจอด (2)", "Шасси (2)") : t("Key 2", "按键 2", "ปุ่ม 2", "Клавиша 2");
-            case "rudder_left": return t("Turn left", "左转", "เลี้ยวซ้าย", "Поворот влево");
-            case "rudder_right": return t("Turn right", "右转", "เลี้ยวขวา", "Поворот вправо");
+            case "rudder_left": return t("Look left / rudder (Q)", "向左看/方向舵 (Q)", "มองซ้าย / หางเสือ (Q)", "Взгляд влево / руль (Q)");
+            case "rudder_right": return t("Look right / rudder (E)", "向右看/方向舵 (E)", "มองขวา / หางเสือ (E)", "Взгляд вправо / руль (E)");
             case "drive_by": return t("Drive-by shooting", "车上射击", "ยิงจากรถ", "Стрельба из машины");
             case "yes": return t("Y (yes)", "Y（是）", "Y (ใช่)", "Y (да)");
             case "no": return t("N (no)", "N（否）", "N (ไม่)", "N (нет)");
@@ -107,6 +139,7 @@ final class GamepadText {
 
     static String bindSummary(GamepadConfig.Bind bind) {
         if (bind.isKey) return t("Key ", "按键 ", "ปุ่ม ", "Клавиша ") + key(bind.keyCode);
+        if (bind.isPanel) return t("Quick commands", "快捷命令", "คำสั่งด่วน", "Быстрые команды");
         return bind.command.isEmpty() ? t("(empty)", "（空）", "(ว่าง)", "(пусто)") : bind.command;
     }
 

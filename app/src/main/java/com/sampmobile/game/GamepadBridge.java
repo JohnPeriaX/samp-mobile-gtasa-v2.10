@@ -4,6 +4,8 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
+import com.sampmobile.game.ui.gamepad.GamepadMapping;
+
 /**
  * Routes a physical gamepad to native GamepadInput instead of the stock GTA pad path.
  * Button indexes match GamepadInput::Button in GamepadInput.h.
@@ -12,6 +14,9 @@ final class GamepadBridge {
     interface Sink {
         void button(int button, boolean isDown);
         void axes(float leftX, float leftY, float rightX, float rightY, float l2, float r2);
+
+        /** A pad that is neither DualShock nor Xbox and has no saved mapping yet: offer the mapping wizard. */
+        void unknownGamepad();
     }
 
     static final int CROSS = 0, CIRCLE = 1, SQUARE = 2, TRIANGLE = 3, L1 = 4, R1 = 5, L2 = 6, R2 = 7,
@@ -24,6 +29,10 @@ final class GamepadBridge {
     private int hatY;
     private boolean touchpadDown;
     private final boolean[] held = new boolean[PS + 1];
+    private int axesDeviceId = -1;
+    private int[] axes;
+    private boolean invertX, invertY;
+    private int askedDeviceId = -1;
 
     GamepadBridge(Sink sink) {
         this.sink = sink;
@@ -41,33 +50,15 @@ final class GamepadBridge {
         return device != null && isGamepad(device.getSources());
     }
 
-    private static int buttonFor(int keyCode) {
-        switch (keyCode) {
-            case KeyEvent.KEYCODE_BUTTON_A: return CROSS;
-            case KeyEvent.KEYCODE_BUTTON_B: return CIRCLE;
-            case KeyEvent.KEYCODE_BUTTON_X: return SQUARE;
-            case KeyEvent.KEYCODE_BUTTON_Y: return TRIANGLE;
-            case KeyEvent.KEYCODE_BUTTON_L1: return L1;
-            case KeyEvent.KEYCODE_BUTTON_R1: return R1;
-            case KeyEvent.KEYCODE_BUTTON_L2: return L2;
-            case KeyEvent.KEYCODE_BUTTON_R2: return R2;
-            case KeyEvent.KEYCODE_BUTTON_THUMBL: return L3;
-            case KeyEvent.KEYCODE_BUTTON_THUMBR: return R3;
-            case KeyEvent.KEYCODE_BUTTON_SELECT: return SHARE;
-            case KeyEvent.KEYCODE_BUTTON_START: return OPTIONS;
-            case KeyEvent.KEYCODE_BUTTON_MODE: return PS; // consumed, so Samsung no longer turns it into Home
-            default: return -1;
-        }
-    }
-
     /** Returns true if consumed. While a Java dialog/keyboard has focus, presses go to Android (dialog navigation). */
     boolean onKey(KeyEvent event, boolean uiFocused) {
         if (!isGamepad(event.getSource())) return false;
         int keyCode = event.getKeyCode();
         boolean isDpad = keyCode >= KeyEvent.KEYCODE_DPAD_UP && keyCode <= KeyEvent.KEYCODE_DPAD_RIGHT;
         if (isDpad) return !uiFocused; // the D-pad comes from the HAT axes in onMotion
-        int button = buttonFor(keyCode);
+        int button = GamepadMapping.button(event.getDevice(), keyCode);
         if (button < 0) return false;
+        askWizardIfUnknown(event.getDevice());
         boolean isDown = event.getAction() == KeyEvent.ACTION_DOWN;
         if (isDown && event.getRepeatCount() > 0) return !uiFocused;
         if (isDown && uiFocused) return false;
@@ -79,9 +70,17 @@ final class GamepadBridge {
     boolean onMotion(MotionEvent event, boolean uiFocused) {
         if (isPadTouchpad(event)) return onTouchpad(event);
         if (!isGamepad(event.getSource()) || event.getAction() != MotionEvent.ACTION_MOVE) return false;
+        if (event.getDeviceId() != axesDeviceId) {
+            InputDevice device = event.getDevice();
+            axesDeviceId = event.getDeviceId();
+            axes = GamepadMapping.axes(device);
+            invertX = GamepadMapping.inverted(device, GamepadMapping.RIGHT_X);
+            invertY = GamepadMapping.inverted(device, GamepadMapping.RIGHT_Y);
+            askWizardIfUnknown(device);
+        }
         sink.axes(event.getAxisValue(MotionEvent.AXIS_X), event.getAxisValue(MotionEvent.AXIS_Y),
-                event.getAxisValue(MotionEvent.AXIS_Z), event.getAxisValue(MotionEvent.AXIS_RZ),
-                event.getAxisValue(MotionEvent.AXIS_LTRIGGER), event.getAxisValue(MotionEvent.AXIS_RTRIGGER));
+                axis(event, GamepadMapping.RIGHT_X) * (invertX ? -1 : 1), axis(event, GamepadMapping.RIGHT_Y) * (invertY ? -1 : 1),
+                Math.max(0f, axis(event, GamepadMapping.L2)), Math.max(0f, axis(event, GamepadMapping.R2)));
         int newHatX = Math.round(event.getAxisValue(MotionEvent.AXIS_HAT_X));
         int newHatY = Math.round(event.getAxisValue(MotionEvent.AXIS_HAT_Y));
         if (newHatX != hatX) {
@@ -95,6 +94,21 @@ final class GamepadBridge {
             hatY = newHatY;
         }
         return !uiFocused;
+    }
+
+    private float axis(MotionEvent event, int slot) {
+        return axes[slot] < 0 ? 0f : event.getAxisValue(axes[slot]);
+    }
+
+    private void askWizardIfUnknown(InputDevice device) {
+        if (device == null || device.getId() == askedDeviceId || !GamepadMapping.needsWizard(device)) return;
+        askedDeviceId = device.getId();
+        sink.unknownGamepad();
+    }
+
+    /** A mapping was saved or the pad changed: read axes again on the next motion event. */
+    void mappingChanged() {
+        axesDeviceId = -1;
     }
 
     /** Lets go of everything the game still sees pressed (the gamepad window takes the pad over). */
