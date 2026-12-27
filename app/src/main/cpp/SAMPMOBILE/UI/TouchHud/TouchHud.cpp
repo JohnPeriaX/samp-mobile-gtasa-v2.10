@@ -55,6 +55,8 @@ namespace {
 
 std::mutex g_coreMutex;
 touch_hud::TouchHudCore g_core;
+std::mutex g_quickMutex;
+std::vector<std::string> g_quickCommands; // from the quick commands panel (JNI thread)
 bool g_initialized = false;
 
 std::atomic<bool> g_editorOpen{false};
@@ -468,7 +470,8 @@ bool handleTouch(int type, int pointerId, float x, float y)
 	if (g_editorOpen.load(std::memory_order_acquire)) {
 		return handleEditorTouch(type, pointerId, x, y);
 	}
-	GamepadInput::onScreenTouched();
+	// A tap on the RP strip (CMD, Y, N, ENTER...) keeps the gamepad mode; any other touch brings the touch controls back.
+	if (!isRpStripHitSnapshot(x, y)) GamepadInput::onScreenTouched();
 
 	touch_hud::TouchAction act;
 	if (type == 2) act = touch_hud::TouchAction::Down;
@@ -1041,6 +1044,19 @@ void stepGameFrame()
 		openEditor();
 	}
 
+	if (g_frame.quickCommandsJustPressed && g_java) {
+		g_java->showQuickCommands();
+	}
+
+	{
+		std::vector<std::string> quick;
+		{
+			std::lock_guard<std::mutex> lock(g_quickMutex);
+			quick.swap(g_quickCommands);
+		}
+		g_frame.pendingCommands.insert(g_frame.pendingCommands.end(), quick.begin(), quick.end());
+	}
+
 	for (const auto& cmd : g_frame.pendingCommands) {
 		if (pUI && pUI->chat() && !cmd.empty()) {
 			const std::string encoded = Encoding::utf2cp(cmd);
@@ -1411,6 +1427,12 @@ void placeRadar(uintptr_t radarWidget)
 		square[3] = centerY - halfH;
 	}
 #endif
+}
+
+void queueChatCommand(const std::string& command)
+{
+	std::lock_guard<std::mutex> lock(g_quickMutex);
+	g_quickCommands.push_back(command);
 }
 
 void setBatteryLevels(int tabletPercent, int gamepadPercent)

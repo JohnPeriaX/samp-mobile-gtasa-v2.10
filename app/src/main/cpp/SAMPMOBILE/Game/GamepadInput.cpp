@@ -285,6 +285,9 @@ void onButtonEdge(Button button, bool isDown, State state, touch_hud::TouchHudCo
 				TouchHud::applyVirtualKey(bind.keyCode, true);
 				g_bindKeyHeld[index] = bind.keyCode;
 			}
+			else if (bind.isPanel) {
+				if (g_java) g_java->showQuickCommands();
+			}
 			else if (!bind.command.empty()) {
 				frame.pendingCommands.push_back(bind.command);
 			}
@@ -486,12 +489,12 @@ void saveConfig()
 			writer.Key("server");
 			writer.String(bind.server.c_str());
 			writer.Key("type");
-			writer.String(bind.isKey ? "key" : "command");
+			writer.String(bind.isKey ? "key" : bind.isPanel ? "panel" : "command");
 			if (bind.isKey) {
 				writer.Key("key");
 				writer.Int(bind.keyCode);
 			}
-			else {
+			else if (!bind.isPanel) {
 				writer.Key("command");
 				writer.String(bind.command.c_str());
 			}
@@ -548,7 +551,8 @@ void loadLayout()
 			if (entry.HasMember("server") && entry["server"].IsString()) bind.server = entry["server"].GetString();
 			bind.isKey = entry.HasMember("type") && entry["type"].IsString() && std::strcmp(entry["type"].GetString(), "key") == 0;
 			if (bind.isKey && entry.HasMember("key") && entry["key"].IsInt()) bind.keyCode = entry["key"].GetInt();
-			if (!bind.isKey && entry.HasMember("command") && entry["command"].IsString()) bind.command = entry["command"].GetString();
+			bind.isPanel = entry.HasMember("type") && entry["type"].IsString() && std::strcmp(entry["type"].GetString(), "panel") == 0;
+			if (!bind.isKey && !bind.isPanel && entry.HasMember("command") && entry["command"].IsString()) bind.command = entry["command"].GetString();
 			if (bind.states != 0) g_binds.push_back(bind);
 		}
 	}

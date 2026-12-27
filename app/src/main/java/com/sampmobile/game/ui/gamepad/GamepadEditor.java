@@ -517,20 +517,32 @@ public final class GamepadEditor {
 
         editor.addView(heading(GamepadText.t("What it does", "功能", "การทำงาน", "Что делает")));
         LinearLayout type = new LinearLayout(activity);
-        TextView command = button(GamepadText.t("Chat command", "聊天指令", "คำสั่งแชท", "Команда в чат"), !draft.isKey);
+        TextView command = button(GamepadText.t("Chat command", "聊天指令", "คำสั่งแชท", "Команда в чат"), !draft.isKey && !draft.isPanel);
         command.setOnClickListener(v -> {
             draft.isKey = false;
+            draft.isPanel = false;
             render();
         });
         TextView key = button(GamepadText.t("Keyboard key", "键盘按键", "ปุ่มคีย์บอร์ด", "Клавиша"), draft.isKey);
         key.setOnClickListener(v -> {
             draft.isKey = true;
+            draft.isPanel = false;
+            render();
+        });
+        TextView panel = button(GamepadText.t("Quick commands", "快捷命令", "คำสั่งด่วน", "Быстрые команды"), draft.isPanel);
+        panel.setOnClickListener(v -> {
+            draft.isKey = false;
+            draft.isPanel = true;
             render();
         });
         type.addView(command, weighted(6));
-        type.addView(key, weighted(0));
+        type.addView(key, weighted(6));
+        type.addView(panel, weighted(0));
         editor.addView(type, fullWidth(8));
-        if (!draft.isKey) {
+        if (draft.isPanel) {
+            editor.addView(label(GamepadText.t("Opens the CMD panel with your saved commands.", "打开保存命令的 CMD 面板。",
+                    "เปิดแผง CMD พร้อมคำสั่งที่บันทึกไว้", "Открывает панель CMD с сохранёнными командами."), 12, Color.rgb(160, 156, 150)), fullWidth(10));
+        } else if (!draft.isKey) {
             EditText input = new EditText(activity);
             input.setSingleLine(true);
             input.setInputType(InputType.TYPE_CLASS_TEXT);
@@ -625,13 +637,13 @@ public final class GamepadEditor {
     private void saveDraft() {
         if (draft.button == GamepadConfig.NO_BUTTON) {
             notice = GamepadText.t("Choose a button first", "请先选择按键", "เลือกปุ่มก่อน", "Сначала выберите кнопку");
-        } else if (draft.isKey ? draft.keyCode == 0 : draft.command.isEmpty()) {
+        } else if (draft.isKey ? draft.keyCode == 0 : !draft.isPanel && draft.command.isEmpty()) {
             notice = draft.isKey ? GamepadText.t("Choose a key", "请选择按键", "เลือกปุ่มคีย์บอร์ด", "Выберите клавишу")
                     : GamepadText.t("Type a command", "请输入指令", "พิมพ์คำสั่ง", "Введите команду");
         } else if (draft.states == 0) {
             notice = GamepadText.t("Choose where it works", "请选择生效状态", "เลือกว่าใช้ได้ที่ไหน", "Выберите, где работает");
         } else {
-            if (draft.isKey) draft.command = "";
+            if (draft.isKey || draft.isPanel) draft.command = "";
             if (draftIndex >= 0 && draftIndex < config.binds.size()) config.binds.set(draftIndex, draft);
             else config.binds.add(draft);
             config.save();

@@ -124,6 +124,13 @@ public class Keyboard {
         return visible;
     }
 
+    /** Shows the chat input with text typed and the cursor at its end. */
+    public void showWithText(String text) {
+        show(true);
+        keyboard_input.setText(text);
+        keyboard_input.setSelection(keyboard_input.getText() != null ? keyboard_input.getText().length() : 0);
+    }
+
     public void show(boolean z) {
         boolean wasVisible = visible;
         visible = z;

@@ -217,6 +217,18 @@ public class UI implements Dialog.Listener, Keyboard.Listener, HeightProvider.Li
         samp.openGamepadEditor(tab, server);
     }
 
+    /** CMD button of the RP strip or a gamepad bind (native); id and nick fill {myid} / {nick}. */
+    public void showQuickCommands(int playerId, String nick) {
+        samp.openQuickCommands(playerId, nick);
+    }
+
+    /** Opens the chat input with text already typed (quick command templates like "/arrest {id}"). */
+    public void openChatWithText(String text) {
+        samp.runOnUiThread(() -> {
+            if (keyboard != null) keyboard.showWithText(text);
+        });
+    }
+
     public void showKeyboard(boolean z) {
         Log.i(TAG, "**** showKeyboard " + z);
         // 页面输入框正拿着键盘且该浏览器 controlsChat=true 时，游戏聊天框让位

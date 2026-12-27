@@ -69,11 +69,12 @@ public class SettingsPageFragment extends Fragment implements ClassicLauncherThe
     private static final int CAT_GRAPHICS    = 2;
     private static final int CAT_CONTROLS    = 3;
     private static final int CAT_GAMEPAD     = 4;
-    private static final int CAT_HUD_CHAT    = 5;
-    private static final int CAT_AUDIO       = 6;
-    private static final int CAT_GAMEDATA    = 7;
-    private static final int CAT_SCREENSHOTS = 8;
-    private static final int CAT_HELP_ABOUT  = 9;
+    private static final int CAT_QUICK_COMMANDS = 5;
+    private static final int CAT_HUD_CHAT    = 6;
+    private static final int CAT_AUDIO       = 7;
+    private static final int CAT_GAMEDATA    = 8;
+    private static final int CAT_SCREENSHOTS = 9;
+    private static final int CAT_HELP_ABOUT  = 10;
 
     private static final int[] CATEGORY_TITLE_RES = {
             R.string.settings_cat_multiplayer,
@@ -81,6 +82,7 @@ public class SettingsPageFragment extends Fragment implements ClassicLauncherThe
             R.string.settings_cat_graphics,
             R.string.settings_cat_controls,
             R.string.settings_cat_gamepad,
+            R.string.settings_cat_quick_commands,
             R.string.settings_cat_hud_chat,
             R.string.settings_cat_audio,
             R.string.settings_cat_gamedata,
@@ -94,6 +96,7 @@ public class SettingsPageFragment extends Fragment implements ClassicLauncherThe
             R.layout.settings_panel_graphics,
             R.layout.settings_panel_controls,
             R.layout.settings_panel_gamepad,
+            R.layout.settings_panel_quick_commands,
             R.layout.settings_panel_hud_chat,
             R.layout.settings_panel_audio,
             R.layout.settings_panel_gamedata,
@@ -536,6 +539,7 @@ public class SettingsPageFragment extends Fragment implements ClassicLauncherThe
                 view.findViewById(R.id.panel_graphics),
                 view.findViewById(R.id.panel_controls),
                 view.findViewById(R.id.panel_gamepad),
+                view.findViewById(R.id.panel_quick_commands),
                 view.findViewById(R.id.panel_hud_chat),
                 view.findViewById(R.id.panel_audio),
                 view.findViewById(R.id.panel_gamedata),
@@ -1157,6 +1161,7 @@ public class SettingsPageFragment extends Fragment implements ClassicLauncherThe
         bindSlider(slider_sfx_volume, tv_sfx_volume_val, "sfx_volume", false, "%", false);
         bindGamepadLightSliders();
         bindGamepadEditor();
+        bindQuickCommands();
         bindSlider(slider_music_volume, tv_music_volume_val, "music_volume", false, "%", false);
         bindSlider(slider_voice_volume, tv_voice_volume_val, "voice_volume", false, "%", false);
         bindSlider(slider_voice_mic_volume, tv_voice_mic_volume_val, "voice_mic_volume", false, "%", false);
@@ -1199,6 +1204,20 @@ public class SettingsPageFragment extends Fragment implements ClassicLauncherThe
             wizard.setOnClickListener(v -> GamepadEditor.show(requireActivity(),
                     new java.io.File(ModManager.getGameFilesDir(requireContext()), "SAMP/gamepad.json"), GamepadEditor.TAB_WIZARD, "", null));
         }
+    }
+
+    /** Quick commands (CMD) set up without joining a server: the same panel, a tap on a tile changes it. */
+    private void bindQuickCommands() {
+        View open = rootView.findViewById(R.id.btn_quick_commands_open);
+        if (open == null) return;
+        open.setOnClickListener(v -> {
+            android.content.Context ctx = requireContext();
+            ClientSettings settings = ClientSettings.loadLauncher(ctx);
+            String host = settings.getServerHost();
+            String server = host == null || host.isEmpty() ? "" : host + ":" + settings.getServerPort();
+            com.sampmobile.game.ui.gamepad.QuickCommands.toggle(requireActivity(),
+                    new java.io.File(ModManager.getGameFilesDir(ctx), "SAMP/quick_commands.json"), server, -1, "", null);
+        });
     }
 
     private void bindGamepadLightSliders() {

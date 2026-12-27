@@ -139,6 +139,7 @@ final class GamepadText {
 
     static String bindSummary(GamepadConfig.Bind bind) {
         if (bind.isKey) return t("Key ", "按键 ", "ปุ่ม ", "Клавиша ") + key(bind.keyCode);
+        if (bind.isPanel) return t("Quick commands", "快捷命令", "คำสั่งด่วน", "Быстрые команды");
         return bind.command.isEmpty() ? t("(empty)", "（空）", "(ว่าง)", "(пусто)") : bind.command;
     }
 

@@ -74,6 +74,7 @@ void render(ImGuiRenderer* renderer);
 // PC-style HUD while a gamepad is in use: radar bottom left, chat in the radar's old place, battery above the radar
 void placeRadar(uintptr_t radarWidget); // after CWidgetRadar::Update (GameMain thread)
 void setBatteryLevels(int tabletPercent, int gamepadPercent); // -1 = unknown (JNI thread)
+void queueChatCommand(const std::string& command); // UTF-8; sent to chat on the next HUD frame (JNI thread)
 
 // Internal shared accessors for TouchHudRenderer.cpp and TouchHudEditor.cpp
 struct RenderSnapshot {
