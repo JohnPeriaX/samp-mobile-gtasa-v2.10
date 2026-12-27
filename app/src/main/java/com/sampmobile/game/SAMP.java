@@ -172,6 +172,12 @@ public class SAMP extends GTASA {
         @Override
         public void button(int button, boolean isDown) {
             if (isDown && com.sampmobile.game.ui.gamepad.QuickCommands.padButton(button, true)) return;
+            if (com.sampmobile.game.ui.gamepad.GamepadGuide.isShown()) return;
+            if (isDown && !com.sampmobile.game.ui.gamepad.GamepadEditor.isShown()) {
+                // First gamepad press in game: explain where the layout, binds and quick commands are (once).
+                runOnUiThread(() -> com.sampmobile.game.ui.gamepad.GamepadGuide.showOnce(SAMP.this,
+                        () -> openGamepadEditor(0, serverAddress)));
+            }
             try {
                 onGamepadButton(button, isDown);
             } catch (UnsatisfiedLinkError ignored) {
@@ -526,7 +532,8 @@ public class SAMP extends GTASA {
     public boolean dispatchKeyEvent(android.view.KeyEvent event) {
         disconnectShortcut.onKeyEvent(event);
         if (com.sampmobile.game.ui.gamepad.GamepadEditor.dispatchKey(event)
-                || com.sampmobile.game.ui.gamepad.QuickCommands.dispatchKey(event)) {
+                || com.sampmobile.game.ui.gamepad.QuickCommands.dispatchKey(event)
+                || com.sampmobile.game.ui.gamepad.GamepadGuide.dispatchKey(event)) {
             return true;
         }
         // Releases always reach the game: a button pressed before the dialog opened (PS of a PS+button bind) must not stay held.

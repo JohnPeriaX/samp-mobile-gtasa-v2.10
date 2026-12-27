@@ -103,6 +103,9 @@ public final class GamepadConfig {
             row[L1] = "vehicle_fire";
             row[CIRCLE] = "vehicle_action";
             row[SQUARE] = "submission";
+            // Q / E: look left / right (with L1 the driver shoots to the side); H is the horn here, already on L3.
+            row[DPAD_LEFT] = "rudder_left";
+            row[DPAD_RIGHT] = "rudder_right";
         }
         layout[2][CROSS] = "accelerate";
         for (int state : new int[]{3, 4}) {

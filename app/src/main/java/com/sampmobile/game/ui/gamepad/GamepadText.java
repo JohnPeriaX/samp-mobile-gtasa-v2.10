@@ -109,8 +109,8 @@ final class GamepadText {
             case "vehicle_fire": return t("Vehicle weapon / nitro", "载具武器/氮气", "อาวุธยานพาหนะ / ไนตรัส", "Оружие / нитро");
             case "vehicle_action": return t("Secondary fire", "副武器", "ยิงรอง", "Доп. огонь");
             case "submission": return state == 3 ? t("Landing gear (2)", "起落架 (2)", "ล้อลงจอด (2)", "Шасси (2)") : t("Key 2", "按键 2", "ปุ่ม 2", "Клавиша 2");
-            case "rudder_left": return t("Turn left", "左转", "เลี้ยวซ้าย", "Поворот влево");
-            case "rudder_right": return t("Turn right", "右转", "เลี้ยวขวา", "Поворот вправо");
+            case "rudder_left": return t("Look left / rudder (Q)", "向左看/方向舵 (Q)", "มองซ้าย / หางเสือ (Q)", "Взгляд влево / руль (Q)");
+            case "rudder_right": return t("Look right / rudder (E)", "向右看/方向舵 (E)", "มองขวา / หางเสือ (E)", "Взгляд вправо / руль (E)");
             case "drive_by": return t("Drive-by shooting", "车上射击", "ยิงจากรถ", "Стрельба из машины");
             case "yes": return t("Y (yes)", "Y（是）", "Y (ใช่)", "Y (да)");
             case "no": return t("N (no)", "N（否）", "N (ไม่)", "N (нет)");

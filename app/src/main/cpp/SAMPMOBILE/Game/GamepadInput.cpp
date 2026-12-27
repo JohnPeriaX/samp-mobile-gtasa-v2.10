@@ -99,6 +99,10 @@ Layout defaultLayout()
 		row[static_cast<int>(Button::L1)] = Action::VehicleFire;
 		row[static_cast<int>(Button::Circle)] = Action::VehicleAction;
 		row[static_cast<int>(Button::Square)] = Action::Submission;
+		// Q / E: look left / right; held with L1 (vehicle weapon) the driver shoots to the side, as on PC.
+		// H is the horn in a vehicle, already on L3, and stays in the RP strip.
+		row[static_cast<int>(Button::DpadLeft)] = Action::RudderLeft;
+		row[static_cast<int>(Button::DpadRight)] = Action::RudderRight;
 	}
 	layout[static_cast<int>(State::Bike)][static_cast<int>(Button::Cross)] = Action::Accelerate;
 
