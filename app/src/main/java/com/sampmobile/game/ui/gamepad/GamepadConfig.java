@@ -34,6 +34,7 @@ public final class GamepadConfig {
         public int states = ALL_STATES;
         public String server = "";
         public boolean isKey;
+        public boolean isPanel; // opens the quick commands panel
         public String command = "";
         public int keyCode;
 
@@ -43,6 +44,7 @@ public final class GamepadConfig {
             bind.states = states;
             bind.server = server;
             bind.isKey = isKey;
+            bind.isPanel = isPanel;
             bind.command = command;
             bind.keyCode = keyCode;
             return bind;
@@ -173,8 +175,9 @@ public final class GamepadConfig {
             }
             bind.server = entry.optString("server", "");
             bind.isKey = "key".equals(entry.optString("type"));
+            bind.isPanel = "panel".equals(entry.optString("type"));
             if (bind.isKey) bind.keyCode = entry.optInt("key");
-            else bind.command = entry.optString("command", "");
+            else if (!bind.isPanel) bind.command = entry.optString("command", "");
             if (bind.states != 0) config.binds.add(bind);
         }
         return config;
@@ -204,9 +207,9 @@ public final class GamepadConfig {
                     entry.put("states", states);
                 }
                 entry.put("server", bind.server);
-                entry.put("type", bind.isKey ? "key" : "command");
+                entry.put("type", bind.isKey ? "key" : bind.isPanel ? "panel" : "command");
                 if (bind.isKey) entry.put("key", bind.keyCode);
-                else entry.put("command", bind.command);
+                else if (!bind.isPanel) entry.put("command", bind.command);
                 bindsJson.put(entry);
             }
             root.put("binds", bindsJson);

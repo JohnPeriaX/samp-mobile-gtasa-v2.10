@@ -39,6 +39,7 @@ struct Bind {
 	uint8_t states = 0x7F;  // bit per State; all bits = everywhere
 	std::string server;     // "" = every server, else "ip:port"
 	bool isKey = false;
+	bool isPanel = false;   // opens the quick commands panel (Java)
 	std::string command;    // UTF-8 chat command or text
 	int keyCode = 0;        // Android key code with a TouchHud::applyVirtualKey meaning
 };
