@@ -263,7 +263,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     public boolean dispatchKeyEvent(android.view.KeyEvent event) {
         disconnectShortcut.onKeyEvent(event);
-        if (GamepadEditor.dispatchKey(event)) return true;
+        if (GamepadEditor.dispatchKey(event) || com.sampmobile.game.ui.gamepad.QuickCommands.dispatchKey(event)) return true;
         return super.dispatchKeyEvent(event);
     }
 

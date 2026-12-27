@@ -349,4 +349,8 @@
     <string name="settings_gamepad_editor_title">按键布局与绑定</string>
     <string name="settings_gamepad_editor_hint">与游戏中相同的窗口：各状态下的按键功能，以及绑定（PS + 按键）。</string>
     <string name="settings_gamepad_editor_open">打开</string>
+    <string name="settings_cat_quick_commands">快捷命令</string>
+    <string name="settings_quick_commands_title">快捷命令 (CMD)</string>
+    <string name="settings_quick_commands_hint">保存的聊天命令或文字，在游戏中通过 >> 栏的 CMD 按钮（或手柄绑定）一键发送。可在这里提前设置，无需进入服务器。</string>
+    <string name="settings_quick_commands_open">打开快捷命令</string>
 </resources>

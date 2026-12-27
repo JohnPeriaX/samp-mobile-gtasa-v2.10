@@ -93,6 +93,7 @@ enum class RpStripItem : uint8_t {
 	ScreenshotF8,
 	OpenHudEditor,
 	KeyEnter,
+	QuickCommands, // saved chat commands panel (Java); shown even when the strip is collapsed
 	Count
 };
 
@@ -223,6 +224,7 @@ public:
 		bool scoreboardJustPressed = false;
 		bool screenshotJustPressed = false;
 		bool openEditorJustPressed = false;
+		bool quickCommandsJustPressed = false;
 
 		std::vector<std::string> pendingCommands;
 
@@ -481,6 +483,7 @@ public:
 
 		// Collapse/Expand button always shown first
 		place(RpStripItem::ToggleCollapse, 0.78f);
+		place(RpStripItem::QuickCommands, 0.95f);
 
 		if (m_rpExpanded) {
 			// Ordered by real RP frequency (audited on medieval-roleplay-main):
@@ -990,6 +993,7 @@ public:
 		out.scoreboardJustPressed    = consumeFlag(m_edgeScoreboard);
 		out.screenshotJustPressed    = consumeFlag(m_edgeScreenshot);
 		out.openEditorJustPressed    = consumeFlag(m_edgeOpenEditor);
+		out.quickCommandsJustPressed = consumeFlag(m_edgeQuickCommands);
 		out.pendingCommands.swap(m_pendingCommands);
 
 		return out;
@@ -1369,6 +1373,9 @@ private:
 			case RpStripItem::OpenHudEditor:
 				m_edgeOpenEditor = true;
 				break;
+			case RpStripItem::QuickCommands:
+				m_edgeQuickCommands = true;
+				break;
 			default:
 				break;
 		}
@@ -1584,6 +1591,7 @@ private:
 	bool m_edgeScoreboard = false;
 	bool m_edgeScreenshot = false;
 	bool m_edgeOpenEditor = false;
+	bool m_edgeQuickCommands = false;
 
 	std::vector<std::string> m_pendingCommands;
 };
